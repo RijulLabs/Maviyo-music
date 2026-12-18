@@ -118,6 +118,7 @@ function openPhonkDetails(index){
  dialog.querySelector("#phonk-detail-artist").textContent=track.artist;
  dialog.querySelector("#phonk-detail-credits").textContent="Credits: "+track.credits;
  dialog.querySelector("#phonk-detail-note").textContent=track.note||"Credits show the artists listed on current release listings; individual production roles are not assumed.";
+ const playerWrap=dialog.querySelector(".phonk-player-wrap");if(playerWrap)playerWrap.hidden=false;
  const player=dialog.querySelector("#phonk-detail-player");
  player.src=track.title==="MONTAGEM ALQUIMIA"?"https://www.youtube-nocookie.com/embed/w9diSR548YQ?autoplay=0":"https://open.spotify.com/embed/playlist/4MWpwjbZ4i1giVF5l75bqv?utm_source=generator&theme=0";
  player.title=track.title==="MONTAGEM ALQUIMIA"?"MONTAGEM ALQUIMIA official audio":"Phonk playlist — choose "+track.title+" in the player";
@@ -128,11 +129,13 @@ function openPhonkDetails(index){
 function openCuratedDetails(collectionId,index){
  const collection=curatedPlaylists.find(item=>item.id===collectionId),track=collection?.tracks[index];if(!track)return;
  let dialog=document.getElementById("phonk-details-dialog");
- if(!dialog){dialog=document.createElement("dialog");dialog.id="phonk-details-dialog";dialog.className="modal";dialog.innerHTML="<form method='dialog'><button class='modal-close' aria-label='Close'>×</button><span class='modal-kicker'>TRACK DETAILS</span><h2 id='phonk-detail-title'></h2><p id='phonk-detail-artist'></p><p id='phonk-detail-credits'></p><p id='phonk-detail-note'></p><a id='phonk-detail-link' class='modal-submit' target='_blank' rel='noopener noreferrer'></a></form>";document.body.append(dialog);}
+ if(!dialog){dialog=document.createElement("dialog");dialog.id="phonk-details-dialog";dialog.className="modal";dialog.innerHTML="<form method='dialog'><button class='modal-close' aria-label='Close'>×</button><span class='modal-kicker'>TRACK DETAILS</span><h2 id='phonk-detail-title'></h2><p id='phonk-detail-artist'></p><p id='phonk-detail-credits'></p><p id='phonk-detail-note'></p><div class='phonk-player-wrap'><p class='eyebrow'>LISTEN NOW</p><iframe id='phonk-detail-player' title='Listen to phonk playlist' width='100%' height='352' style='border:0;border-radius:12px' loading='lazy' allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture' referrerpolicy='strict-origin-when-cross-origin'></iframe></div><a id='phonk-detail-link' class='modal-submit' target='_blank' rel='noopener noreferrer'></a></form>";document.body.append(dialog);}
  dialog.querySelector("#phonk-detail-title").textContent=track.title;
  dialog.querySelector("#phonk-detail-artist").textContent=track.artist+(track.album?" · "+track.album:"")+(track.year?" · "+track.year:"");
  dialog.querySelector("#phonk-detail-credits").textContent="Credits: "+track.credits;
  dialog.querySelector("#phonk-detail-note").textContent="Maviyo provides listening links and credits for discovery. Recordings remain on the rights-holders' official services.";
+ const playerWrap=dialog.querySelector(".phonk-player-wrap");if(playerWrap)playerWrap.hidden=true;
+ const player=dialog.querySelector("#phonk-detail-player");if(player)player.src="about:blank";
  const link=dialog.querySelector("#phonk-detail-link");
  link.href=track.url||("https://music.youtube.com/search?q="+encodeURIComponent(track.title+" "+track.artist));
  link.textContent=track.url?"Open release / official listening page ↗":"Find listening options on YouTube Music ↗";
