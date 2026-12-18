@@ -615,6 +615,21 @@ async function loadCloudPlaylists(){
   save();renderPlaylistNav();if(currentView==='library')renderView();
 }
 
+async function removeLegacyPlaylist(){
+  const legacyName='Late night thoughts';
+  const matching=playlists.filter(item=>item.id!=='liked'&&item.name?.trim().toLowerCase()===legacyName.toLowerCase());
+  let cloudError=null;
+  if(maviyoSupabase){
+    const {data:{session}}=await maviyoSupabase.auth.getSession();
+    if(session){
+      const result=await maviyoSupabase.from('playlists').delete().eq('owner_id',session.user.id).ilike('name',legacyName);
+      if(result.error)cloudError=result.error;
+    }
+  }
+  matching.forEach(item=>{playlists=playlists.filter(p=>p.id!==item.id);});
+  save();
+  if(cloudError)console.warn('Could not delete the old playlist from Supabase:',cloudError.message);
+}
 async function loadSharedPlaylist(id){
   if(!maviyoSupabase||!id)return;
   const {data,error}=await maviyoSupabase.from('playlists').select('id,name,is_public,playlist_songs(song_id,position)').eq('id',id).eq('is_public',true).maybeSingle();
@@ -636,4 +651,4 @@ async function loadCloudLikes(){
   const likedPlaylist=playlists.find(p=>p.id==='liked');if(likedPlaylist)likedPlaylist.tracks=[...new Set([...likedPlaylist.tracks,...liked])];
   save();updateLikeButton();if(currentView==='library'||currentView==='playlist:liked')renderView();
 }
-Promise.allSettled([loadImportedTracks(),loadPublicCatalog(),loadCloudLikes(),loadCloudPlaylists()]).then(()=>{const validIds=new Set(allTracks().map(track=>track.id));liked=new Set([...liked].filter(id=>validIds.has(id)));const likedPlaylist=playlists.find(item=>item.id==='liked');if(likedPlaylist)likedPlaylist.tracks=[...liked];queue=allTracks();save();renderView();updateLikeButton();refreshAccount();const sharedId=new URLSearchParams(location.search).get('playlist');if(sharedId)loadSharedPlaylist(sharedId);});
+Promise.allSettled([loadImportedTracks(),loadPublicCatalog(),loadCloudLikes(),loadCloudPlaylists()]).then(async()=>{await removeLegacyPlaylist();const validIds=new Set(allTracks().map(track=>track.id));liked=new Set([...liked].filter(id=>validIds.has(id)));const likedPlaylist=playlists.find(item=>item.id==='liked');if(likedPlaylist)likedPlaylist.tracks=[...liked];queue=allTracks();save();renderView();updateLikeButton();refreshAccount();const sharedId=new URLSearchParams(location.search).get('playlist');if(sharedId)loadSharedPlaylist(sharedId);});
