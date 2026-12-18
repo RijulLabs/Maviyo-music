@@ -65,6 +65,7 @@ const stored = (key, fallback) => { try { const value=localStorage.getItem(key);
 let playlists = stored('maviyo-playlists', initialPlaylists);
 let liked = new Set(stored('maviyo-liked', []));
 let currentTrack = null, currentView = 'home', queue = allTracks(), queueIndex = 0, shuffled = false, repeatMode = 0, toastTimer, lastVolume = 1;
+let searchType='All';
 const audio = document.getElementById('audio');
 const viewContainer = document.getElementById('view-container');
 const toastEl = document.getElementById('toast');
@@ -106,10 +107,27 @@ function homeView() {
 function searchView(query='') {
   const q=query.trim().toLowerCase();
   const catalog=allTracks();
-  const results=q?catalog.filter(t=>`${t.title} ${t.artist} ${t.album}`.toLowerCase().includes(q)):catalog.slice(0,8);
+  const matches=catalog.filter(t=>!q||`${t.title} ${t.artist} ${t.album}`.toLowerCase().includes(q));
+  const artists=[...new Map(matches.map(track=>[track.artist.toLowerCase(),track])).values()];
+  const albums=[...new Map(matches.map(track=>[`${track.artist.toLowerCase()}::${track.album.toLowerCase()}`,track])).values()];
+  const filters=['All','Songs','Artists','Albums'];
+  let results='';
+  let count=0;
+  if(searchType==='Artists'){
+    count=artists.length;
+    results=artists.length?`<div class="album-grid library-grid">${artists.map(track=>`<article class="album-card" data-search="${escapeHtml(track.artist)}"><div class="cover-wrap"><img src="${imageUrl(track.image,420)}" alt="" loading="lazy"><button class="cover-play" data-search="${escapeHtml(track.artist)}" aria-label="Explore ${escapeHtml(track.artist)}">${icon('music')}</button></div><h3>${escapeHtml(track.artist)}</h3><p>Artist · ${catalog.filter(t=>t.artist===track.artist).length} tracks</p></article>`).join('')}</div>`:'';
+  }else if(searchType==='Albums'){
+    count=albums.length;
+    results=albums.length?`<div class="album-grid library-grid">${albums.map(track=>`<article class="album-card" data-search="${escapeHtml(track.album)}"><div class="cover-wrap"><img src="${imageUrl(track.image,420)}" alt="" loading="lazy"></div><h3>${escapeHtml(track.album)}</h3><p>${escapeHtml(track.artist)}</p></article>`).join('')}</div>`:'';
+  }else{
+    const songs=searchType==='Songs'?matches:matches;
+    count=songs.length;
+    results=songs.length?`<div class="track-list">${songs.map((t,i)=>trackRow(t,i)).join('')}</div>`:'';
+  }
   return `<div class="page-head"><div><p class="eyebrow">${q?'SEARCH RESULTS':'EXPLORE'}</p><h1 class="page-title">${q?`Results for “${escapeHtml(query)}”`:'Find your sound'}</h1></div></div>
-  ${!q?`<div class="filter-pills"><button class="filter-pill active">All</button><button class="filter-pill">Songs</button><button class="filter-pill">Artists</button><button class="filter-pill">Albums</button></div><div class="mix-grid browse-categories"><button class="mix-card" data-search="indie"><span class="mix-art purple">${icon('music')}</span><span class="mix-info"><strong>Indie & alternative</strong><span>Find a new favorite</span></span></button><button class="mix-card" data-search="ocean"><span class="mix-art blue">${icon('radio')}</span><span class="mix-info"><strong>Chill & ambient</strong><span>Take it slow</span></span></button><button class="mix-card" data-search="dream"><span class="mix-art">${icon('headphones')}</span><span class="mix-info"><strong>Dream pop</strong><span>Drift away</span></span></button></div>`:''}
-  <section class="section" style="margin-top:25px"><div class="section-heading"><h2>${q?`${results.length} ${results.length===1?'track':'tracks'}`:'Popular tracks'}</h2></div>${results.length?`<div class="track-list">${results.map((t,i)=>trackRow(t,i)).join('')}</div>`:`<div class="content-empty">${icon('search')}<h3>No tracks found</h3><p>Try a different artist, song, or album.</p></div>`}</section>`;
+  <div class="filter-pills">${filters.map(f=>`<button class="filter-pill ${searchType===f?'active':''}" data-search-type="${f}">${f}</button>`).join('')}</div>
+  ${!q&&searchType==='All'?`<div class="mix-grid browse-categories"><button class="mix-card" data-search="indie"><span class="mix-art purple">${icon('music')}</span><span class="mix-info"><strong>Indie & alternative</strong><span>Find a new favorite</span></span></button><button class="mix-card" data-search="folk"><span class="mix-art blue">${icon('radio')}</span><span class="mix-info"><strong>Folk & acoustic</strong><span>Explore independent sounds</span></span></button><button class="mix-card" data-search="ambient"><span class="mix-art">${icon('headphones')}</span><span class="mix-info"><strong>Chill & ambient</strong><span>Take it slow</span></span></button></div>`:''}
+  <section class="section" style="margin-top:25px"><div class="section-heading"><h2>${count} ${searchType==='Artists'?(count===1?'artist':'artists'):searchType==='Albums'?(count===1?'album':'albums'):(count===1?'track':'tracks')}</h2></div>${results||`<div class="content-empty">${icon('search')}<h3>No ${searchType.toLowerCase()} found</h3><p>Try another name, artist, song, or album.</p></div>`}</section>`;
 }
 function libraryView(filter='All') {
   const likedTracks=allTracks().filter(t=>liked.has(t.id));
@@ -226,7 +244,8 @@ function bindViewEvents() {
   viewContainer.querySelectorAll('[data-playlist]').forEach(el=>el.addEventListener('click',(event)=>{event.stopPropagation();navigate(`playlist:${el.dataset.playlist}`)}));
   viewContainer.querySelectorAll('[data-view]').forEach(el=>el.addEventListener('click',()=>navigate(el.dataset.view)));
   viewContainer.querySelectorAll('[data-filter]').forEach(el=>el.addEventListener('click',()=>{viewContainer.innerHTML=libraryView(el.dataset.filter);bindViewEvents()}));
-  viewContainer.querySelectorAll('[data-search]').forEach(el=>el.addEventListener('click',()=>{document.getElementById('search-input').value=el.dataset.search;navigate('search')}));
+  viewContainer.querySelectorAll('[data-search]').forEach(el=>el.addEventListener('click',()=>{searchType='All';document.getElementById('search-input').value=el.dataset.search;navigate('search')}));
+  viewContainer.querySelectorAll('[data-search-type]').forEach(el=>el.addEventListener('click',()=>{searchType=el.dataset.searchType;renderView()}));
   viewContainer.querySelectorAll('[data-action]').forEach(el=>el.addEventListener('click',()=>navigate(el.dataset.action==='library'?'library':'search')));
   viewContainer.querySelector('#play-playlist')?.addEventListener('click',()=>playPlaylist(currentView.split(':')[1]));
   viewContainer.querySelector('#add-tracks')?.addEventListener('click',()=>openAddTracks(currentView.split(':')[1]));
