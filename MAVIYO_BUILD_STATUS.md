@@ -23,17 +23,17 @@ The original supabase/schema.sql has already been run. Run supabase/production-h
 
 ## Not finished yet
 
-- Cloud playlist sharing/public playlist pages, playlist cover uploads, and reliable migration of older local-only playlists are not yet implemented. Local-only playlists still remain in browser localStorage.
+- Playlist cover uploads and reliable migration of older local-only playlists are not yet implemented. Local-only playlists still remain in browser localStorage.
 - Artist profile editing, artist verification, and public artist follow features are not yet built.
 - Multi-track album and EP publishing is not yet built. The current publish flow publishes one song at a time.
 - A polished upload form is still needed; the current flow uses browser prompts and file pickers.
 - The user report submission flow and reports table are added, but copyright takedown automation, moderation review dashboard, and admin tools are not yet implemented.
-- Search filters for genre, artists, albums, and release type are not yet implemented.
+- Search now supports song, artist, and album views. Genre and release-type filters are still missing.
 - Local uploads are not public; only releases uploaded through Publish release are stored in Supabase for all visitors.
 - Maviyo does not include licensed commercial music from Spotify, YouTube Music, or other catalogs. Public releases must be uploaded by their rights holders or with permission.
 
 ## Important testing notes
 
 - Supabase email authentication must be enabled and its redirect URL configured for the deployed website.
-- The new SQL hardening migration must be run before treating public publishing as production-ready.
+- The consolidated Supabase migration must be run before treating public publishing and reports as production-ready.
 - Test sign-in, publishing, playback, likes, and mobile layout on the deployed site after the migration.
