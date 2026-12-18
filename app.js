@@ -72,6 +72,43 @@ const viralPhonkTracks = [
  {title:"MONTAGEM URANIUM",artist:"ZAYLO",credits:"Artist: ZAYLO."}
 ];
 const viralPhonkPlaylist = {id:"viral-phonk",name:"Viral Phonk",tracks:[],cover:"photo-1470225620780-dba8ba36b745"};
+
+const curatedPlaylists = [
+ {id:"popular-picks",name:"Popular Picks",cover:"photo-1493225457124-a3eb161ffa5f",tracks:[
+  {title:"7 Years",artist:"Lukas Graham",credits:"Performed by Lukas Graham. Songwriters include Lukas Forchhammer, Stefan Forrest, Morten Ristorp and Morten Pilegaard. Produced by Future Animals and Pilo.",url:"https://www.youtube.com/watch?v=LHCob76kigA"},
+  {title:"The Nights",artist:"Avicii",credits:"Performed and produced by Avicii. Songwriters include Nicholas Furlong, Jordan Suecof, Arash Pournouri, John Feldmann and Tim Berg.",url:"https://www.youtube.com/watch?v=UtF6Jej8yb4"},
+  {title:"See You Again",artist:"Wiz Khalifa feat. Charlie Puth",credits:"Performed by Wiz Khalifa and Charlie Puth. Production credits include Charlie Puth, Andrew Cedar, Kevin Weaver, Mike Caren and DJ Frank E.",url:"https://www.youtube.com/watch?v=RgKAFK5djSk"},
+  {title:"Kasari",artist:"Yabesh Thapa",credits:"Written, composed, produced and performed by Yabesh Thapa. Mixed and mastered by Kobid Bazra. Cello: Nishad Shrestha; viola: Supriya Shrestha.",url:"https://www.youtube.com/watch?v=vnHTrxV7TMc",album:"Ghaam Chhaya"},
+  {title:"BINDAS",artist:"Jamesy",credits:"Streaming release lists the artist as Jamesy and ℗ DGRECORDS (2026). You mentioned Jamesy Dada; the official listing I found uses Jamesy.",url:"https://music.apple.com/us/album/bindas-single/6821138100"},
+  {title:"Inaam",artist:"Anuv Jain",credits:"Written, sung and composed by Anuv Jain. Produced by Lost Stories.",url:"https://www.youtube.com/watch?v=9fKQJcbd-jY"},
+  {title:"Jo Tum Mere Ho",artist:"Anuv Jain",credits:"Written, sung and composed by Anuv Jain. Music production, mixing and mastering by Angad Bahra.",url:"https://www.youtube.com/watch?v=ilNt2bikxDI"},
+  {title:"Tu Keh De Toh",artist:"Anuv Jain",credits:"Written, sung and composed by Anuv Jain. Produced by Rishab Joshi; mixed by Rishab Joshi and Mukul Jain.",url:"https://www.youtube.com/watch?v=tOkYukXiG9Q"}
+ ]},
+ {id:"anuv-singles",name:"Anuv Jain — Singles",cover:"photo-1516280440614-37939bbacd81",tracks:[
+  {title:"Baarishein",artist:"Anuv Jain",credits:"Single by Anuv Jain (2016).",year:"2016"},
+  {title:"Ocean",artist:"Anuv Jain",credits:"Single by Anuv Jain (2018).",year:"2018"},
+  {title:"Riha",artist:"Anuv Jain",credits:"Single by Anuv Jain (2019).",year:"2019"},
+  {title:"Maula",artist:"Anuv Jain",credits:"Single by Anuv Jain (2020).",year:"2020"},
+  {title:"Alag Aasmaan",artist:"Anuv Jain",credits:"Single by Anuv Jain (2020).",year:"2020"},
+  {title:"Mishri",artist:"Anuv Jain",credits:"Single by Anuv Jain (2020).",year:"2020"},
+  {title:"Gul",artist:"Anuv Jain",credits:"Single by Anuv Jain (2021).",year:"2021"},
+  {title:"Alag Aasmaan (Acoustic)",artist:"Anuv Jain",credits:"Acoustic single/version by Anuv Jain (2021).",year:"2021"},
+  {title:"Meri Baaton Mein Tu",artist:"Anuv Jain",credits:"Single by Anuv Jain (2022).",year:"2022"},
+  {title:"Mazaak",artist:"Anuv Jain",credits:"Single by Anuv Jain (2022).",year:"2022"},
+  {title:"Antariksh",artist:"Anuv Jain",credits:"Single by Anuv Jain (2023).",year:"2023"},
+  {title:"Husn",artist:"Anuv Jain",credits:"Single by Anuv Jain (2023).",year:"2023"},
+  {title:"Baarishein (Acoustic)",artist:"Anuv Jain",credits:"Acoustic single/version by Anuv Jain (2023).",year:"2023"},
+  {title:"Jo Tum Mere Ho",artist:"Anuv Jain",credits:"Written, sung and composed by Anuv Jain; music production by Angad Bahra.",year:"2024",url:"https://www.youtube.com/watch?v=ilNt2bikxDI"},
+  {title:"Afsos",artist:"Anuv Jain & AP Dhillon",credits:"Performed by Anuv Jain and AP Dhillon. Production credits include Anuv Jain, AP Dhillon, Luke Maurizio Mauti, Brendan Rogers and Angad Bahra.",year:"2025"},
+  {title:"Arz Kiya Hai (Coke Studio Bharat)",artist:"Anuv Jain",credits:"Coke Studio Bharat single/performance by Anuv Jain (2025).",year:"2025"},
+  {title:"Inaam",artist:"Anuv Jain",credits:"Written, sung and composed by Anuv Jain; produced by Lost Stories.",year:"2025",url:"https://www.youtube.com/watch?v=9fKQJcbd-jY"},
+  {title:"Tu Keh De Toh",artist:"Anuv Jain",credits:"Written, sung and composed by Anuv Jain; produced by Rishab Joshi.",year:"2026",url:"https://www.youtube.com/watch?v=tOkYukXiG9Q"}
+ ]},
+ {id:"anuv-albums",name:"Anuv Jain — Album",cover:"photo-1516280440614-37939bbacd81",tracks:[
+  {title:"Tu Keh De Toh (From Call Me Bae — Season 2)",artist:"Anuv Jain",album:"Call Me Bae — Season 2 (Original Series Soundtrack)",credits:"Anuv Jain's track on the 2026 nine-song soundtrack album. Written, sung and composed by Anuv Jain; produced by Rishab Joshi.",url:"https://www.youtube.com/watch?v=tOkYukXiG9Q"}
+ ]}
+];
+
 function phonkSearchUrl(track){return "https://music.youtube.com/search?q="+encodeURIComponent(track.title+" "+track.artist);}
 function openPhonkDetails(index){
  const track=viralPhonkTracks[index];if(!track)return;
@@ -85,6 +122,19 @@ function openPhonkDetails(index){
  dialog.showModal();
 }
 
+function openCuratedDetails(collectionId,index){
+ const collection=curatedPlaylists.find(item=>item.id===collectionId),track=collection?.tracks[index];if(!track)return;
+ let dialog=document.getElementById("phonk-details-dialog");
+ if(!dialog){dialog=document.createElement("dialog");dialog.id="phonk-details-dialog";dialog.className="modal";dialog.innerHTML="<form method='dialog'><button class='modal-close' aria-label='Close'>×</button><span class='modal-kicker'>TRACK DETAILS</span><h2 id='phonk-detail-title'></h2><p id='phonk-detail-artist'></p><p id='phonk-detail-credits'></p><p id='phonk-detail-note'></p><a id='phonk-detail-link' class='modal-submit' target='_blank' rel='noopener noreferrer'></a></form>";document.body.append(dialog);}
+ dialog.querySelector("#phonk-detail-title").textContent=track.title;
+ dialog.querySelector("#phonk-detail-artist").textContent=track.artist+(track.album?" · "+track.album:"")+(track.year?" · "+track.year:"");
+ dialog.querySelector("#phonk-detail-credits").textContent="Credits: "+track.credits;
+ dialog.querySelector("#phonk-detail-note").textContent="Maviyo provides listening links and credits for discovery. Recordings remain on the rights-holders' official services.";
+ const link=dialog.querySelector("#phonk-detail-link");
+ link.href=track.url||("https://music.youtube.com/search?q="+encodeURIComponent(track.title+" "+track.artist));
+ link.textContent=track.url?"Open release / official listening page ↗":"Find listening options on YouTube Music ↗";
+ dialog.showModal();
+}
 
 // Imported audio is stored in IndexedDB so the library survives page reloads.
 const importedTracks = [];
@@ -168,7 +218,7 @@ function homeView() {
   return `<div class="greeting-row"><div><p class="eyebrow">YOUR SOUND, YOUR SPACE</p><h1 class="page-title">Welcome to Maviyo</h1></div><span class="date-label">Music made personal</span></div>
   <section class="hero"><div class="hero-copy"><div class="hero-kicker"><span class="live-dot"></span> YOUR MUSIC, YOUR WAY</div><h2>Find your <em>frequency.</em></h2><p>Discover independent releases and build a collection that feels like yours.</p><button class="hero-cta" data-view="search">Explore music ${icon('arrow')}</button></div><div class="hero-art"><img src="${imageUrl('photo-1493225457124-a3eb161ffa5f',500)}" alt="Music listening artwork"><div class="orbit-card"><img src="${imageUrl('photo-1470225620780-dba8ba36b745',200)}" alt=""><span>your sound, your way</span></div></div></section>
   ${musicContent}
-  ${section('Your playlists',`<div class="album-grid library-grid">${[...playlists,viralPhonkPlaylist].map(p=>`<article class="album-card" data-playlist="${p.id}"><div class="cover-wrap"><img src="${imageUrl(p.cover,420)}" alt=""><button class="cover-play" data-playlist="${p.id}" aria-label="Open ${escapeHtml(p.name)}">${icon('play')}</button></div><h3>${escapeHtml(p.name)}</h3><p>${p.id==='viral-phonk'?viralPhonkTracks.length:p.tracks.length} songs</p></article>`).join('')}</div>`,'library')}`;
+  ${section('Your playlists',`<div class="album-grid library-grid">${[...playlists,viralPhonkPlaylist,...curatedPlaylists].map(p=>`<article class="album-card" data-playlist="${p.id}"><div class="cover-wrap"><img src="${imageUrl(p.cover,420)}" alt=""><button class="cover-play" data-playlist="${p.id}" aria-label="Open ${escapeHtml(p.name)}">${icon('play')}</button></div><h3>${escapeHtml(p.name)}</h3><p>${p.id==='viral-phonk'?viralPhonkTracks.length:(curatedPlaylists.find(c=>c.id===p.id)?.tracks.length??p.tracks.length)} songs</p></article>`).join('')}</div>`,'library')}`;
 }
 function searchView(query='') {
   const q=query.trim().toLowerCase();
@@ -198,11 +248,11 @@ function searchView(query='') {
 }
 function libraryView(filter='All') {
   const likedTracks=allTracks().filter(t=>liked.has(t.id));
-  const libraryPlaylists=[...playlists,viralPhonkPlaylist];
+  const libraryPlaylists=[...playlists,viralPhonkPlaylist,...curatedPlaylists];
   const visible=filter==='Playlists'?libraryPlaylists:filter==='Artists'?[]:libraryPlaylists;
   const contents=filter==='Artists'
     ?`<div class="content-empty">${icon('music')}<h3>Your artists live here</h3><p>Play and like tracks to find more of your favorite artists.</p><button data-view="search">Explore music</button></div>`
-    :`<div class="album-grid library-grid">${visible.map((p)=>`<article class="album-card" data-playlist="${p.id}"><div class="cover-wrap">${p.id==='liked'?'<div class="liked-cover-art library-liked-cover">'+icon('heart')+'</div>':`<img src="${imageUrl(p.cover,420)}" alt="" loading="lazy">`}<button class="cover-play" data-playlist="${p.id}" aria-label="Open ${escapeHtml(p.name)}">${icon('play')}</button></div><h3>${escapeHtml(p.name)}</h3><p>${p.id==='liked'?'Playlist':`${p.id==='viral-phonk'?viralPhonkTracks.length:p.tracks.length} songs`}</p></article>`).join('')}</div>${likedTracks.length?section('Liked tracks',`<div class="track-list">${likedTracks.slice(0,5).map((t,i)=>trackRow(t,i)).join('')}</div>`,''):`<div class="content-empty" style="margin-top:26px">${icon('heart')}<h3>Your next favorite is out there</h3><p>Tap the heart on any track to save it to your Liked Songs.</p><button data-view="search">Find something to love</button></div>`}`;
+    :`<div class="album-grid library-grid">${visible.map((p)=>`<article class="album-card" data-playlist="${p.id}"><div class="cover-wrap">${p.id==='liked'?'<div class="liked-cover-art library-liked-cover">'+icon('heart')+'</div>':`<img src="${imageUrl(p.cover,420)}" alt="" loading="lazy">`}<button class="cover-play" data-playlist="${p.id}" aria-label="Open ${escapeHtml(p.name)}">${icon('play')}</button></div><h3>${escapeHtml(p.name)}</h3><p>${p.id==='liked'?'Playlist':`${p.id==='viral-phonk'?viralPhonkTracks.length:(curatedPlaylists.find(c=>c.id===p.id)?.tracks.length??p.tracks.length)} songs`}</p></article>`).join('')}</div>${likedTracks.length?section('Liked tracks',`<div class="track-list">${likedTracks.slice(0,5).map((t,i)=>trackRow(t,i)).join('')}</div>`,''):`<div class="content-empty" style="margin-top:26px">${icon('heart')}<h3>Your next favorite is out there</h3><p>Tap the heart on any track to save it to your Liked Songs.</p><button data-view="search">Find something to love</button></div>`}`;
   const importedSection=filter==='Artists'?'':section('Imported on this device',importedTracks.length?`<div class="track-list">${importedTracks.map((track,index)=>trackRow(track,index)).join('')}</div>`:`<div class="content-empty"><h3>No local imports yet</h3><p>Use Add music to import audio stored only in this browser.</p></div>`);
   return `<div class="page-head"><div><p class="eyebrow">YOUR COLLECTION</p><h1 class="page-title">Your Library</h1></div><button class="hero-cta" id="new-playlist-library">${icon('plus')} Create playlist</button></div><div class="filter-pills">${['All','Playlists','Artists'].map(f=>`<button class="filter-pill ${filter===f?'active':''}" data-filter="${f}">${f}</button>`).join('')}</div>${contents}${importedSection}`;
 }
@@ -217,6 +267,11 @@ function albumView(id){
   return `<section class="playlist-hero"><img class="playlist-cover" src="${imageUrl(album.image,380)}" alt=""><div class="playlist-hero-copy"><p class="eyebrow">MAVIYO ALBUM</p><h1>${escapeHtml(album.title)}</h1><p>${escapeHtml(album.artist)} · ${songs.length} tracks</p>${album.description?`<p>${escapeHtml(album.description)}</p>`:''}<button class="playlist-play" id="play-album" aria-label="Play album">${icon('play')}</button></div></section><div class="section-heading"><h2>Tracks</h2></div>${songs.length?`<div class="track-list">${songs.map((track,index)=>trackRow(track,index)).join('')}</div>`:`<div class="content-empty"><h3>No tracks in this album yet</h3></div>`}`;
 }
 function playlistView(id) {
+  const curated=curatedPlaylists.find(item=>item.id===id);
+  if(curated){
+    const rows=curated.tracks.map((t,i)=>'<div class="track-row" data-curated-details="'+id+'" data-curated-index="'+i+'" role="button" tabindex="0"><span class="row-number">'+String(i+1).padStart(2,"0")+'</span><span class="row-title">'+escapeHtml(t.title)+'</span><span class="row-artist">'+escapeHtml(t.artist)+'</span><span class="row-duration">Details ↗</span></div>').join("");
+    return '<section class="playlist-hero"><img class="playlist-cover" src="'+imageUrl(curated.cover,380)+'" alt=""><div class="playlist-hero-copy"><p class="eyebrow">CURATED LISTENING</p><h1>'+escapeHtml(curated.name)+'</h1><p>'+curated.tracks.length+' tracks · Credits and listening links included</p></div></section><div class="section-heading"><h2>All tracks</h2></div><div class="track-list">'+rows+'</div>';
+  }
   if(id==="viral-phonk"){
     const rows=viralPhonkTracks.map((t,i)=>'<div class="track-row" data-phonk-details="'+i+'" role="button" tabindex="0"><span class="row-number">'+String(i+1).padStart(2,"0")+'</span><span class="row-title">'+escapeHtml(t.title)+'</span><span class="row-album">'+escapeHtml(t.artist)+'</span><span class="row-duration">Details ↗</span></div>').join("");
     return '<section class="playlist-hero"><img class="playlist-cover" src="'+imageUrl(viralPhonkPlaylist.cover,380)+'" alt=""><div class="playlist-hero-copy"><p class="eyebrow">CURATED LISTENING</p><h1>Viral Phonk</h1><p>'+viralPhonkTracks.length+' tracks · Artist credits included</p></div></section><div class="section-heading"><h2>All tracks</h2></div><div class="track-list">'+rows+'</div>';
@@ -329,6 +384,7 @@ function showQueue() {
   document.body.append(el);
 }
 function bindViewEvents() {
+  viewContainer.querySelectorAll('[data-curated-details]').forEach(el=>{const open=()=>openCuratedDetails(el.dataset.curatedDetails,Number(el.dataset.curatedIndex));el.addEventListener('click',open);el.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open();}});});
   viewContainer.querySelectorAll('[data-phonk-details]').forEach(el=>{const open=()=>openPhonkDetails(Number(el.dataset.phonkDetails));el.addEventListener('click',open);el.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open();}});});
   viewContainer.querySelectorAll('[data-admin-delete]').forEach(el=>el.addEventListener('click',async event=>{event.preventDefault();event.stopPropagation();await deleteCloudTrack(el.dataset.adminDelete);}));
   viewContainer.querySelectorAll('[data-local-delete]').forEach(el=>el.addEventListener('click',async event=>{event.preventDefault();event.stopPropagation();await deleteImportedTrack(el.dataset.localDelete);}));
