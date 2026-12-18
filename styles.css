@@ -264,3 +264,18 @@ input,select,textarea{color-scheme:dark}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
 }
+
+/* Branded destructive-action confirmation */
+.confirm-modal{width:min(440px,calc(100vw - 32px));padding:30px;border:1px solid #ffffff18;border-radius:22px;background:linear-gradient(145deg,#20272b,#14191d);color:#f4f6f0;box-shadow:0 30px 100px #000c}
+.confirm-modal::backdrop{background:#050709c9;backdrop-filter:blur(7px)}
+.confirm-mark{width:44px;height:44px;display:grid;place-items:center;border-radius:14px;background:#ffb56b18;color:#ffc17e;font-size:23px;font-weight:800;margin-bottom:18px}
+.confirm-modal h2{font:700 25px var(--display);letter-spacing:-.8px;margin:9px 0}
+.confirm-modal p{color:#aeb7b2;line-height:1.65;margin:0 0 24px}
+.confirm-actions{display:flex;justify-content:flex-end;gap:10px}
+.confirm-actions button{min-height:42px;padding:0 17px;border-radius:10px;font-weight:700;border:1px solid #ffffff18}
+.confirm-cancel{background:#ffffff08;color:#d8ded8}
+.confirm-accept{background:#e36d64;color:#fff;border-color:#e36d64!important}
+.confirm-accept:hover{background:#f07b70}
+#audio{display:none}
+#audio.video-active{display:block;position:fixed;right:22px;bottom:106px;width:min(360px,42vw);max-height:35vh;aspect-ratio:16/9;object-fit:contain;background:#050607;border:1px solid #ffffff24;border-radius:14px;box-shadow:0 18px 55px #000a;z-index:40}
+@media(max-width:700px){#audio.video-active{right:10px;bottom:145px;width:min(250px,58vw);max-height:25vh}}
