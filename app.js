@@ -52,7 +52,7 @@ async function saveImportedTrack(track,file){const db=await openAudioDB();return
 async function loadImportedTracks(){try{const db=await openAudioDB();const rows=await new Promise((resolve,reject)=>{const req=db.transaction('tracks').objectStore('tracks').getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});db.close();rows.forEach(row=>importedTracks.push({...row,duration:'0:00',audio:URL.createObjectURL(row.file),image:'local-art'}));}catch(error){console.warn('Could not restore local music library',error);}}
 const allTracks = () => [...cloudTracks, ...importedTracks];
 const imageUrl = (id) => {
-  if(typeof id==='string' && /^https?:\\/\\//i.test(id)) return id;
+  if(typeof id==='string' && /^https?:\/\//i.test(id)) return id;
   const palettes=[['#d39b63','#583949','#f3d09a'],['#80a2af','#263246','#d8be9f'],['#4096a0','#172d4a','#a7d5d3'],['#e3a06f','#713d57','#f4ddaa'],['#89a86f','#283f38','#d3c28d'],['#907bbb','#392c5c','#d2a3c4']];
   const hash=[...id].reduce((value,char)=>value+char.charCodeAt(0),0);
   const [base,shade,accent]=palettes[hash%palettes.length];
