@@ -279,3 +279,28 @@ input,select,textarea{color-scheme:dark}
 #audio{display:none}
 #audio.video-active{display:block;position:fixed;right:22px;bottom:106px;width:min(360px,42vw);max-height:35vh;aspect-ratio:16/9;object-fit:contain;background:#050607;border:1px solid #ffffff24;border-radius:14px;box-shadow:0 18px 55px #000a;z-index:40}
 @media(max-width:700px){#audio.video-active{right:10px;bottom:145px;width:min(250px,58vw);max-height:25vh}}
+
+
+/* Keep the local-library Remove action aligned at the end of its track row. */
+.track-row:has(.local-delete-track){
+  grid-template-columns:30px 42px minmax(120px,1fr) 46px 32px max-content;
+}
+.track-row:has(.local-delete-track) .local-delete-track{
+  grid-column:auto;
+  justify-self:end;
+  white-space:nowrap;
+  flex-shrink:0;
+}
+@media(max-width:760px){
+  .track-row:has(.local-delete-track){
+    grid-template-columns:20px 38px minmax(110px,1fr) max-content;
+    min-width:360px;
+  }
+  .track-row:has(.local-delete-track) .row-duration,
+  .track-row:has(.local-delete-track) .row-like{
+    display:none;
+  }
+  .track-row:has(.local-delete-track) .local-delete-track{
+    padding:6px 9px;
+  }
+}
