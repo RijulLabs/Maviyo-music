@@ -39,7 +39,7 @@
             <input id="search-input" type="search" placeholder="What do you want to play?" autocomplete="off" />
             <kbd>⌘ K</kbd>
           </label>
-          <div class="topbar-actions"><button class="upload-top" id="upload-trigger"><span data-icon="plus"></span> Add music</button><button class="upload-top publish-top" id="publish-trigger"><span data-icon="music"></span> Publish release</button><input id="audio-upload" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac" multiple webkitdirectory directory hidden><span class="topbar-divider"></span><button class="account-chip"><span class="avatar small">M</span><span>Account</span><span data-icon="chevron-down"></span></button></div>
+          <div class="topbar-actions"><button class="upload-top" id="upload-trigger"><span data-icon="plus"></span> Add music</button><button class="upload-top publish-top" id="publish-trigger"><span data-icon="music"></span> Publish release</button><input id="audio-upload" type="file" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.ogg,.flac,.aac,.mp4" multiple webkitdirectory directory hidden><span class="topbar-divider"></span><button class="account-chip"><span class="avatar small">M</span><span>Account</span><span data-icon="chevron-down"></span></button></div>
         </header>
         <div id="view-container" class="view-container"></div>
       </main>
@@ -66,9 +66,10 @@
         <span data-icon="volume"></span><input id="volume-bar" type="range" min="0" max="100" value="100" aria-label="Volume" />
         <button class="player-control expand-button" aria-label="Expand player"><span data-icon="expand"></span></button>
       </div>
-      <audio id="audio"></audio>
+      <video id="audio" playsinline preload="metadata" aria-label="Maviyo media player"></video>
     </footer>
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <dialog id="confirm-dialog" class="modal confirm-modal" aria-labelledby="confirm-title"><div class="confirm-mark">!</div><span class="modal-kicker">PLEASE CONFIRM</span><h2 id="confirm-title">Remove this item?</h2><p id="confirm-message">This action cannot be undone.</p><div class="confirm-actions"><button type="button" class="confirm-cancel" id="confirm-cancel">Keep it</button><button type="button" class="confirm-accept" id="confirm-accept">Remove</button></div></dialog>
     <dialog id="playlist-dialog" class="modal">
       <form method="dialog" id="playlist-form">
         <button class="modal-close" aria-label="Close dialog"><span data-icon="close"></span></button>
@@ -112,8 +113,8 @@
       </div></div>
       <label class="modal-input-label" for="release-description">ABOUT THIS RELEASE</label><textarea id="release-description" maxlength="500" rows="3" placeholder="A short description (optional)"></textarea>
       <label class="modal-input-label" for="release-credits">CREDITS *</label><input id="release-credits" maxlength="240" placeholder="Songwriter, composer, producer…" required>
-      <label class="file-drop" for="publish-audio"><span class="file-drop-icon">♫</span><span><strong>Choose audio file *</strong><small id="audio-file-name">MP3, M4A, WAV, OGG or FLAC · max 50 MB</small></span><span class="file-drop-action">Browse</span></label>
-      <input id="publish-audio" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac" hidden required><input id="publish-cover" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+      <label class="file-drop" for="publish-audio"><span class="file-drop-icon">♫</span><span><strong>Choose audio or MP4 video *</strong><small id="audio-file-name">Audio: MP3, M4A, WAV, OGG, FLAC · Video: MP4 · max 50 MB</small></span><span class="file-drop-action">Browse</span></label>
+      <input id="publish-audio" type="file" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.ogg,.flac,.aac,.mp4" hidden required><input id="publish-cover" type="file" accept="image/jpeg,image/png,image/webp" hidden>
       <label class="rights-check"><input id="release-rights" type="checkbox" required><span>I own this recording or have permission from the rights holder to distribute it publicly.</span></label>
       <button class="modal-submit" id="publish-submit" type="submit">Publish release <span data-icon="arrow"></span></button>
     </form></dialog>
