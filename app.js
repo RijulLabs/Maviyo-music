@@ -606,7 +606,9 @@ async function loadCloudPlaylists(){
   const {data:{session}}=await maviyoSupabase.auth.getSession();if(!session)return;
   const {data,error}=await maviyoSupabase.from('playlists').select('id,name,is_public,playlist_songs(song_id,position)').eq('owner_id',session.user.id).order('created_at',{ascending:false});
   if(error){console.warn('Could not load cloud playlists:',error.message);return;}
-  for(const row of data||[]){
+  const obsolete=(data||[]).filter(row=>row.name?.trim().toLowerCase()==='late night thoughts');
+  if(obsolete.length){const removed=await maviyoSupabase.from('playlists').delete().eq('owner_id',session.user.id).in('id',obsolete.map(row=>row.id));if(removed.error)console.warn('Could not delete obsolete cloud playlist:',removed.error.message);}
+  for(const row of (data||[]).filter(row=>row.name?.trim().toLowerCase()!=='late night thoughts')){
     const ids=(row.playlist_songs||[]).sort((a,b)=>a.position-b.position).map(item=>item.song_id);
     const existing=playlists.find(item=>item.id===row.id);
     if(existing){existing.name=row.name;existing.tracks=ids;existing.isPublic=row.is_public;}
