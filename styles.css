@@ -352,3 +352,11 @@ input,select,textarea{color-scheme:dark}
   height:100%;
   border-radius:inherit;
 }
+
+/* Public playlist choice + album upload guidance */
+.playlist-public-choice{display:flex;align-items:flex-start;gap:11px;margin:17px 0 20px;padding:13px 14px;border:1px solid #ffffff14;border-radius:12px;background:#ffffff06}
+.playlist-public-choice input{margin-top:3px;accent-color:var(--lime)}
+.playlist-public-choice span{display:grid;gap:4px}
+.playlist-public-choice strong{font-size:12px;color:#edf2e9}
+.playlist-public-choice small{font-size:10px;line-height:1.5;color:#aeb7b2}
+#release-album-title{border-color:#a7ca6a55}
