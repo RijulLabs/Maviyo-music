@@ -45,6 +45,13 @@ const tracks = [
   {id:'t11',title:'Intro',artist:'The xx',album:'xx',duration:'2:07',audio:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-11.mp3',image:'photo-1462331940025-496dfbfc7564'},
   {id:'t12',title:'Electric Feel',artist:'MGMT',album:'Oracular Spectacular',duration:'3:49',audio:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-12.mp3',image:'photo-1500530855697-b586d89ba3ee'}
 ];
+// Imported audio is stored in IndexedDB so the library survives page reloads.
+const importedTracks = [];
+const DB_NAME='maviyo-audio-library';
+function openAudioDB(){return new Promise((resolve,reject)=>{const request=indexedDB.open(DB_NAME,1);request.onupgradeneeded=()=>request.result.createObjectStore('tracks',{keyPath:'id'});request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});}
+async function saveImportedTrack(track,file){const db=await openAudioDB();return new Promise((resolve,reject)=>{const tx=db.transaction('tracks','readwrite');tx.objectStore('tracks').put({id:track.id,title:track.title,artist:track.artist,album:track.album,file});tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error);};});}
+async function loadImportedTracks(){try{const db=await openAudioDB();const rows=await new Promise((resolve,reject)=>{const req=db.transaction('tracks').objectStore('tracks').getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});db.close();rows.forEach(row=>importedTracks.push({...row,duration:'0:00',audio:URL.createObjectURL(row.file),image:'local-art'}));}catch(error){console.warn('Could not restore local music library',error);}}
+const allTracks = () => [...tracks, ...importedTracks];
 const imageUrl = (id) => {
   const palettes=[['#d39b63','#583949','#f3d09a'],['#80a2af','#263246','#d8be9f'],['#4096a0','#172d4a','#a7d5d3'],['#e3a06f','#713d57','#f4ddaa'],['#89a86f','#283f38','#d3c28d'],['#907bbb','#392c5c','#d2a3c4']];
   const hash=[...id].reduce((value,char)=>value+char.charCodeAt(0),0);
@@ -60,16 +67,16 @@ const initialPlaylists = [
   {id:'p3',name:'On repeat',tracks:['t4','t7','t9'],cover:'photo-1470225620780-dba8ba36b745'}
 ];
 const stored = (key, fallback) => { try { const value=localStorage.getItem(key);return value?JSON.parse(value):fallback; } catch { return fallback; } };
-let playlists = stored('sonicflow-playlists', initialPlaylists);
-let liked = new Set(stored('sonicflow-liked', ['t1','t4','t6','t10']));
-let currentTrack = null, currentView = 'home', queue = [...tracks], queueIndex = 0, shuffled = false, repeat = false, toastTimer;
+let playlists = stored('maviyo-playlists', initialPlaylists);
+let liked = new Set(stored('maviyo-liked', ['t1','t4','t6','t10']));
+let currentTrack = null, currentView = 'home', queue = allTracks(), queueIndex = 0, shuffled = false, repeat = false, toastTimer;
 const audio = document.getElementById('audio');
 const viewContainer = document.getElementById('view-container');
 const toastEl = document.getElementById('toast');
 
 function save() {
-  localStorage.setItem('sonicflow-playlists', JSON.stringify(playlists));
-  localStorage.setItem('sonicflow-liked', JSON.stringify([...liked]));
+  localStorage.setItem('maviyo-playlists', JSON.stringify(playlists));
+  localStorage.setItem('maviyo-liked', JSON.stringify([...liked]));
 }
 function toast(message) {
   toastEl.textContent=message;toastEl.classList.add('show');clearTimeout(toastTimer);
@@ -90,7 +97,7 @@ function trackRow(track,index,album=true) {
 function section(title, content, action='') {return `<section class="section"><div class="section-heading"><div><h2>${title}</h2></div>${action?`<button class="text-link" data-action="${action}">See all <span>→</span></button>`:''}</div>${content}</section>`}
 function homeView() {
   const recent=[tracks[0],tracks[3],tracks[5],tracks[9],tracks[1],tracks[2]];
-  return `<div class="greeting-row"><div><p class="eyebrow">THURSDAY, DECEMBER 17</p><h1 class="page-title">Good afternoon, Jordan</h1></div><span class="date-label">A little soundtrack for your day</span></div>
+  return `<div class="greeting-row"><div><p class="eyebrow">YOUR SOUND, YOUR SPACE</p><h1 class="page-title">Welcome to Maviyo</h1></div><span class="date-label">A little soundtrack for your day</span></div>
   <section class="hero"><div class="hero-copy"><div class="hero-kicker"><span class="live-dot"></span> MADE FOR YOUR MOMENT</div><h2>Find your <em>frequency.</em></h2><p>A fresh mix of the sounds you love, and a few new ones you'll want to keep.</p><button class="hero-cta" data-play="t1">Play your daily mix ${icon('play')}</button></div><div class="hero-art"><img src="${imageUrl('photo-1493225457124-a3eb161ffa5f',500)}" alt="Listening to music"><div class="orbit-card"><img src="${imageUrl('photo-1470225620780-dba8ba36b745',200)}" alt=""><span>your sound, your way</span></div></div></section>
   ${section('Jump back in',`<div class="quick-grid">${recent.map(quickCard).join('')}</div>`,'library')}
   ${section('Made for you',`<div class="album-grid">${[tracks[5],tracks[0],tracks[3],tracks[9],tracks[1]].map(trackCard).join('')}</div>`,'made')}
@@ -98,13 +105,14 @@ function homeView() {
 }
 function searchView(query='') {
   const q=query.trim().toLowerCase();
-  const results=q?tracks.filter(t=>`${t.title} ${t.artist} ${t.album}`.toLowerCase().includes(q)):tracks.slice(0,8);
+  const catalog=allTracks();
+  const results=q?catalog.filter(t=>`${t.title} ${t.artist} ${t.album}`.toLowerCase().includes(q)):catalog.slice(0,8);
   return `<div class="page-head"><div><p class="eyebrow">${q?'SEARCH RESULTS':'EXPLORE'}</p><h1 class="page-title">${q?`Results for “${escapeHtml(query)}”`:'Find your sound'}</h1></div></div>
   ${!q?`<div class="filter-pills"><button class="filter-pill active">All</button><button class="filter-pill">Songs</button><button class="filter-pill">Artists</button><button class="filter-pill">Albums</button></div><div class="mix-grid browse-categories"><button class="mix-card" data-search="indie"><span class="mix-art purple">${icon('music')}</span><span class="mix-info"><strong>Indie & alternative</strong><span>Find a new favorite</span></span></button><button class="mix-card" data-search="ocean"><span class="mix-art blue">${icon('radio')}</span><span class="mix-info"><strong>Chill & ambient</strong><span>Take it slow</span></span></button><button class="mix-card" data-search="dream"><span class="mix-art">${icon('headphones')}</span><span class="mix-info"><strong>Dream pop</strong><span>Drift away</span></span></button></div>`:''}
   <section class="section" style="margin-top:25px"><div class="section-heading"><h2>${q?`${results.length} ${results.length===1?'track':'tracks'}`:'Popular tracks'}</h2></div>${results.length?`<div class="track-list">${results.map((t,i)=>trackRow(t,i)).join('')}</div>`:`<div class="content-empty">${icon('search')}<h3>No tracks found</h3><p>Try a different artist, song, or album.</p></div>`}</section>`;
 }
 function libraryView(filter='All') {
-  const likedTracks=tracks.filter(t=>liked.has(t.id));
+  const likedTracks=allTracks().filter(t=>liked.has(t.id));
   const visible=filter==='Playlists'?playlists:filter==='Artists'?[]:playlists;
   const contents=filter==='Artists'
     ?`<div class="content-empty">${icon('music')}<h3>Your artists live here</h3><p>Play and like tracks to find more of your favorite artists.</p><button data-view="search">Explore music</button></div>`
@@ -113,7 +121,7 @@ function libraryView(filter='All') {
 }
 function playlistView(id) {
   const playlist=playlists.find(p=>p.id===id);if(!playlist)return homeView();
-  const items=tracks.filter(t=>playlist.tracks.includes(t.id));
+  const items=allTracks().filter(t=>playlist.tracks.includes(t.id));
   return `<section class="playlist-hero"><img class="playlist-cover" src="${imageUrl(playlist.cover,380)}" alt=""><div class="playlist-hero-copy"><p class="eyebrow">${id==='liked'?'YOUR COLLECTION':'PLAYLIST'}</p><h1>${escapeHtml(playlist.name)}</h1><p>${items.length} songs · Curated for you</p><button class="playlist-play" id="play-playlist" aria-label="Play playlist">${icon('play')}</button></div></section>
   <div class="section-heading"><h2>All tracks</h2><button class="text-link" id="add-tracks">+ Add tracks</button></div>${items.length?`<div class="track-list">${items.map((t,i)=>trackRow(t,i)).join('')}</div>`:`<div class="content-empty">${icon('music')}<h3>This playlist is ready for a soundtrack</h3><p>Add a few tracks to get started.</p><button id="add-tracks-empty">Explore tracks</button></div>`}`;
 }
@@ -137,14 +145,14 @@ function setQueue(list,startTrack) {
 }
 function playTrack(track, options={}) {
   if(!track)return;
-  if(!options.keepQueue)setQueue(tracks,track);
+  if(!options.keepQueue)setQueue(allTracks(),track);
   currentTrack=track;audio.src=track.audio;audio.load();audio.play().then(()=>updatePlayer()).catch(()=>{updatePlayer();toast('Unable to play this track right now.');});
   document.getElementById('now-title').textContent=track.title;document.getElementById('now-artist').textContent=track.artist;
   document.getElementById('now-cover').innerHTML=`<img src="${imageUrl(track.image,120)}" alt="">`;
   updateLikeButton();updatePlayer();renderView();
 }
 function togglePlay() {
-  if(!currentTrack){playTrack(tracks[0]);return}
+  if(!currentTrack){playTrack(allTracks()[0]);return}
   if(audio.paused)audio.play().then(updatePlayer).catch(()=>toast('Unable to resume playback.'));else audio.pause();
 }
 function nextTrack() {
@@ -173,12 +181,12 @@ function toggleLike(id) {
 }
 function playPlaylist(id) {
   const playlist=playlists.find(p=>p.id===id);if(!playlist)return;
-  const items=tracks.filter(t=>playlist.tracks.includes(t.id));if(!items.length){navigate('search');toast('Add some tracks to your playlist first.');return}
+  const items=allTracks().filter(t=>playlist.tracks.includes(t.id));if(!items.length){navigate('search');toast('Add some tracks to your playlist first.');return}
   setQueue(items,items[0]);playTrack(items[0],{keepQueue:true});
 }
 function openAddTracks(id) {
   const playlist=playlists.find(p=>p.id===id);if(!playlist)return;
-  const options=tracks.filter(t=>!playlist.tracks.includes(t.id));
+  const options=allTracks().filter(t=>!playlist.tracks.includes(t.id));
   if(!options.length){toast('Every track is already in this playlist.');return}
   document.getElementById('add-track-description').textContent=`Choose songs to add to ${playlist.name}.`;
   document.getElementById('add-track-options').innerHTML=options.map(t=>`<label class="add-track-option"><input type="checkbox" value="${t.id}"><img src="${imageUrl(t.image,120)}" alt=""><span><strong>${escapeHtml(t.title)}</strong><small>${escapeHtml(t.artist)}</small></span></label>`).join('');
@@ -199,7 +207,7 @@ function showQueue() {
   document.body.append(el);
 }
 function bindViewEvents() {
-  viewContainer.querySelectorAll('[data-play]').forEach(el=>el.addEventListener('click',(event)=>{if(event.target.closest('[data-like]'))return;event.stopPropagation();const item=tracks.find(t=>t.id===el.dataset.play);if(!item)return;const list=currentView.startsWith('playlist:')?tracks.filter(t=>playlists.find(p=>p.id===currentView.split(':')[1])?.tracks.includes(t.id)):tracks;setQueue(list,item);playTrack(item,{keepQueue:true})}));
+  viewContainer.querySelectorAll('[data-play]').forEach(el=>el.addEventListener('click',(event)=>{if(event.target.closest('[data-like]'))return;event.stopPropagation();const item=allTracks().find(t=>t.id===el.dataset.play);if(!item)return;const list=currentView.startsWith('playlist:')?allTracks().filter(t=>playlists.find(p=>p.id===currentView.split(':')[1])?.tracks.includes(t.id)):allTracks();setQueue(list,item);playTrack(item,{keepQueue:true})}));
   viewContainer.querySelectorAll('[data-like]').forEach(el=>el.addEventListener('click',(event)=>{event.stopPropagation();toggleLike(el.dataset.like)}));
   viewContainer.querySelectorAll('[data-playlist]').forEach(el=>el.addEventListener('click',(event)=>{event.stopPropagation();navigate(`playlist:${el.dataset.playlist}`)}));
   viewContainer.querySelectorAll('[data-view]').forEach(el=>el.addEventListener('click',()=>navigate(el.dataset.view)));
@@ -234,11 +242,36 @@ document.getElementById('shuffle-button').addEventListener('click',event=>{shuff
 document.getElementById('repeat-button').addEventListener('click',event=>{repeat=!repeat;event.currentTarget.classList.toggle('selected',repeat);toast(repeat?'Repeat on':'Repeat off')});
 document.getElementById('like-current').addEventListener('click',()=>currentTrack&&toggleLike(currentTrack.id));
 document.getElementById('seek-bar').addEventListener('input',event=>{if(audio.duration){audio.currentTime=audio.duration*event.target.value/100;event.target.style.setProperty('--progress',`${event.target.value}%`)}});
-document.getElementById('volume-bar').addEventListener('input',event=>{audio.volume=event.target.value/100;event.target.style.setProperty('--progress',`${event.target.value}%`)});
+document.getElementById('volume-bar').addEventListener('input',event=>{const level=Math.max(0,Math.min(100,Number(event.target.value)));audio.volume=level/100;event.target.style.setProperty('--progress',`${level}%`);event.target.title=`Player volume: ${level}%`;});
 document.getElementById('queue-button').addEventListener('click',showQueue);
-document.getElementById('top-upgrade').addEventListener('click',()=>document.getElementById('plus-dialog').showModal());
-document.getElementById('upgrade-button').addEventListener('click',()=>document.getElementById('plus-dialog').showModal());
 document.getElementById('go-back').addEventListener('click',()=>navigate('home'));
 document.getElementById('go-forward').addEventListener('click',()=>navigate('library'));
-audio.volume=.7;audio.addEventListener('timeupdate',updatePlayer);audio.addEventListener('loadedmetadata',updatePlayer);audio.addEventListener('durationchange',updatePlayer);audio.addEventListener('play',updatePlayer);audio.addEventListener('pause',updatePlayer);audio.addEventListener('ended',()=>{if(repeat&&queue[queueIndex])playTrack(queue[queueIndex],{keepQueue:true});else nextTrack()});
-renderView();updateLikeButton();
+audio.volume=1;document.getElementById('volume-bar').value=100;document.getElementById('volume-bar').style.setProperty('--progress','100%');audio.addEventListener('timeupdate',updatePlayer);audio.addEventListener('loadedmetadata',updatePlayer);audio.addEventListener('durationchange',updatePlayer);audio.addEventListener('play',updatePlayer);audio.addEventListener('pause',updatePlayer);audio.addEventListener('ended',()=>{if(repeat&&queue[queueIndex])playTrack(queue[queueIndex],{keepQueue:true});else nextTrack()});
+
+const uploadInput=document.getElementById('audio-upload');
+document.getElementById('upload-trigger')?.addEventListener('click',()=>uploadInput.click());
+uploadInput?.addEventListener('change',async event=>{
+  const files=[...event.target.files].filter(file=>file.type.startsWith('audio/')||/\.(mp3|m4a|wav|ogg|flac|aac)$/i.test(file.name));
+  if(!files.length){toast('Choose a folder containing audio files.');return;}
+  let added=0;
+  for(const file of files){
+    const id=`local-${crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2)}`;
+    const cleanName=file.name.split(/[\\/]/).pop();
+    const title=cleanName.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim()||'Untitled track';
+    const track={id,title,artist:'Your uploads',album:file.webkitRelativePath?.split('/').slice(-2,-1)[0]||'Local music',duration:'0:00',audio:URL.createObjectURL(file),image:'local-art'};
+    try{await saveImportedTrack(track,file);importedTracks.push(track);added++;}catch(error){console.error(error);}
+  }
+  queue=allTracks();renderView();toast(`Imported ${added} of ${files.length} tracks. Your library is saved in this browser.`);event.target.value='';
+});
+document.querySelector('.account-chip')?.addEventListener('click',()=>toast('Your Maviyo listening space'));
+document.querySelector('.expand-button')?.addEventListener('click',()=>{
+  if(!currentTrack){toast('Play a track to open the player.');return;}
+  const overlay=document.createElement('div');
+  overlay.className='now-playing-overlay';
+  overlay.innerHTML=`<button class="overlay-close" aria-label="Close">×</button><img src="${imageUrl(currentTrack.image,500)}" alt=""><p>NOW PLAYING</p><h2>${escapeHtml(currentTrack.title)}</h2><span>${escapeHtml(currentTrack.artist)}</span>`;
+  overlay.querySelector('button').addEventListener('click',()=>overlay.remove());
+  overlay.addEventListener('click',e=>{if(e.target===overlay)overlay.remove()});
+  document.body.append(overlay);
+});
+
+loadImportedTracks().then(()=>{queue=allTracks();renderView();updateLikeButton();});

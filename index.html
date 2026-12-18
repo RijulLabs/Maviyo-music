@@ -4,17 +4,17 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#090b0f" />
-    <meta name="description" content="SonicFlow — music for every moment." />
+    <meta name="description" content="Maviyo Music — your sound, your space." />
     <link rel="icon" href="data:," />
-    <title>SonicFlow — Feel the flow</title>
+    <title>Maviyo Music — Your sound, your space</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <div class="app-shell">
       <aside class="sidebar">
-        <a class="brand" href="#" data-view="home" aria-label="SonicFlow home">
+        <a class="brand" href="#" data-view="home" aria-label="Maviyo Music home">
           <span class="brand-mark"><span></span><span></span><span></span><span></span></span>
-          <span>sonic<span class="brand-light">flow</span></span>
+          <span>maviyo<span class="brand-light"> music</span></span>
         </a>
         <nav class="primary-nav" aria-label="Main navigation">
           <button class="nav-link active" data-view="home"><span class="nav-icon" data-icon="home"></span>Home</button>
@@ -27,12 +27,6 @@
         </div>
         <div class="playlist-nav" id="playlist-nav"></div>
         <div class="sidebar-bottom">
-          <div class="upgrade-card">
-            <div class="upgrade-orb"></div>
-            <p class="upgrade-eyebrow">SONICFLOW PLUS</p>
-            <p class="upgrade-copy">Your music, without limits.</p>
-            <button class="upgrade-button" id="upgrade-button">Explore Plus <span data-icon="arrow"></span></button>
-          </div>
           <button class="profile-button"><span class="avatar">J</span><span class="profile-name">Jordan Lee</span><span class="profile-chevron" data-icon="chevron-down"></span></button>
         </div>
       </aside>
@@ -48,7 +42,7 @@
             <input id="search-input" type="search" placeholder="What do you want to play?" autocomplete="off" />
             <kbd>⌘ K</kbd>
           </label>
-          <div class="topbar-actions"><button class="upgrade-top" id="top-upgrade">Explore Plus <span data-icon="arrow-up-right"></span></button><span class="topbar-divider"></span><button class="account-chip"><span class="avatar small">J</span><span>Jordan</span><span data-icon="chevron-down"></span></button></div>
+          <div class="topbar-actions"><button class="upload-top" id="upload-trigger"><span data-icon="plus"></span> Add music</button><input id="audio-upload" type="file" accept="audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac" multiple webkitdirectory directory hidden><span class="topbar-divider"></span><button class="account-chip"><span class="avatar small">J</span><span>Jordan</span><span data-icon="chevron-down"></span></button></div>
         </header>
         <div id="view-container" class="view-container"></div>
       </main>
@@ -72,7 +66,7 @@
       </div>
       <div class="player-extras">
         <button class="player-control queue-toggle" id="queue-button" title="Queue" aria-label="Queue"><span data-icon="queue"></span></button>
-        <span data-icon="volume"></span><input id="volume-bar" type="range" min="0" max="100" value="70" aria-label="Volume" />
+        <span data-icon="volume"></span><input id="volume-bar" type="range" min="0" max="100" value="100" aria-label="Volume" />
         <button class="player-control expand-button" aria-label="Expand player"><span data-icon="expand"></span></button>
       </div>
       <audio id="audio"></audio>
@@ -93,15 +87,6 @@
         <span class="modal-kicker">BUILD YOUR SOUND</span><h2>Add tracks</h2><p id="add-track-description">Choose songs for your playlist.</p>
         <div class="add-track-options" id="add-track-options"></div>
         <button class="modal-submit" value="add">Add selected tracks <span data-icon="arrow"></span></button>
-      </form>
-    </dialog>
-    <dialog id="plus-dialog" class="modal plus-modal">
-      <form method="dialog">
-        <button class="modal-close" aria-label="Close dialog"><span data-icon="close"></span></button>
-        <span class="plus-emblem"><span data-icon="sparkles"></span></span>
-        <span class="modal-kicker">SONICFLOW PLUS</span><h2>All sound.<br />No boundaries.</h2>
-        <p>Ad-free listening, offline mixes, and the highest quality audio. Your first month is on us.</p>
-        <button class="modal-submit" value="close">Sounds good <span data-icon="arrow"></span></button>
       </form>
     </dialog>
     <script src="app.js"></script>
