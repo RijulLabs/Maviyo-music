@@ -85,6 +85,19 @@ const curatedPlaylists = [
   {title:"Jo Tum Mere Ho",artist:"Anuv Jain",credits:"Written, sung and composed by Anuv Jain. Music production, mixing and mastering by Angad Bahra.",url:"https://www.youtube.com/watch?v=ilNt2bikxDI"},
   {title:"Tu Keh De Toh",artist:"Anuv Jain",credits:"Written, sung and composed by Anuv Jain. Produced by Rishab Joshi; mixed by Rishab Joshi and Mukul Jain.",url:"https://www.youtube.com/watch?v=tOkYukXiG9Q"}
  ]},
+{id:"yabesh-ghaamchhaya",name:"Yabesh Thapa — GhaamChhaya",cover:"cover-yabesh-album",albumEmbed:"https://open.spotify.com/embed/album/5HG4L9mvKp4NTyIFDIxFir?utm_source=generator&theme=0",officialAlbum:"https://www.ghaamchhaya.com/",tracks:[{title:"Ghaam",artist:"Yabesh Thapa",credits:"Yabesh Thapa — GhaamChhaya (ClassX Presentation, 2026).",year:"2026"},{title:"Shital",artist:"Yabesh Thapa",credits:"Yabesh Thapa — GhaamChhaya (ClassX Presentation, 2026).",year:"2026"},{title:"Yo Mutu Mero",artist:"Yabesh Thapa",credits:"Yabesh Thapa — GhaamChhaya (ClassX Presentation, 2026).",year:"2026"},{title:"Fulbari",artist:"Yabesh Thapa",credits:"Yabesh Thapa — GhaamChhaya (ClassX Presentation, 2026).",year:"2026"},{title:"Herai Basai",artist:"Yabesh Thapa",credits:"Yabesh Thapa — GhaamChhaya (ClassX Presentation, 2026).",year:"2026"},{title:"Tadha",artist:"Yabesh Thapa feat. Oshin Karki",credits:"Yabesh Thapa — GhaamChhaya (ClassX Presentation, 2026).",year:"2026"},{title:"Saat Samundra",artist:"Yabesh Thapa feat. Dechen Phinasa",credits:"Yabesh Thapa — GhaamChhaya (ClassX Presentation, 2026).",year:"2026"},{title:"Laijau Hai Timro Ghar",artist:"Yabesh Thapa feat. Bizen",credits:"Yabesh Thapa — GhaamChhaya (ClassX Presentation, 2026).",year:"2026"},{title:"Sun Chaadi",artist:"Yabesh Thapa feat. Bizen, Bidhan and Zanrix",credits:"Yabesh Thapa — GhaamChhaya (ClassX Presentation, 2026).",year:"2026"},{title:"Smoothala",artist:"Yabesh Thapa feat. SNJV",credits:"Yabesh Thapa — GhaamChhaya (ClassX Presentation, 2026).",year:"2026"},{title:"Ekkasi",artist:"Yabesh Thapa feat. pozod",credits:"Yabesh Thapa — GhaamChhaya (ClassX Presentation, 2026).",year:"2026"},{title:"Bagirana Deu",artist:"Yabesh Thapa feat. Mallika Gurung and SNJV",credits:"Yabesh Thapa — GhaamChhaya (ClassX Presentation, 2026).",year:"2026"},{title:"Mutu Bhari",artist:"Yabesh Thapa feat. Sneha",credits:"Yabesh Thapa — GhaamChhaya (ClassX Presentation, 2026).",year:"2026"},{title:"Birami",artist:"Yabesh Thapa",credits:"Yabesh Thapa — GhaamChhaya (ClassX Presentation, 2026).",year:"2026"},{title:"K Hunthyo Hola (Interlude)",artist:"Yabesh Thapa",credits:"Yabesh Thapa — GhaamChhaya (ClassX Presentation, 2026).",year:"2026"},{title:"Firfirey",artist:"Yabesh Thapa",credits:"Yabesh Thapa — GhaamChhaya (ClassX Presentation, 2026).",year:"2026"},{title:"GhaamChhaya",artist:"Yabesh Thapa",credits:"Yabesh Thapa — GhaamChhaya (ClassX Presentation, 2026).",year:"2026"},{title:"Halkhabar",artist:"Yabesh Thapa",credits:"Yabesh Thapa — GhaamChhaya (ClassX Presentation, 2026).",year:"2026"},{title:"Bhanu Kasari Ma",artist:"Yabesh Thapa",credits:"Yabesh Thapa — GhaamChhaya (ClassX Presentation, 2026).",year:"2026"},{title:"Bhana Bhana",artist:"Yabesh Thapa feat. Bizen",credits:"Yabesh Thapa — GhaamChhaya (ClassX Presentation, 2026).",year:"2026"},{title:"Untitled",artist:"Yabesh Thapa",credits:"Yabesh Thapa — GhaamChhaya (ClassX Presentation, 2026).",year:"2026"},{title:"Muskuraye",artist:"Yabesh Thapa",credits:"Yabesh Thapa — GhaamChhaya (ClassX Presentation, 2026).",year:"2026"},{title:"24 Ghanta",artist:"Yabesh Thapa feat. Oshin Karki",credits:"Yabesh Thapa — GhaamChhaya (ClassX Presentation, 2026).",year:"2026"},{title:"Timi Chau Ta Ma Chu",artist:"Yabesh Thapa",credits:"Yabesh Thapa — GhaamChhaya (ClassX Presentation, 2026).",year:"2026"},{title:"Chhaya",artist:"Yabesh Thapa",credits:"Yabesh Thapa — GhaamChhaya (ClassX Presentation, 2026).",year:"2026"}]},
+{id:"yabesh-singles",name:"Yabesh Thapa — Singles & Classics",cover:"cover-yabesh-singles",albumEmbed:"https://www.youtube-nocookie.com/embed/videoseries?list=UUXR00_5QcEleXwXloTNTv5A",tracks:[
+{title:"Kasari",artist:"Yabesh Thapa",credits:"Official Yabesh Thapa release.",url:"https://www.youtube.com/watch?v=vnHTrxV7TMc"},
+{title:"Laakhau Hajarau",artist:"Yabesh Thapa",credits:"Official Yabesh Thapa release."},
+{title:"Alapatra",artist:"Yabesh Thapa",credits:"Official Yabesh Thapa release.",url:"https://www.youtube.com/watch?v=-0h0NOBfk_k"},
+{title:"Aakhale",artist:"Yabesh Thapa x TWK",credits:"Official collaboration."},
+{title:"Fewataal",artist:"Yabesh Thapa feat. DONG",credits:"Official collaboration."},
+{title:"Prayas",artist:"Yabesh Thapa feat. Pratik Shakya",credits:"Early release."},
+{title:"Bahana",artist:"Yabesh Thapa feat. Nixdii",credits:"Official collaboration."},
+{title:"Maya Ko Katha",artist:"Yabesh Thapa",credits:"Official collaboration."},
+{title:"Sahi Ho",artist:"Yabesh Thapa feat. Bizen",credits:"Official release."},
+{title:"Kamal Phool",artist:"Yabesh Thapa",credits:"Official lyric video release."}
+]},
  {id:"anuv-singles",name:"Anuv Jain — Singles",cover:"cover-anuv",tracks:[
   {title:"Baarishein",artist:"Anuv Jain",credits:"Single by Anuv Jain (2016).",year:"2016"},
   {title:"Ocean",artist:"Anuv Jain",credits:"Single by Anuv Jain (2018).",year:"2018"},
@@ -108,37 +121,11 @@ const curatedPlaylists = [
 ];
 
 function phonkSearchUrl(track){return "https://music.youtube.com/search?q="+encodeURIComponent(track.title+" "+track.artist);}
-function openPhonkDetails(index){
- const track=viralPhonkTracks[index];if(!track)return;
- let dialog=document.getElementById("phonk-details-dialog");
- if(!dialog){dialog=document.createElement("dialog");dialog.id="phonk-details-dialog";dialog.className="modal";dialog.innerHTML="<form method='dialog'><button class='modal-close' aria-label='Close'>×</button><span class='modal-kicker'>TRACK DETAILS</span><h2 id='phonk-detail-title'></h2><p id='phonk-detail-artist'></p><p id='phonk-detail-credits'></p><p id='phonk-detail-note'></p><div class='phonk-player-wrap'><p class='eyebrow'>LISTEN NOW</p><iframe id='phonk-detail-player' title='Listen to phonk playlist' width='100%' height='352' style='border:0;border-radius:12px' loading='lazy' allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture' referrerpolicy='strict-origin-when-cross-origin'></iframe></div><a id='phonk-detail-link' class='modal-submit' target='_blank' rel='noopener noreferrer'>Open listening options ↗</a></form>";document.body.append(dialog);}
- dialog.querySelector("#phonk-detail-title").textContent=track.title;
- dialog.querySelector("#phonk-detail-artist").textContent=track.artist;
- dialog.querySelector("#phonk-detail-credits").textContent="Credits: "+track.credits;
- dialog.querySelector("#phonk-detail-note").textContent=track.note||"Credits show the artists listed on current release listings; individual production roles are not assumed.";
- const playerWrap=dialog.querySelector(".phonk-player-wrap");if(playerWrap)playerWrap.hidden=false;
- const player=dialog.querySelector("#phonk-detail-player");
- player.src=track.title==="MONTAGEM ALQUIMIA"?"https://www.youtube-nocookie.com/embed/w9diSR548YQ?autoplay=0":"https://open.spotify.com/embed/playlist/4MWpwjbZ4i1giVF5l75bqv?utm_source=generator&theme=0";
- player.title=track.title==="MONTAGEM ALQUIMIA"?"MONTAGEM ALQUIMIA official audio":"Phonk playlist — choose "+track.title+" in the player";
- const link=dialog.querySelector("#phonk-detail-link");link.href=phonkSearchUrl(track);link.textContent="Open this track on YouTube Music ↗";
- dialog.showModal();
-}
-
-function openCuratedDetails(collectionId,index){
- const collection=curatedPlaylists.find(item=>item.id===collectionId),track=collection?.tracks[index];if(!track)return;
- let dialog=document.getElementById("phonk-details-dialog");
- if(!dialog){dialog=document.createElement("dialog");dialog.id="phonk-details-dialog";dialog.className="modal";dialog.innerHTML="<form method='dialog'><button class='modal-close' aria-label='Close'>×</button><span class='modal-kicker'>TRACK DETAILS</span><h2 id='phonk-detail-title'></h2><p id='phonk-detail-artist'></p><p id='phonk-detail-credits'></p><p id='phonk-detail-note'></p><div class='phonk-player-wrap'><p class='eyebrow'>LISTEN NOW</p><iframe id='phonk-detail-player' title='Listen to phonk playlist' width='100%' height='352' style='border:0;border-radius:12px' loading='lazy' allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture' referrerpolicy='strict-origin-when-cross-origin'></iframe></div><a id='phonk-detail-link' class='modal-submit' target='_blank' rel='noopener noreferrer'></a></form>";document.body.append(dialog);}
- dialog.querySelector("#phonk-detail-title").textContent=track.title;
- dialog.querySelector("#phonk-detail-artist").textContent=track.artist+(track.album?" · "+track.album:"")+(track.year?" · "+track.year:"");
- dialog.querySelector("#phonk-detail-credits").textContent="Credits: "+track.credits;
- dialog.querySelector("#phonk-detail-note").textContent="Maviyo provides listening links and credits for discovery. Recordings remain on the rights-holders' official services.";
- const playerWrap=dialog.querySelector(".phonk-player-wrap");if(playerWrap)playerWrap.hidden=true;
- const player=dialog.querySelector("#phonk-detail-player");if(player)player.src="about:blank";
- const link=dialog.querySelector("#phonk-detail-link");
- link.href=track.url||("https://music.youtube.com/search?q="+encodeURIComponent(track.title+" "+track.artist));
- link.textContent=track.url?"Open release / official listening page ↗":"Find listening options on YouTube Music ↗";
- dialog.showModal();
-}
+function youtubeEmbedFromUrl(url){try{const u=new URL(url);const id=u.hostname.includes("youtu.be")?u.pathname.split("/").filter(Boolean).pop():u.searchParams.get("v");return id?"https://www.youtube-nocookie.com/embed/"+id+"?autoplay=0&rel=0":null;}catch{return null;}}
+function ensureMusicDetailsDialog(){let d=document.getElementById("phonk-details-dialog");if(!d){d=document.createElement("dialog");d.id="phonk-details-dialog";d.className="modal";d.innerHTML="<form method='dialog'><button class='modal-close' aria-label='Close'>×</button><span class='modal-kicker'>NOW PLAYING</span><h2 id='phonk-detail-title'></h2><p id='phonk-detail-artist'></p><p id='phonk-detail-credits'></p><p id='phonk-detail-note'></p><div class='phonk-player-wrap'><p class='eyebrow'>LISTEN HERE</p><iframe id='phonk-detail-player' title='Music player' width='100%' height='352' style='border:0;border-radius:12px' loading='lazy' allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture' allowfullscreen></iframe></div><a id='phonk-detail-link' class='modal-submit' target='_blank' rel='noopener noreferrer'></a></form>";document.body.append(d);}return d;}
+function showEmbeddedTrack(track,embed){const d=ensureMusicDetailsDialog();d.querySelector("#phonk-detail-title").textContent=track.title;d.querySelector("#phonk-detail-artist").textContent=track.artist+(track.album?" · "+track.album:"")+(track.year?" · "+track.year:"");d.querySelector("#phonk-detail-credits").textContent="Credits: "+(track.credits||"Artist credits from the release listing.");d.querySelector("#phonk-detail-note").textContent="Playback is provided by the official streaming/video service; some services may require their own account or subscription.";const f=d.querySelector("#phonk-detail-player");f.src=embed||youtubeEmbedFromUrl(track.url)||("https://music.youtube.com/search?q="+encodeURIComponent(track.title+" "+track.artist));const a=d.querySelector("#phonk-detail-link");a.href=track.url||("https://music.youtube.com/search?q="+encodeURIComponent(track.title+" "+track.artist));a.textContent="Open official listening page ↗";d.showModal();}
+function openPhonkDetails(index){const track=viralPhonkTracks[index];if(!track)return;const embed=track.title==="MONTAGEM ALQUIMIA"?"https://www.youtube-nocookie.com/embed/w9diSR548YQ?autoplay=0&rel=0":"https://open.spotify.com/embed/playlist/4MWpwjbZ4i1giVF5l75bqv?utm_source=generator&theme=0";showEmbeddedTrack(track,embed);}
+function openCuratedDetails(collectionId,index){const col=curatedPlaylists.find(x=>x.id===collectionId),track=col?.tracks[index];if(!track)return;let embed=youtubeEmbedFromUrl(track.url);if(col.id==="yabesh-ghaamchhaya")embed="https://open.spotify.com/embed/album/5HG4L9mvKp4NTyIFDIxFir?utm_source=generator&theme=0";else if(col.id==="yabesh-singles")embed="https://www.youtube-nocookie.com/embed/videoseries?list=UUXR00_5QcEleXwXloTNTv5A";showEmbeddedTrack(track,embed);}
 
 // Imported audio is stored in IndexedDB so the library survives page reloads.
 const importedTracks = [];
@@ -171,7 +158,7 @@ function makeMoodCover(seed) {
 const imageUrl = (id) => {
   if(typeof id==='string' && (id.startsWith('http://')||id.startsWith('https://'))) return id;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(makeMoodCover(id))}`;
-};const initialPlaylists = [{id:'liked',name:'Liked Songs',tracks:[],cover:'photo-1493225457124-a3eb161ffa5f'}];
+};const initialPlaylists = [{id:'liked',name:'Liked Songs',tracks:[],cover:'cover-liked'}];
 const stored = (key, fallback) => { try { const value=localStorage.getItem(key);return value?JSON.parse(value):fallback; } catch { return fallback; } };
 let playlists = stored('maviyo-playlists', initialPlaylists);
 let liked = new Set(stored('maviyo-liked', []));
@@ -285,11 +272,11 @@ function playlistView(id) {
   const curated=curatedPlaylists.find(item=>item.id===id);
   if(curated){
     const rows=curated.tracks.map((t,i)=>'<div class="track-row curated-track-row" data-curated-details="'+id+'" data-curated-index="'+i+'" role="button" tabindex="0"><span class="row-number">'+String(i+1).padStart(2,"0")+'</span><img class="row-cover" src="'+imageUrl('track-'+t.title,120)+'" alt="" loading="lazy"><span class="row-title">'+escapeHtml(t.title)+'</span><span class="row-artist">'+escapeHtml(t.artist)+'</span><span class="row-duration">Details ↗</span></div>').join("");
-    return '<section class="playlist-hero"><img class="playlist-cover" src="'+imageUrl(curated.cover,380)+'" alt=""><div class="playlist-hero-copy"><p class="eyebrow">CURATED LISTENING</p><h1>'+escapeHtml(curated.name)+'</h1><p>'+curated.tracks.length+' tracks · Credits and listening links included</p></div></section><div class="section-heading"><h2>All tracks</h2></div><div class="track-list">'+rows+'</div>';
+    const player=curated.albumEmbed?'<div class="embedded-album-player"><p class="eyebrow">PLAY MUSIC HERE</p><iframe src="'+curated.albumEmbed+'" title="'+escapeHtml(curated.name)+' player" width="100%" height="352" style="border:0;border-radius:12px" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe>'+(curated.officialAlbum?'<p><a class="text-link" href="'+curated.officialAlbum+'" target="_blank" rel="noopener noreferrer">Official album page ↗</a></p>':'')+'</div>':'';return '<section class="playlist-hero"><img class="playlist-cover" src="'+imageUrl(curated.cover,380)+'" alt=""><div class="playlist-hero-copy"><p class="eyebrow">CURATED LISTENING</p><h1>'+escapeHtml(curated.name)+'</h1><p>'+curated.tracks.length+' tracks · Play directly below</p></div></section>'+player+'<div class="section-heading"><h2>All tracks</h2></div><div class="track-list">'+rows+'</div>';
   }
   if(id==="viral-phonk"){
     const rows=viralPhonkTracks.map((t,i)=>'<div class="track-row curated-track-row" data-phonk-details="'+i+'" role="button" tabindex="0"><span class="row-number">'+String(i+1).padStart(2,"0")+'</span><img class="row-cover" src="'+imageUrl('phonk-'+t.title,120)+'" alt="" loading="lazy"><span class="row-title">'+escapeHtml(t.title)+'</span><span class="row-album">'+escapeHtml(t.artist)+'</span><span class="row-duration">Details ↗</span></div>').join("");
-    return '<section class="playlist-hero"><img class="playlist-cover" src="'+imageUrl(viralPhonkPlaylist.cover,380)+'" alt=""><div class="playlist-hero-copy"><p class="eyebrow">CURATED LISTENING</p><h1>Viral Phonk</h1><p>'+viralPhonkTracks.length+' tracks · Artist credits included</p></div></section><div class="section-heading"><h2>All tracks</h2></div><div class="track-list">'+rows+'</div>';
+    return '<section class="playlist-hero"><img class="playlist-cover" src="'+imageUrl(viralPhonkPlaylist.cover,380)+'" alt=""><div class="playlist-hero-copy"><p class="eyebrow">CURATED LISTENING</p><h1>Viral Phonk</h1><p>'+viralPhonkTracks.length+' tracks · Listen here</p></div></section><div class="embedded-album-player"><p class="eyebrow">PLAY PHONK HERE</p><iframe src="https://open.spotify.com/embed/playlist/4MWpwjbZ4i1giVF5l75bqv?utm_source=generator&theme=0" title="Viral Phonk player" width="100%" height="352" style="border:0;border-radius:12px" loading="lazy" allow="autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture" allowfullscreen></iframe></div><div class="section-heading"><h2>All tracks</h2></div><div class="track-list">'+rows+'</div>';
   }
   const playlist=playlists.find(p=>p.id===id);if(!playlist)return homeView();
   const items=allTracks().filter(t=>playlist.tracks.includes(t.id));
@@ -725,9 +712,9 @@ async function loadCloudPlaylists(){
   const {data:{session}}=await maviyoSupabase.auth.getSession();if(!session)return;
   const {data,error}=await maviyoSupabase.from('playlists').select('id,name,is_public,playlist_songs(song_id,position)').eq('owner_id',session.user.id).order('created_at',{ascending:false});
   if(error){console.warn('Could not load cloud playlists:',error.message);return;}
-  const obsolete=(data||[]).filter(row=>['late night thoughts','soft morning','soft mornings','on repeat'].includes(row.name?.trim().toLowerCase()));
+  const obsolete=(data||[]).filter(row=>['late night thoughts','soft morning','soft mornings','on repeat','repeat'].includes(row.name?.trim().toLowerCase()));
   if(obsolete.length){const removed=await maviyoSupabase.from('playlists').delete().eq('owner_id',session.user.id).in('id',obsolete.map(row=>row.id));if(removed.error)console.warn('Could not delete obsolete cloud playlist:',removed.error.message);}
-  for(const row of (data||[]).filter(row=>!['late night thoughts','soft mornings','on repeat'].includes(row.name?.trim().toLowerCase()))){
+  for(const row of (data||[]).filter(row=>!['late night thoughts','soft morning','soft mornings','on repeat','repeat'].includes(row.name?.trim().toLowerCase()))){
     const ids=(row.playlist_songs||[]).sort((a,b)=>a.position-b.position).map(item=>item.song_id);
     const existing=playlists.find(item=>item.id===row.id);
     if(existing){existing.name=row.name;existing.tracks=ids;existing.isPublic=row.is_public;}
@@ -737,7 +724,7 @@ async function loadCloudPlaylists(){
 }
 
 async function removeLegacyPlaylist(){
-  const legacyNames=['late night thoughts','soft morning','soft mornings','on repeat'];
+  const legacyNames=['late night thoughts','soft morning','soft mornings','on repeat','repeat'];
   const matching=playlists.filter(item=>item.id!=='liked'&&legacyNames.includes(item.name?.trim().toLowerCase()));
   let cloudError=null;
   if(maviyoSupabase){
