@@ -346,13 +346,15 @@ document.querySelector('.profile-button')?.addEventListener('click',()=>document
 let maviyoAuthMode='signin';
 function setAuthMode(mode){
  maviyoAuthMode=mode;
- const signup=mode==='signup',username=document.getElementById('auth-username-wrap'),password=document.getElementById('auth-password'),forgot=document.getElementById('auth-forgot');
+ const signup=mode==='signup',recovery=mode==='recovery',username=document.getElementById('auth-username-wrap'),password=document.getElementById('auth-password'),forgot=document.getElementById('auth-forgot');
  document.querySelectorAll('[data-auth-mode]').forEach(button=>button.classList.toggle('active',button.dataset.authMode===mode));
  username.hidden=!signup;document.getElementById('auth-username').required=signup;
- password.autocomplete=signup?'new-password':'current-password';forgot.hidden=signup;
+ document.getElementById('auth-email-wrap').hidden=recovery;document.getElementById('auth-email').required=!recovery;
+ document.getElementById('auth-tabs').hidden=recovery;password.autocomplete=signup||recovery?'new-password':'current-password';
+ password.placeholder=recovery?'Enter your new password':'At least 8 characters';forgot.hidden=signup||recovery;
  document.getElementById('auth-submit').innerHTML=(signup?'Create account':'Sign in')+' <span data-icon="arrow">'+iconPaths.arrow+'</span>';
- document.getElementById('auth-dialog-title').textContent=signup?'Join Maviyo':'Welcome back';
- document.getElementById('auth-dialog-copy').textContent=signup?'Create your account and keep your music close.':'Sign in to your music, playlists and releases.';
+ document.getElementById('auth-dialog-title').textContent=recovery?'Choose a new password':signup?'Join Maviyo':'Welcome back';
+ document.getElementById('auth-dialog-copy').textContent=recovery?'Choose a strong password for your Maviyo account.':signup?'Create your account and keep your music close.':'Sign in to your music, playlists and releases.';
 }
 function openAuthDialog(){
  const dialog=document.getElementById('auth-dialog'),signedIn=!!window.maviyoCurrentUser;
@@ -386,14 +388,15 @@ document.getElementById('auth-forgot')?.addEventListener('click',async()=>{
 });
 document.getElementById('auth-form')?.addEventListener('submit',async event=>{
  event.preventDefault();if(!maviyoSupabase){toast('Account service is unavailable.');return;}
- const email=document.getElementById('auth-email').value.trim(),password=document.getElementById('auth-password').value,submit=document.getElementById('auth-submit'),signup=maviyoAuthMode==='signup',username=document.getElementById('auth-username').value.trim();
+ const email=document.getElementById('auth-email').value.trim(),password=document.getElementById('auth-password').value,submit=document.getElementById('auth-submit'),signup=maviyoAuthMode==='signup',recovery=maviyoAuthMode==='recovery',username=document.getElementById('auth-username').value.trim();
  if(signup&&!/^[a-zA-Z0-9_]{3,24}$/.test(username)){toast('Username must be 3–24 characters using letters, numbers or _.');return;}
- submit.disabled=true;submit.textContent=signup?'Creating account…':'Signing in…';
+ submit.disabled=true;submit.textContent=recovery?'Updating password…':signup?'Creating account…':'Signing in…';
  let result;
- try{result=signup?await maviyoSupabase.auth.signUp({email,password,options:{data:{username,name:username}}}):await maviyoSupabase.auth.signInWithPassword({email,password});}
+ try{result=recovery?await maviyoSupabase.auth.updateUser({password}):signup?await maviyoSupabase.auth.signUp({email,password,options:{data:{username,name:username}}}):await maviyoSupabase.auth.signInWithPassword({email,password});}
  catch(error){result={error};}
- submit.disabled=false;submit.innerHTML=(signup?'Create account':'Sign in')+' <span data-icon="arrow">'+iconPaths.arrow+'</span>';
+ submit.disabled=false;submit.innerHTML=(recovery?'Update password':signup?'Create account':'Sign in')+' <span data-icon="arrow">'+iconPaths.arrow+'</span>';
  if(result.error){toast(result.error.message);return;}
+ if(recovery){document.getElementById('auth-dialog').close();toast('Your password has been updated.');return;}
  if(signup&&!result.data.session){
   document.getElementById('auth-form').hidden=true;document.getElementById('auth-success').hidden=false;
   document.getElementById('auth-success-title').textContent='Verify your email';
@@ -505,7 +508,7 @@ async function loadSharedPlaylist(id){
   save();navigate('playlist:'+data.id);
 }
 async function refreshAccount(){if(!maviyoSupabase)return;const {data}=await maviyoSupabase.auth.getSession();updateAccountLabel(data.session?.user||null);}
-if(maviyoSupabase)maviyoSupabase.auth.onAuthStateChange((_event,session)=>{updateAccountLabel(session?.user||null);if(session)setTimeout(()=>{loadCloudLikes();loadCloudPlaylists();},0);});
+if(maviyoSupabase)maviyoSupabase.auth.onAuthStateChange((event,session)=>{updateAccountLabel(session?.user||null);if(event==='PASSWORD_RECOVERY'){openAuthDialog();setAuthMode('recovery');}if(session)setTimeout(()=>{loadCloudLikes();loadCloudPlaylists();},0);});
 async function loadCloudLikes(){
   if(!maviyoSupabase)return;
   const {data:{session}}=await maviyoSupabase.auth.getSession();if(!session)return;
