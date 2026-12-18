@@ -178,10 +178,19 @@ function updatePlayer() {
 }
 function formatTime(seconds) {if(!Number.isFinite(seconds))return'0:00';return `${Math.floor(seconds/60)}:${String(Math.floor(seconds%60)).padStart(2,'0')}`}
 function updateLikeButton() {document.getElementById('like-current').classList.toggle('liked',!!currentTrack&&liked.has(currentTrack.id));document.getElementById('like-current').innerHTML=icon('heart')}
-function toggleLike(id) {
-  if(liked.has(id))liked.delete(id);else liked.add(id);
+async function toggleLike(id) {
+  const wasLiked=liked.has(id);
+  if(wasLiked)liked.delete(id);else liked.add(id);
   const likedPlaylist=playlists.find(p=>p.id==='liked');likedPlaylist.tracks=[...liked];
   save();updateLikeButton();renderView();
+  if(maviyoSupabase && cloudTracks.some(track=>track.id===id)){
+    const {data:{session}}=await maviyoSupabase.auth.getSession();
+    if(!session){toast('Sign in to sync liked songs across devices.');return;}
+    const result=wasLiked
+      ? await maviyoSupabase.from('liked_songs').delete().eq('user_id',session.user.id).eq('song_id',id)
+      : await maviyoSupabase.from('liked_songs').upsert({user_id:session.user.id,song_id:id},{onConflict:'user_id,song_id'});
+    if(result.error)toast('Could not sync this like: '+result.error.message);
+  }
 }
 function playPlaylist(id) {
   const playlist=playlists.find(p=>p.id===id);if(!playlist)return;
@@ -331,4 +340,13 @@ async function loadPublicCatalog(){
 }
 function updateAccountLabel(user){const label=document.querySelector('.account-chip>span:nth-child(2)');if(label)label.textContent=user?.email?.split('@')[0]||'Account';const side=document.querySelector('.profile-name');if(side)side.textContent=user?.email?.split('@')[0]||'Guest';const avatar=document.querySelector('.account-chip .avatar');if(avatar)avatar.textContent=(user?.email?.[0]||'M').toUpperCase();}
 async function refreshAccount(){if(!maviyoSupabase)return;const {data}=await maviyoSupabase.auth.getSession();updateAccountLabel(data.session?.user||null);}
-Promise.all([loadImportedTracks(),loadPublicCatalog()]).then(()=>{queue=allTracks();renderView();updateLikeButton();refreshAccount();});
+async function loadCloudLikes(){
+  if(!maviyoSupabase)return;
+  const {data:{session}}=await maviyoSupabase.auth.getSession();if(!session)return;
+  const {data,error}=await maviyoSupabase.from('liked_songs').select('song_id').eq('user_id',session.user.id);
+  if(error){console.warn('Could not load cloud likes:',error.message);return;}
+  (data||[]).forEach(row=>liked.add(row.song_id));
+  const likedPlaylist=playlists.find(p=>p.id==='liked');if(likedPlaylist)likedPlaylist.tracks=[...new Set([...likedPlaylist.tracks,...liked])];
+  save();updateLikeButton();if(currentView==='library'||currentView==='playlist:liked')renderView();
+}
+Promise.all([loadImportedTracks(),loadPublicCatalog(),loadCloudLikes()]).then(()=>{queue=allTracks();renderView();updateLikeButton();refreshAccount();});
