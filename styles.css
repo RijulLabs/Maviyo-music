@@ -365,3 +365,9 @@ input,select,textarea{color-scheme:dark}
 .curated-track-row{grid-template-columns:30px 42px minmax(120px,1.3fr) minmax(100px,1fr) 80px;}
 .curated-track-row .row-cover{width:38px;height:38px;object-fit:cover;border-radius:5px;}
 .curated-track-row .row-duration{white-space:nowrap;}
+
+/* Embedded listening panels for curated albums and playlists */
+.embedded-album-player{width:100%;max-width:920px;margin:22px 0 30px;padding:16px;border:1px solid rgba(255,255,255,.1);border-radius:16px;background:rgba(255,255,255,.035);}
+.embedded-album-player iframe{display:block;width:100%;max-width:100%;min-height:352px;border:0;border-radius:12px;}
+.embedded-album-player .text-link{display:inline-block;margin-top:10px;}
+@media(max-width:600px){.embedded-album-player{padding:10px;margin:16px 0 22px}.embedded-album-player iframe{height:352px;min-height:352px}}
