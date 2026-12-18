@@ -258,11 +258,11 @@ document.getElementById('repeat-button').addEventListener('click',event=>{repeat
 document.getElementById('like-current').addEventListener('click',()=>currentTrack&&toggleLike(currentTrack.id));
 document.getElementById('seek-bar').addEventListener('input',event=>{if(audio.duration){audio.currentTime=audio.duration*event.target.value/100;event.target.style.setProperty('--progress',`${event.target.value}%`)}});
 document.getElementById('seek-bar').addEventListener('change',updatePlayer);
-document.getElementById('volume-bar').addEventListener('input',event=>{const level=Math.max(0,Math.min(100,Number(event.target.value)));audio.volume=level/100;event.target.style.setProperty('--progress',`${level}%`);event.target.title=`Player volume: ${level}%`;});
+document.getElementById('volume-bar').addEventListener('input',event=>{const level=Math.max(0,Math.min(100,Number(event.target.value)));audio.volume=level/100;localStorage.setItem('maviyo-volume',String(level));event.target.style.setProperty('--progress',`${level}%`);event.target.title=`Player volume: ${level}%`;});
 document.getElementById('queue-button').addEventListener('click',showQueue);
 document.getElementById('go-back').addEventListener('click',()=>navigate('home'));
 document.getElementById('go-forward').addEventListener('click',()=>navigate('library'));
-audio.volume=1;document.getElementById('volume-bar').value=100;document.getElementById('volume-bar').style.setProperty('--progress','100%');audio.addEventListener('timeupdate',updatePlayer);audio.addEventListener('loadedmetadata',updatePlayer);audio.addEventListener('durationchange',updatePlayer);audio.addEventListener('play',updatePlayer);audio.addEventListener('pause',updatePlayer);audio.addEventListener('ended',()=>nextTrack(true));
+const savedVolume=Math.max(0,Math.min(100,Number(localStorage.getItem('maviyo-volume')??100)));audio.volume=savedVolume/100;document.getElementById('volume-bar').value=savedVolume;document.getElementById('volume-bar').style.setProperty('--progress',`${savedVolume}%`);audio.addEventListener('timeupdate',updatePlayer);audio.addEventListener('loadedmetadata',updatePlayer);audio.addEventListener('durationchange',updatePlayer);audio.addEventListener('play',updatePlayer);audio.addEventListener('pause',updatePlayer);audio.addEventListener('ended',()=>nextTrack(true));
 audio.addEventListener('error',()=>{if(currentTrack)toast('This audio file could not be loaded. Try another release.');});
 
 const uploadInput=document.getElementById('audio-upload');
