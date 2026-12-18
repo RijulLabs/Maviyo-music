@@ -83,7 +83,8 @@ function toast(message) {
 }
 const icon = (name) => `<span data-icon="${name}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${iconPaths[name]}</svg></span>`;
 function renderPlaylistNav() {
-  document.getElementById('playlist-nav').innerHTML=playlists.map(p=>`<button class="playlist-item ${currentView===`playlist:${p.id}`?'active':''}" data-playlist="${p.id}">${icon(p.id==='liked'?'heart':'music')}<span>${escapeHtml(p.name)}</span></button>`).join('');
+  const count=liked.size;
+  document.getElementById('playlist-nav').innerHTML=`<button class="playlist-item liked-playlist-item ${currentView==='playlist:liked'?'active':''}" data-playlist="liked" aria-label="Open Liked Songs, ${count} saved tracks"><span class="liked-playlist-icon">${icon('heart')}</span><span class="liked-playlist-name">Liked Songs</span><span class="liked-playlist-count">${count}</span></button>`;
 }
 function escapeHtml(value) { return String(value).replace(/[&<>"']/g,(char)=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char])); }
 function trackCard(track, index) {
