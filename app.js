@@ -628,7 +628,7 @@ async function removeLegacyPlaylist(){
   }
   matching.forEach(item=>{playlists=playlists.filter(p=>p.id!==item.id);});
   save();
-  if(cloudError)console.warn('Could not delete the old playlist from Supabase:',cloudError.message);
+  if(cloudError){console.warn('Could not delete the old playlist from Supabase:',cloudError.message);toast('Removed on this device, but cloud deletion failed: '+cloudError.message);}
 }
 async function loadSharedPlaylist(id){
   if(!maviyoSupabase||!id)return;
