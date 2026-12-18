@@ -104,7 +104,7 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:9px;height:9px;bac
 
 /* Account experience: in-app authentication controls */
 .auth-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;margin:0 0 20px;background:#0c1013;border:1px solid #303735;border-radius:10px}
-.auth-tab{border:0;border-radius:7px;padding:10px 8px;background:transparent;color:#9ba49d;font:600 11px inherit;cursor:pointer;transition:background .18s,color .18s}
+.auth-tab{border:0;border-radius:7px;padding:10px 8px;background:transparent;color:#9ba49d;font-family:inherit;font-size:11px;font-weight:600;cursor:pointer;transition:background .18s,color .18s}
 .auth-tab.active{background:#293126;color:#e4f6c8;box-shadow:0 1px 5px #0005}
 .auth-modal #auth-form .modal-input-label{display:block;text-align:left;font-size:9px;letter-spacing:1px;font-weight:800;color:#aab3aa;margin:12px 0 0}
 .auth-modal #auth-form input{margin:6px 0 12px}
