@@ -44,6 +44,48 @@ document.querySelectorAll('[data-icon]').forEach((el) => {
 
 const tracks = []; // The public catalog is loaded from Supabase; no fake demo recordings.
 
+const viralPhonkTracks = [
+ {title:"MONTAGEM ALQUIMIA",artist:"h6itam, n7san7os, Mc Menor Do Alvorada",credits:"Artists / producers: h6itam, n7san7os, Mc Menor Do Alvorada. Label: Black17 Media.",note:"Official release listing credits all three as producers."},
+ {title:"MONTAGEM PEGADORA",artist:"Rubikdice, Chilx, WAA",credits:"Artists: Rubikdice, Chilx, WAA."},
+ {title:"NO BATIDÃO",artist:"ZXKAI, slxughter",credits:"Artists: ZXKAI, slxughter."},
+ {title:"MONTAGEM REBOLA",artist:"ATLXS, DJ FKU",credits:"Artists: ATLXS, DJ FKU."},
+ {title:"TAKA LA DENTRO",artist:"SEKIMANE, shonci, Mc Gw",credits:"Artists: SEKIMANE, shonci, Mc Gw."},
+ {title:"YALA",artist:"QMIIR, DJ Zarek, Irokz",credits:"Artists: QMIIR, DJ Zarek, Irokz."},
+ {title:"MONTAGEM UNKNOWN",artist:"AKXNESHIVA, Avenxir, HamiBeats",credits:"Artists: AKXNESHIVA, Avenxir, HamiBeats."},
+ {title:"FUNK SERENO",artist:"ICEDMANE, DYSMANE",credits:"Artists: ICEDMANE, DYSMANE."},
+ {title:"MONTAGEM SETHRON",artist:"SASORIIXPP, Zhanbxqq, DJ Javi26",credits:"Artists: SASORIIXPP, Zhanbxqq, DJ Javi26."},
+ {title:"MONTAGEM SANTA FE 2",artist:"qaraqshy, DJ B7 o Piranhão",credits:"Artists: qaraqshy, DJ B7 o Piranhão."},
+ {title:"MONTAGEM SUPERSONIC",artist:"KHAOS, Jmilton, Mc Jajá",credits:"Artists: KHAOS, Jmilton, Mc Jajá."},
+ {title:"MONTAGEM PERIGOSA",artist:"KVRXD, SEKIMANE, DJ Samir",credits:"Artists: KVRXD, SEKIMANE, DJ Samir."},
+ {title:"MONTAGEM COMA",artist:"ANDROMEDA, elysian.",credits:"Artists: ANDROMEDA, elysian."},
+ {title:"DIA DELÍCIA",artist:"Nakama, ΣP",credits:"Artists: Nakama, ΣP."},
+ {title:"MONTAGEM RUGADA",artist:"cape, JXNDRO, Sayfalse",credits:"Artists: cape, JXNDRO, Sayfalse."},
+ {title:"MONTAGEM GUERREIRO",artist:"Avenxir, SUNJI",credits:"Artists: Avenxir, SUNJI."},
+ {title:"FUNK POWER",artist:"yatashi, LLOYDS PH",credits:"Artists: yatashi, LLOYDS PH."},
+ {title:"SEM DEMORA",artist:"DJ Samir, MXXNAVRA, SIXTINAGER",credits:"Artists: DJ Samir, MXXNAVRA, SIXTINAGER."},
+ {title:"TIKI TIKI",artist:"QMIIR, SALIMA CHICA",credits:"Artists: QMIIR, SALIMA CHICA."},
+ {title:"MONTAGEM ELDER",artist:"DJ Samir, Nulteex, John Bis.T",credits:"Artists: DJ Samir, Nulteex, John Bis.T."},
+ {title:"MONTAGEM PENSAR",artist:"Phonknight",credits:"Artist: Phonknight."},
+ {title:"POKE POKE",artist:"Phonknight",credits:"Artist: Phonknight."},
+ {title:"SLICK BACK FUNK",artist:"Nateki, Scythermane, dearukia",credits:"Artists: Nateki, Scythermane, dearukia."},
+ {title:"GOZALO",artist:"Ariis",credits:"Artist: Ariis."},
+ {title:"MONTAGEM URANIUM",artist:"ZAYLO",credits:"Artist: ZAYLO."}
+];
+const viralPhonkPlaylist = {id:"viral-phonk",name:"Viral Phonk",tracks:[],cover:"photo-1470225620780-dba8ba36b745"};
+function phonkSearchUrl(track){return "https://music.youtube.com/search?q="+encodeURIComponent(track.title+" "+track.artist);}
+function openPhonkDetails(index){
+ const track=viralPhonkTracks[index];if(!track)return;
+ let dialog=document.getElementById("phonk-details-dialog");
+ if(!dialog){dialog=document.createElement("dialog");dialog.id="phonk-details-dialog";dialog.className="modal";dialog.innerHTML="<form method='dialog'><button class='modal-close' aria-label='Close'>×</button><span class='modal-kicker'>TRACK DETAILS</span><h2 id='phonk-detail-title'></h2><p id='phonk-detail-artist'></p><p id='phonk-detail-credits'></p><p id='phonk-detail-note'></p><a id='phonk-detail-link' class='modal-submit' target='_blank' rel='noopener noreferrer'>Listen on YouTube Music ↗</a></form>";document.body.append(dialog);}
+ dialog.querySelector("#phonk-detail-title").textContent=track.title;
+ dialog.querySelector("#phonk-detail-artist").textContent=track.artist;
+ dialog.querySelector("#phonk-detail-credits").textContent="Credits: "+track.credits;
+ dialog.querySelector("#phonk-detail-note").textContent=track.note||"Credits show the artists listed on current release listings; individual production roles are not assumed.";
+ dialog.querySelector("#phonk-detail-link").href=phonkSearchUrl(track);
+ dialog.showModal();
+}
+
+
 // Imported audio is stored in IndexedDB so the library survives page reloads.
 const importedTracks = [];
 const cloudTracks = [];
@@ -126,7 +168,7 @@ function homeView() {
   return `<div class="greeting-row"><div><p class="eyebrow">YOUR SOUND, YOUR SPACE</p><h1 class="page-title">Welcome to Maviyo</h1></div><span class="date-label">Music made personal</span></div>
   <section class="hero"><div class="hero-copy"><div class="hero-kicker"><span class="live-dot"></span> YOUR MUSIC, YOUR WAY</div><h2>Find your <em>frequency.</em></h2><p>Discover independent releases and build a collection that feels like yours.</p><button class="hero-cta" data-view="search">Explore music ${icon('arrow')}</button></div><div class="hero-art"><img src="${imageUrl('photo-1493225457124-a3eb161ffa5f',500)}" alt="Music listening artwork"><div class="orbit-card"><img src="${imageUrl('photo-1470225620780-dba8ba36b745',200)}" alt=""><span>your sound, your way</span></div></div></section>
   ${musicContent}
-  ${section('Your playlists',`<div class="album-grid library-grid">${playlists.map(p=>`<article class="album-card" data-playlist="${p.id}"><div class="cover-wrap"><img src="${imageUrl(p.cover,420)}" alt=""><button class="cover-play" data-playlist="${p.id}" aria-label="Open ${escapeHtml(p.name)}">${icon('play')}</button></div><h3>${escapeHtml(p.name)}</h3><p>${p.tracks.length} songs</p></article>`).join('')}</div>`,'library')}`;
+  ${section('Your playlists',`<div class="album-grid library-grid">${[...playlists,viralPhonkPlaylist].map(p=>`<article class="album-card" data-playlist="${p.id}"><div class="cover-wrap"><img src="${imageUrl(p.cover,420)}" alt=""><button class="cover-play" data-playlist="${p.id}" aria-label="Open ${escapeHtml(p.name)}">${icon('play')}</button></div><h3>${escapeHtml(p.name)}</h3><p>${p.tracks.length} songs</p></article>`).join('')}</div>`,'library')}`;
 }
 function searchView(query='') {
   const q=query.trim().toLowerCase();
@@ -174,6 +216,10 @@ function albumView(id){
   return `<section class="playlist-hero"><img class="playlist-cover" src="${imageUrl(album.image,380)}" alt=""><div class="playlist-hero-copy"><p class="eyebrow">MAVIYO ALBUM</p><h1>${escapeHtml(album.title)}</h1><p>${escapeHtml(album.artist)} · ${songs.length} tracks</p>${album.description?`<p>${escapeHtml(album.description)}</p>`:''}<button class="playlist-play" id="play-album" aria-label="Play album">${icon('play')}</button></div></section><div class="section-heading"><h2>Tracks</h2></div>${songs.length?`<div class="track-list">${songs.map((track,index)=>trackRow(track,index)).join('')}</div>`:`<div class="content-empty"><h3>No tracks in this album yet</h3></div>`}`;
 }
 function playlistView(id) {
+  if(id==="viral-phonk"){
+    const rows=viralPhonkTracks.map((t,i)=>'<div class="track-row" data-phonk-details="'+i+'" role="button" tabindex="0"><span class="row-number">'+String(i+1).padStart(2,"0")+'</span><span class="row-title">'+escapeHtml(t.title)+'</span><span class="row-album">'+escapeHtml(t.artist)+'</span><span class="row-duration">Details ↗</span></div>').join("");
+    return '<section class="playlist-hero"><img class="playlist-cover" src="'+imageUrl(viralPhonkPlaylist.cover,380)+'" alt=""><div class="playlist-hero-copy"><p class="eyebrow">CURATED LISTENING</p><h1>Viral Phonk</h1><p>'+viralPhonkTracks.length+' tracks · Artist credits included</p></div></section><div class="section-heading"><h2>All tracks</h2></div><div class="track-list">'+rows+'</div>';
+  }
   const playlist=playlists.find(p=>p.id===id);if(!playlist)return homeView();
   const items=allTracks().filter(t=>playlist.tracks.includes(t.id));
   return `<section class="playlist-hero">${id==='liked'?'<div class="playlist-cover liked-cover-art">'+icon('heart')+'</div>':`<img class="playlist-cover" src="${imageUrl(playlist.cover,380)}" alt="">`}<div class="playlist-hero-copy"><p class="eyebrow">${id==='liked'?'YOUR COLLECTION':'PLAYLIST'}</p><h1>${escapeHtml(playlist.name)}</h1><p>${items.length} songs · Curated for you</p>${id==='liked'?'':`<button class="text-link" id="share-playlist">${playlist.isPublic?'Copy public link':'Make playlist public'}</button>`}<button class="playlist-play" id="play-playlist" aria-label="Play playlist">${icon('play')}</button></div></section>
@@ -282,6 +328,7 @@ function showQueue() {
   document.body.append(el);
 }
 function bindViewEvents() {
+  viewContainer.querySelectorAll('[data-phonk-details]').forEach(el=>{const open=()=>openPhonkDetails(Number(el.dataset.phonkDetails));el.addEventListener('click',open);el.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open();}});});
   viewContainer.querySelectorAll('[data-admin-delete]').forEach(el=>el.addEventListener('click',async event=>{event.preventDefault();event.stopPropagation();await deleteCloudTrack(el.dataset.adminDelete);}));
   viewContainer.querySelectorAll('[data-local-delete]').forEach(el=>el.addEventListener('click',async event=>{event.preventDefault();event.stopPropagation();await deleteImportedTrack(el.dataset.localDelete);}));
   viewContainer.querySelectorAll('[data-play]').forEach(el=>el.addEventListener('click',(event)=>{if(event.target.closest('[data-like]'))return;event.stopPropagation();const item=allTracks().find(t=>t.id===el.dataset.play);if(!item)return;const list=currentView.startsWith('playlist:')?allTracks().filter(t=>playlists.find(p=>p.id===currentView.split(':')[1])?.tracks.includes(t.id)):allTracks();setQueue(list,item);playTrack(item,{keepQueue:true})}));
