@@ -352,7 +352,7 @@ function setAuthMode(mode){
  document.getElementById('auth-email-wrap').hidden=recovery;document.getElementById('auth-email').required=!recovery;
  document.getElementById('auth-tabs').hidden=recovery;password.autocomplete=signup||recovery?'new-password':'current-password';
  password.placeholder=recovery?'Enter your new password':'At least 8 characters';forgot.hidden=signup||recovery;
- document.getElementById('auth-submit').innerHTML=(signup?'Create account':'Sign in')+' <span data-icon="arrow">'+iconPaths.arrow+'</span>';
+ document.getElementById('auth-submit').innerHTML=(signup?'Create account':'Sign in')+' '+icon('arrow');
  document.getElementById('auth-dialog-title').textContent=recovery?'Choose a new password':signup?'Join Maviyo':'Welcome back';
  document.getElementById('auth-dialog-copy').textContent=recovery?'Choose a strong password for your Maviyo account.':signup?'Create your account and keep your music close.':'Sign in to your music, playlists and releases.';
 }
@@ -394,7 +394,7 @@ document.getElementById('auth-form')?.addEventListener('submit',async event=>{
  let result;
  try{result=recovery?await maviyoSupabase.auth.updateUser({password}):signup?await maviyoSupabase.auth.signUp({email,password,options:{data:{username,name:username}}}):await maviyoSupabase.auth.signInWithPassword({email,password});}
  catch(error){result={error};}
- submit.disabled=false;submit.innerHTML=(recovery?'Update password':signup?'Create account':'Sign in')+' <span data-icon="arrow">'+iconPaths.arrow+'</span>';
+ submit.disabled=false;submit.innerHTML=(recovery?'Update password':signup?'Create account':'Sign in')+' '+icon('arrow');
  if(result.error){toast(result.error.message);return;}
  if(recovery){document.getElementById('auth-dialog').close();toast('Your password has been updated.');return;}
  if(signup&&!result.data.session){
