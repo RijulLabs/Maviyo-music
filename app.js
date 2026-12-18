@@ -41,27 +41,16 @@ document.querySelectorAll('[data-icon]').forEach((el) => {
   if (iconPaths[name]) el.innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${iconPaths[name]}</svg>`;
 });
 
-const tracks = [
-  {id:'t1',title:'Golden Hour',artist:'JVKE',album:'this is what ____ feels like',duration:'3:29',audio:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3',image:'photo-1470225620780-dba8ba36b745'},
-  {id:'t2',title:'Midnight City',artist:'M83',album:'Hurry Up, We’re Dreaming',duration:'4:03',audio:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3',image:'photo-1519608487953-e999c86e7455'},
-  {id:'t3',title:'Ocean Eyes',artist:'Billie Eilish',album:'dont smile at me',duration:'3:20',audio:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3',image:'photo-1518837695005-2083093ee35b'},
-  {id:'t4',title:'Sunset Lover',artist:'Petit Biscuit',album:'Presence',duration:'3:57',audio:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3',image:'photo-1500530855697-b586d89ba3ee'},
-  {id:'t5',title:'Pink + White',artist:'Frank Ocean',album:'Blonde',duration:'3:04',audio:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3',image:'photo-1497250681960-ef046c08a56e'},
-  {id:'t6',title:'Space Song',artist:'Beach House',album:'Depression Cherry',duration:'5:20',audio:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3',image:'photo-1462331940025-496dfbfc7564'},
-  {id:'t7',title:'The Less I Know The Better',artist:'Tame Impala',album:'Currents',duration:'3:36',audio:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-7.mp3',image:'photo-1518837695005-2083093ee35b'},
-  {id:'t8',title:'After Dark',artist:'Mr.Kitty',album:'Time',duration:'4:17',audio:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-8.mp3',image:'photo-1519608487953-e999c86e7455'},
-  {id:'t9',title:'Dreams',artist:'Fleetwood Mac',album:'Rumours',duration:'4:18',audio:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-9.mp3',image:'photo-1470225620780-dba8ba36b745'},
-  {id:'t10',title:'Japanese Denim',artist:'Daniel Caesar',album:'Get You',duration:'4:30',audio:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-10.mp3',image:'photo-1497250681960-ef046c08a56e'},
-  {id:'t11',title:'Intro',artist:'The xx',album:'xx',duration:'2:07',audio:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-11.mp3',image:'photo-1462331940025-496dfbfc7564'},
-  {id:'t12',title:'Electric Feel',artist:'MGMT',album:'Oracular Spectacular',duration:'3:49',audio:'https://www.soundhelix.com/examples/mp3/SoundHelix-Song-12.mp3',image:'photo-1500530855697-b586d89ba3ee'}
-];
+const tracks = []; // The public catalog is loaded from Supabase; no fake demo recordings.
+
 // Imported audio is stored in IndexedDB so the library survives page reloads.
 const importedTracks = [];
+const cloudTracks = [];
 const DB_NAME='maviyo-audio-library';
 function openAudioDB(){return new Promise((resolve,reject)=>{const request=indexedDB.open(DB_NAME,1);request.onupgradeneeded=()=>request.result.createObjectStore('tracks',{keyPath:'id'});request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});}
 async function saveImportedTrack(track,file){const db=await openAudioDB();return new Promise((resolve,reject)=>{const tx=db.transaction('tracks','readwrite');tx.objectStore('tracks').put({id:track.id,title:track.title,artist:track.artist,album:track.album,file});tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error);};});}
 async function loadImportedTracks(){try{const db=await openAudioDB();const rows=await new Promise((resolve,reject)=>{const req=db.transaction('tracks').objectStore('tracks').getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});db.close();rows.forEach(row=>importedTracks.push({...row,duration:'0:00',audio:URL.createObjectURL(row.file),image:'local-art'}));}catch(error){console.warn('Could not restore local music library',error);}}
-const allTracks = () => [...tracks, ...importedTracks];
+const allTracks = () => [...cloudTracks, ...importedTracks];
 const imageUrl = (id) => {
   const palettes=[['#d39b63','#583949','#f3d09a'],['#80a2af','#263246','#d8be9f'],['#4096a0','#172d4a','#a7d5d3'],['#e3a06f','#713d57','#f4ddaa'],['#89a86f','#283f38','#d3c28d'],['#907bbb','#392c5c','#d2a3c4']];
   const hash=[...id].reduce((value,char)=>value+char.charCodeAt(0),0);
@@ -70,16 +59,11 @@ const imageUrl = (id) => {
   const art=`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 500"><defs><linearGradient id="b" x1="0" y1="0" x2="1" y2="1"><stop stop-color="${base}"/><stop offset="1" stop-color="${shade}"/></linearGradient><radialGradient id="g"><stop stop-color="${accent}" stop-opacity=".85"/><stop offset="1" stop-color="${accent}" stop-opacity="0"/></radialGradient></defs><rect width="500" height="500" fill="url(#b)"/><circle cx="${240+offset}" cy="${220-offset/2}" r="220" fill="url(#g)"/><circle cx="250" cy="250" r="166" fill="none" stroke="${accent}" stroke-opacity=".26" stroke-width="2"/><circle cx="250" cy="250" r="124" fill="none" stroke="${accent}" stroke-opacity=".25" stroke-width="1"/><path d="M-40 352C70 205 140 455 255 302S415 237 550 88" fill="none" stroke="${accent}" stroke-opacity=".56" stroke-width="3"/><rect x="139" y="139" width="222" height="222" rx="50" transform="rotate(${rotation} 250 250)" fill="${accent}" fill-opacity=".09" stroke="${accent}" stroke-opacity=".48" stroke-width="2"/><circle cx="250" cy="250" r="43" fill="${accent}" fill-opacity=".38"/><circle cx="250" cy="250" r="14" fill="${accent}"/><circle cx="${125+offset}" cy="${130+offset/3}" r="4" fill="${accent}" fill-opacity=".8"/><circle cx="${360-offset/2}" cy="${365-offset/3}" r="3" fill="${accent}" fill-opacity=".75"/></svg>`;
   return `data:image/svg+xml;charset=utf-8,${encodeURIComponent(art)}`;
 };
-const initialPlaylists = [
-  {id:'liked',name:'Liked Songs',tracks:['t1','t4','t6','t10'],cover:'photo-1493225457124-a3eb161ffa5f'},
-  {id:'p1',name:'Late night thoughts',tracks:['t2','t6','t8'],cover:'photo-1519608487953-e999c86e7455'},
-  {id:'p2',name:'Soft mornings',tracks:['t1','t3','t5'],cover:'photo-1470252649378-9c29740c9fa8'},
-  {id:'p3',name:'On repeat',tracks:['t4','t7','t9'],cover:'photo-1470225620780-dba8ba36b745'}
-];
+const initialPlaylists = [{id:'liked',name:'Liked Songs',tracks:[],cover:'photo-1493225457124-a3eb161ffa5f'}];
 const stored = (key, fallback) => { try { const value=localStorage.getItem(key);return value?JSON.parse(value):fallback; } catch { return fallback; } };
 let playlists = stored('maviyo-playlists', initialPlaylists);
 let liked = new Set(stored('maviyo-liked', ['t1','t4','t6','t10']));
-let currentTrack = null, currentView = 'home', queue = allTracks(), queueIndex = 0, shuffled = false, repeat = false, toastTimer;
+let currentTrack = null, currentView = 'home', queue = allTracks(), queueIndex = 0, shuffled = false, repeatMode = 0, toastTimer, lastVolume = 1;
 const audio = document.getElementById('audio');
 const viewContainer = document.getElementById('view-container');
 const toastEl = document.getElementById('toast');
@@ -106,12 +90,17 @@ function trackRow(track,index,album=true) {
 }
 function section(title, content, action='') {return `<section class="section"><div class="section-heading"><div><h2>${title}</h2></div>${action?`<button class="text-link" data-action="${action}">See all <span>→</span></button>`:''}</div>${content}</section>`}
 function homeView() {
-  const recent=[tracks[0],tracks[3],tracks[5],tracks[9],tracks[1],tracks[2]];
-  return `<div class="greeting-row"><div><p class="eyebrow">YOUR SOUND, YOUR SPACE</p><h1 class="page-title">Welcome to Maviyo</h1></div><span class="date-label">A little soundtrack for your day</span></div>
-  <section class="hero"><div class="hero-copy"><div class="hero-kicker"><span class="live-dot"></span> MADE FOR YOUR MOMENT</div><h2>Find your <em>frequency.</em></h2><p>A fresh mix of the sounds you love, and a few new ones you'll want to keep.</p><button class="hero-cta" data-play="t1">Play your daily mix ${icon('play')}</button></div><div class="hero-art"><img src="${imageUrl('photo-1493225457124-a3eb161ffa5f',500)}" alt="Listening to music"><div class="orbit-card"><img src="${imageUrl('photo-1470225620780-dba8ba36b745',200)}" alt=""><span>your sound, your way</span></div></div></section>
-  ${section('Jump back in',`<div class="quick-grid">${recent.map(quickCard).join('')}</div>`,'library')}
-  ${section('Made for you',`<div class="album-grid">${[tracks[5],tracks[0],tracks[3],tracks[9],tracks[1]].map(trackCard).join('')}</div>`,'made')}
-  ${section('Your daily rotation',`<div class="mix-grid"><button class="mix-card" data-play="t1"><span class="mix-art">${icon('headphones')}</span><span class="mix-info"><strong>Daily flow</strong><span>Your familiar favorites, refreshed</span></span></button><button class="mix-card" data-play="t2"><span class="mix-art purple">${icon('radio')}</span><span class="mix-info"><strong>Discover weekly</strong><span>A little something new every week</span></span></button><button class="mix-card" data-play="t4"><span class="mix-art blue">${icon('clock')}</span><span class="mix-info"><strong>Recently played</strong><span>Pick up right where you left off</span></span></button></div>`,'')}`;
+  const catalog=allTracks();
+  const recent=catalog.slice(0,6);
+  const featured=catalog.slice(0,5);
+  const musicContent=catalog.length
+    ? `${section('Recently added',`<div class="quick-grid">${recent.map(quickCard).join('')}</div>`,'library')}
+       ${section('Explore the catalog',`<div class="album-grid">${featured.map(trackCard).join('')}</div>`,'library')}`
+    : `<section class="empty-library-home"><div class="empty-note-icon">${icon('headphones')}</div><p class="eyebrow">YOUR MUSIC STARTS HERE</p><h2>A home for every sound.</h2><p>There are no public releases yet. Upload music you own or have permission to share, and it can appear here for everyone.</p><button class="hero-cta" id="empty-upload">${icon('plus')} Add your first track</button><button class="text-link" id="empty-signin">Sign in to publish music</button></section>`;
+  return `<div class="greeting-row"><div><p class="eyebrow">YOUR SOUND, YOUR SPACE</p><h1 class="page-title">Welcome to Maviyo</h1></div><span class="date-label">Music made personal</span></div>
+  <section class="hero"><div class="hero-copy"><div class="hero-kicker"><span class="live-dot"></span> YOUR MUSIC, YOUR WAY</div><h2>Find your <em>frequency.</em></h2><p>Discover independent releases and build a collection that feels like yours.</p><button class="hero-cta" data-view="search">Explore music ${icon('arrow')}</button></div><div class="hero-art"><img src="${imageUrl('photo-1493225457124-a3eb161ffa5f',500)}" alt="Music listening artwork"><div class="orbit-card"><img src="${imageUrl('photo-1470225620780-dba8ba36b745',200)}" alt=""><span>your sound, your way</span></div></div></section>
+  ${musicContent}
+  ${section('Your playlists',`<div class="album-grid library-grid">${playlists.map(p=>`<article class="album-card" data-playlist="${p.id}"><div class="cover-wrap"><img src="${imageUrl(p.cover,420)}" alt=""><button class="cover-play" data-playlist="${p.id}" aria-label="Open ${escapeHtml(p.name)}">${icon('play')}</button></div><h3>${escapeHtml(p.name)}</h3><p>${p.tracks.length} songs</p></article>`).join('')}</div>`,'library')}`;
 }
 function searchView(query='') {
   const q=query.trim().toLowerCase();
@@ -150,7 +139,7 @@ function navigate(view) {
   renderView();document.querySelector('.main-panel').scrollTop=0;
 }
 function setQueue(list,startTrack) {
-  queue=list.length?list:[...tracks];
+  queue=list.length?[...list]:[];
   queueIndex=Math.max(0,queue.findIndex(t=>t.id===startTrack.id));
 }
 function playTrack(track, options={}) {
@@ -162,12 +151,16 @@ function playTrack(track, options={}) {
   updateLikeButton();updatePlayer();renderView();
 }
 function togglePlay() {
-  if(!currentTrack){playTrack(allTracks()[0]);return}
+  if(!currentTrack){const first=allTracks()[0];if(first)playTrack(first);else toast('Add music to start listening.');return}
   if(audio.paused)audio.play().then(updatePlayer).catch(()=>toast('Unable to resume playback.'));else audio.pause();
 }
-function nextTrack() {
+function nextTrack(fromEnded=false) {
   if(!queue.length)return;
-  if(shuffled){queueIndex=Math.floor(Math.random()*queue.length)}else if(queueIndex<queue.length-1)queueIndex++;else if(repeat)queueIndex=0;else{audio.pause();audio.currentTime=0;updatePlayer();return}
+  if(fromEnded && repeatMode===2){audio.currentTime=0;audio.play().catch(()=>{});return;}
+  if(shuffled && queue.length>1){let next=queueIndex;while(next===queueIndex)next=Math.floor(Math.random()*queue.length);queueIndex=next;}
+  else if(queueIndex<queue.length-1)queueIndex++;
+  else if(repeatMode===1)queueIndex=0;
+  else{audio.pause();audio.currentTime=0;updatePlayer();return;}
   playTrack(queue[queueIndex],{keepQueue:true});
 }
 function previousTrack() {
@@ -228,6 +221,8 @@ function bindViewEvents() {
   viewContainer.querySelector('#add-tracks')?.addEventListener('click',()=>openAddTracks(currentView.split(':')[1]));
   viewContainer.querySelector('#add-tracks-empty')?.addEventListener('click',()=>navigate('search'));
   viewContainer.querySelector('#new-playlist-library')?.addEventListener('click',()=>openPlaylistDialog());
+  viewContainer.querySelector('#empty-upload')?.addEventListener('click',()=>uploadInput.click());
+  viewContainer.querySelector('#empty-signin')?.addEventListener('click',()=>document.querySelector('.account-chip')?.click());
 }
 function openPlaylistDialog() {const dialog=document.getElementById('playlist-dialog');dialog.showModal();document.getElementById('playlist-name').focus()}
 document.querySelectorAll('.nav-link,.brand').forEach(el=>el.addEventListener('click',(event)=>{event.preventDefault();navigate(el.dataset.view)}));
@@ -244,19 +239,21 @@ document.getElementById('add-track-form').addEventListener('submit',(event)=>{
 });
 document.getElementById('search-input').addEventListener('input',()=>{if(currentView!=='search')navigate('search');else renderView()});
 document.getElementById('search-input').addEventListener('keydown',(event)=>{if(event.key==='Escape'){event.target.value='';navigate('home')}});
-document.addEventListener('keydown',(event)=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){event.preventDefault();navigate('search')}if(event.code==='Space'&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){event.preventDefault();togglePlay()}});
+document.addEventListener('keydown',(event)=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){event.preventDefault();navigate('search')}if(event.code==='Space'&&!['INPUT','TEXTAREA','BUTTON'].includes(document.activeElement.tagName)){event.preventDefault();togglePlay()}if(event.key==='ArrowRight'&&currentTrack&&audio.duration){audio.currentTime=Math.min(audio.duration,audio.currentTime+5)}if(event.key==='ArrowLeft'&&currentTrack){audio.currentTime=Math.max(0,audio.currentTime-5)}});
 document.getElementById('play-button').addEventListener('click',togglePlay);
 document.getElementById('next-button').addEventListener('click',nextTrack);
 document.getElementById('previous-button').addEventListener('click',previousTrack);
 document.getElementById('shuffle-button').addEventListener('click',event=>{shuffled=!shuffled;event.currentTarget.classList.toggle('selected',shuffled);toast(shuffled?'Shuffle on':'Shuffle off')});
-document.getElementById('repeat-button').addEventListener('click',event=>{repeat=!repeat;event.currentTarget.classList.toggle('selected',repeat);toast(repeat?'Repeat on':'Repeat off')});
+document.getElementById('repeat-button').addEventListener('click',event=>{repeatMode=(repeatMode+1)%3;event.currentTarget.classList.toggle('selected',repeatMode!==0);event.currentTarget.title=['Repeat off','Repeat all','Repeat one'][repeatMode];toast(['Repeat off','Repeat all','Repeat one'][repeatMode]);});
 document.getElementById('like-current').addEventListener('click',()=>currentTrack&&toggleLike(currentTrack.id));
 document.getElementById('seek-bar').addEventListener('input',event=>{if(audio.duration){audio.currentTime=audio.duration*event.target.value/100;event.target.style.setProperty('--progress',`${event.target.value}%`)}});
+document.getElementById('seek-bar').addEventListener('change',updatePlayer);
 document.getElementById('volume-bar').addEventListener('input',event=>{const level=Math.max(0,Math.min(100,Number(event.target.value)));audio.volume=level/100;event.target.style.setProperty('--progress',`${level}%`);event.target.title=`Player volume: ${level}%`;});
 document.getElementById('queue-button').addEventListener('click',showQueue);
 document.getElementById('go-back').addEventListener('click',()=>navigate('home'));
 document.getElementById('go-forward').addEventListener('click',()=>navigate('library'));
-audio.volume=1;document.getElementById('volume-bar').value=100;document.getElementById('volume-bar').style.setProperty('--progress','100%');audio.addEventListener('timeupdate',updatePlayer);audio.addEventListener('loadedmetadata',updatePlayer);audio.addEventListener('durationchange',updatePlayer);audio.addEventListener('play',updatePlayer);audio.addEventListener('pause',updatePlayer);audio.addEventListener('ended',()=>{if(repeat&&queue[queueIndex])playTrack(queue[queueIndex],{keepQueue:true});else nextTrack()});
+audio.volume=1;document.getElementById('volume-bar').value=100;document.getElementById('volume-bar').style.setProperty('--progress','100%');audio.addEventListener('timeupdate',updatePlayer);audio.addEventListener('loadedmetadata',updatePlayer);audio.addEventListener('durationchange',updatePlayer);audio.addEventListener('play',updatePlayer);audio.addEventListener('pause',updatePlayer);audio.addEventListener('ended',()=>nextTrack(true));
+audio.addEventListener('error',()=>{if(currentTrack)toast('This audio file could not be loaded. Try another release.');});
 
 const uploadInput=document.getElementById('audio-upload');
 document.getElementById('upload-trigger')?.addEventListener('click',()=>uploadInput.click());
@@ -273,7 +270,20 @@ uploadInput?.addEventListener('change',async event=>{
   }
   queue=allTracks();renderView();toast(`Imported ${added} of ${files.length} tracks. Your library is saved in this browser.`);event.target.value='';
 });
-document.querySelector('.account-chip')?.addEventListener('click',()=>toast('Your Maviyo listening space'));
+document.querySelector('.account-chip')?.addEventListener('click',async()=>{
+  if(!maviyoSupabase){toast('Supabase is not connected.');return;}
+  const {data:{session}}=await maviyoSupabase.auth.getSession();
+  if(session){const choice=confirm('You are signed in. Press OK to sign out, or Cancel to keep listening.');if(choice){await maviyoSupabase.auth.signOut();toast('Signed out.');updateAccountLabel(null);}return;}
+  const email=prompt('Enter your email address to sign in or create an account:');if(!email)return;
+  const password=prompt('Enter your password (at least 6 characters):');if(!password)return;
+  let result=await maviyoSupabase.auth.signInWithPassword({email,password});
+  if(result.error && /invalid login credentials/i.test(result.error.message)){
+    const create=confirm('No matching sign-in was found. Create a new Maviyo account with this email?');
+    if(create)result=await maviyoSupabase.auth.signUp({email,password,options:{emailRedirectTo:location.href}});
+  }
+  if(result.error){toast(result.error.message);return;}
+  if(result.data.session){updateAccountLabel(result.data.user);toast('You are signed in.');}else toast('Check your email to confirm your account.');
+});
 document.querySelector('.expand-button')?.addEventListener('click',()=>{
   if(!currentTrack){toast('Play a track to open the player.');return;}
   const overlay=document.createElement('div');
@@ -284,4 +294,12 @@ document.querySelector('.expand-button')?.addEventListener('click',()=>{
   document.body.append(overlay);
 });
 
-loadImportedTracks().then(()=>{queue=allTracks();renderView();updateLikeButton();});
+async function loadPublicCatalog(){
+  if(!maviyoSupabase)return;
+  const {data,error}=await maviyoSupabase.from('songs').select('id,title,artist_name,description,genre,audio_path,cover_path,duration_seconds,created_at').eq('published',true).order('created_at',{ascending:false});
+  if(error){console.warn('Public catalog unavailable:',error.message);return;}
+  cloudTracks.splice(0,cloudTracks.length,...(data||[]).map(song=>({id:song.id,title:song.title,artist:song.artist_name,album:song.genre||'Single',duration:formatTime(song.duration_seconds||0),audio:maviyoSupabase.storage.from('maviyo-audio').getPublicUrl(song.audio_path).data.publicUrl,image:song.cover_path?maviyoSupabase.storage.from('maviyo-covers').getPublicUrl(song.cover_path).data.publicUrl:'cloud-art'})));
+}
+function updateAccountLabel(user){const label=document.querySelector('.account-chip>span:nth-child(2)');if(label)label.textContent=user?.email?.split('@')[0]||'Account';const side=document.querySelector('.profile-name');if(side)side.textContent=user?.email?.split('@')[0]||'Guest';const avatar=document.querySelector('.account-chip .avatar');if(avatar)avatar.textContent=(user?.email?.[0]||'M').toUpperCase();}
+async function refreshAccount(){if(!maviyoSupabase)return;const {data}=await maviyoSupabase.auth.getSession();updateAccountLabel(data.session?.user||null);}
+Promise.all([loadImportedTracks(),loadPublicCatalog()]).then(()=>{queue=allTracks();renderView();updateLikeButton();refreshAccount();});
