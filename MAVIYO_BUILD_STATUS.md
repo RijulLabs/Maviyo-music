@@ -6,7 +6,8 @@ Updated: 18 December 2026
 
 - Removed the fake SoundHelix demo catalog and its misleading song names. The public catalog now starts empty and loads published releases from Supabase.
 - Added Supabase public catalog loading for published songs, including their audio and cover URLs.
-- Added email-link sign-in/sign-up through Supabase Auth. No password is requested or stored by the page.
+- Added a polished passwordless email sign-in/sign-up dialog through Supabase Auth, with success state and sign-out.
+- Added a branded release publishing dialog with title, artist, genre, description, credits, audio upload, cover-art preview, file-size checks, and rights confirmation.
 - Added a Publish release action for signed-in users. It collects a title, artist, credits, genre, audio file, optional cover, and an explicit rights confirmation before uploading to Supabase Storage and publishing the song row.
 - Added cloud liked-song loading and syncing for signed-in users; local browser likes remain available too.
 - Added private cloud playlist creation, loading, and adding published cloud songs to a playlist for signed-in users.
@@ -26,7 +27,7 @@ The original supabase/schema.sql has already been run. Run supabase/next-setup.s
 - Playlist cover uploads and reliable migration of older local-only playlists are not yet implemented. Local-only playlists still remain in browser localStorage.
 - Artist profile editing, artist verification, and public artist follow features are not yet built.
 - Multi-track album and EP publishing is not yet built. The current publish flow publishes one song at a time.
-- A polished upload form is still needed; the current flow uses browser prompts and file pickers.
+- Brevo custom SMTP still needs to be configured in the Supabase dashboard; see supabase/BREVO_SETUP.md. No SMTP secret belongs in the repository.
 - The user report submission flow and reports table are added, but copyright takedown automation, moderation review dashboard, and admin tools are not yet implemented.
 - Search now supports song, artist, and album views. Genre and release-type filters are still missing.
 - Local uploads are not public; only releases uploaded through Publish release are stored in Supabase for all visitors.
