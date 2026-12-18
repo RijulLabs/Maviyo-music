@@ -293,7 +293,7 @@ function bindViewEvents() {
 function openPlaylistDialog() {const dialog=document.getElementById('playlist-dialog');dialog.showModal();document.getElementById('playlist-name').focus()}
 document.querySelectorAll('.nav-link,.brand').forEach(el=>el.addEventListener('click',(event)=>{event.preventDefault();navigate(el.dataset.view)}));
 document.getElementById('playlist-nav').addEventListener('click',event=>{const button=event.target.closest('[data-playlist]');if(button)navigate(`playlist:${button.dataset.playlist}`)});
-document.getElementById('create-playlist').addEventListener('click',openPlaylistDialog);
+// The old sidebar Create playlist control was removed; the Library button opens this dialog instead.
 document.getElementById('playlist-form').addEventListener('submit',(event)=>{event.preventDefault();const input=document.getElementById('playlist-name');createPlaylist(input.value);input.value='';document.getElementById('playlist-dialog').close()});
 document.getElementById('add-track-form').addEventListener('submit',async(event)=>{
   event.preventDefault();
@@ -556,4 +556,4 @@ async function loadCloudLikes(){
   const likedPlaylist=playlists.find(p=>p.id==='liked');if(likedPlaylist)likedPlaylist.tracks=[...new Set([...likedPlaylist.tracks,...liked])];
   save();updateLikeButton();if(currentView==='library'||currentView==='playlist:liked')renderView();
 }
-Promise.all([loadImportedTracks(),loadPublicCatalog(),loadCloudLikes(),loadCloudPlaylists()]).then(()=>{const validIds=new Set(allTracks().map(track=>track.id));liked=new Set([...liked].filter(id=>validIds.has(id)));const likedPlaylist=playlists.find(item=>item.id==='liked');if(likedPlaylist)likedPlaylist.tracks=[...liked];queue=allTracks();save();renderView();updateLikeButton();refreshAccount();const sharedId=new URLSearchParams(location.search).get('playlist');if(sharedId)loadSharedPlaylist(sharedId);});
+Promise.allSettled([loadImportedTracks(),loadPublicCatalog(),loadCloudLikes(),loadCloudPlaylists()]).then(()=>{const validIds=new Set(allTracks().map(track=>track.id));liked=new Set([...liked].filter(id=>validIds.has(id)));const likedPlaylist=playlists.find(item=>item.id==='liked');if(likedPlaylist)likedPlaylist.tracks=[...liked];queue=allTracks();save();renderView();updateLikeButton();refreshAccount();const sharedId=new URLSearchParams(location.search).get('playlist');if(sharedId)loadSharedPlaylist(sharedId);});
