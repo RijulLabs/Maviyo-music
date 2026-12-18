@@ -52,6 +52,7 @@ async function saveImportedTrack(track,file){const db=await openAudioDB();return
 async function loadImportedTracks(){try{const db=await openAudioDB();const rows=await new Promise((resolve,reject)=>{const req=db.transaction('tracks').objectStore('tracks').getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});db.close();rows.forEach(row=>importedTracks.push({...row,duration:'0:00',audio:URL.createObjectURL(row.file),image:'local-art'}));}catch(error){console.warn('Could not restore local music library',error);}}
 const allTracks = () => [...cloudTracks, ...importedTracks];
 const imageUrl = (id) => {
+  if(typeof id==='string' && /^https?:\\/\\//i.test(id)) return id;
   const palettes=[['#d39b63','#583949','#f3d09a'],['#80a2af','#263246','#d8be9f'],['#4096a0','#172d4a','#a7d5d3'],['#e3a06f','#713d57','#f4ddaa'],['#89a86f','#283f38','#d3c28d'],['#907bbb','#392c5c','#d2a3c4']];
   const hash=[...id].reduce((value,char)=>value+char.charCodeAt(0),0);
   const [base,shade,accent]=palettes[hash%palettes.length];
@@ -165,7 +166,7 @@ function nextTrack(fromEnded=false) {
 }
 function previousTrack() {
   if(audio.currentTime>3){audio.currentTime=0;return}
-  queueIndex=Math.max(0,queueIndex-1);playTrack(queue[queueIndex]||tracks[0],{keepQueue:true});
+  queueIndex=Math.max(0,queueIndex-1);if(queue[queueIndex])playTrack(queue[queueIndex],{keepQueue:true});else if(currentTrack)audio.currentTime=0;
 }
 function updatePlayer() {
   const playing=!audio.paused&&!audio.ended;
@@ -294,6 +295,33 @@ document.querySelector('.expand-button')?.addEventListener('click',()=>{
   document.body.append(overlay);
 });
 
+async function publishRelease(){
+  if(!maviyoSupabase){toast('Supabase is not connected.');return;}
+  const {data:{session}}=await maviyoSupabase.auth.getSession();
+  if(!session){toast('Sign in before publishing a release.');document.querySelector('.account-chip')?.click();return;}
+  const picker=document.createElement('input');picker.type='file';picker.accept='audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac';
+  picker.onchange=async()=>{
+    const file=picker.files?.[0];if(!file)return;
+    const title=prompt('Song title:');if(!title?.trim())return;
+    const artist=prompt('Artist name:')||session.user.email.split('@')[0];
+    const credits=prompt('Credits (songwriter, composer, producer, etc.):');if(!credits?.trim()){toast('Credits are required.');return;}
+    const genre=prompt('Genre (optional):')||'Independent';
+    if(!confirm('Confirm that you created this recording or have permission to distribute it publicly. Do not upload copyrighted music without permission.'))return;
+    const coverPicker=document.createElement('input');coverPicker.type='file';coverPicker.accept='image/jpeg,image/png,image/webp';
+    const coverFile=await new Promise(resolve=>{coverPicker.onchange=()=>resolve(coverPicker.files?.[0]||null);coverPicker.click();});
+    const songId=crypto.randomUUID();const audioPath=session.user.id+'/'+songId+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+    toast('Uploading your release…');
+    const audioUpload=await maviyoSupabase.storage.from('maviyo-audio').upload(audioPath,file,{contentType:file.type||'audio/mpeg',upsert:false});
+    if(audioUpload.error){toast('Audio upload failed: '+audioUpload.error.message);return;}
+    let coverPath=null;
+    if(coverFile){coverPath=session.user.id+'/'+songId+'-'+coverFile.name.replace(/[^a-zA-Z0-9._-]/g,'_');const coverUpload=await maviyoSupabase.storage.from('maviyo-covers').upload(coverPath,coverFile,{contentType:coverFile.type,upsert:false});if(coverUpload.error){toast('Cover upload failed: '+coverUpload.error.message);return;}}
+    const row={id:songId,uploader_id:session.user.id,title:title.trim(),artist_name:artist.trim(),genre:genre.trim(),audio_path:audioPath,cover_path:coverPath,credits:credits.trim(),rights_confirmed:true,published:true};
+    const inserted=await maviyoSupabase.from('songs').insert(row);
+    if(inserted.error){toast('Release saved in storage but publishing failed: '+inserted.error.message);return;}
+    await loadPublicCatalog();queue=allTracks();renderView();toast('Your release is now public on Maviyo Music!');
+  };
+  picker.click();
+}
 async function loadPublicCatalog(){
   if(!maviyoSupabase)return;
   const {data,error}=await maviyoSupabase.from('songs').select('id,title,artist_name,description,genre,audio_path,cover_path,duration_seconds,created_at').eq('published',true).order('created_at',{ascending:false});
