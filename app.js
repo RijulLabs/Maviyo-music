@@ -521,6 +521,7 @@ async function deleteCloudTrack(id){
  const {data:{session}}=await maviyoSupabase.auth.getSession();if(!session||!isMaviyoAdmin(session.user)){toast('Please sign in with the RijulLabs admin account.');return;}
  const result=await maviyoSupabase.from('songs').delete().eq('id',id);
  if(result.error){toast('Could not remove release: '+result.error.message);return;}
+ const playlistCleanup=await maviyoSupabase.from('playlist_songs').delete().eq('song_id',id);
  const removals=[];if(track.audio_path)removals.push(maviyoSupabase.storage.from('maviyo-audio').remove([track.audio_path]));if(track.cover_path)removals.push(maviyoSupabase.storage.from('maviyo-covers').remove([track.cover_path]));
  const cleanup=await Promise.all(removals);const cleanupError=cleanup.find(item=>item.error)?.error;
  cloudTracks.splice(cloudTracks.findIndex(item=>item.id===id),1);liked.delete(id);playlists.forEach(p=>p.tracks=p.tracks.filter(trackId=>trackId!==id));
