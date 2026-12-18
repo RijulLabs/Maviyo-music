@@ -51,8 +51,8 @@ const cloudArtists = [];
 const DB_NAME='maviyo-audio-library';
 function openAudioDB(){return new Promise((resolve,reject)=>{const request=indexedDB.open(DB_NAME,1);request.onupgradeneeded=()=>request.result.createObjectStore('tracks',{keyPath:'id'});request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});}
 async function saveImportedTrack(track,file){const db=await openAudioDB();return new Promise((resolve,reject)=>{const tx=db.transaction('tracks','readwrite');tx.objectStore('tracks').put({id:track.id,title:track.title,artist:track.artist,album:track.album,file});tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error);};});}
-async function loadImportedTracks(){try{const db=await openAudioDB();const rows=await new Promise((resolve,reject)=>{const req=db.transaction('tracks').objectStore('tracks').getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});db.close();rows.forEach(row=>importedTracks.push({...row,duration:'0:00',audio:URL.createObjectURL(row.file),image:'local-art'}));}catch(error){console.warn('Could not restore local music library',error);}}
-async function deleteImportedTrack(id){const track=importedTracks.find(item=>item.id===id);if(!track)return;if(!confirm('Remove “'+track.title+'” from this browser library?'))return;try{const db=await openAudioDB();await new Promise((resolve,reject)=>{const tx=db.transaction('tracks','readwrite');tx.objectStore('tracks').delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();}catch(error){toast('Could not remove this local track.');return;}if(track.audio)URL.revokeObjectURL(track.audio);importedTracks.splice(importedTracks.findIndex(item=>item.id===id),1);liked.delete(id);playlists.forEach(p=>p.tracks=p.tracks.filter(trackId=>trackId!==id));if(currentTrack?.id===id){audio.pause();audio.removeAttribute('src');audio.load();currentTrack=null;document.getElementById('now-title').textContent='Choose a track';document.getElementById('now-artist').textContent='Your next favorite is waiting';document.getElementById('now-cover').innerHTML=icon('music');}queue=allTracks();save();renderView();updateLikeButton();toast('Track removed from your local library.');}
+async function loadImportedTracks(){try{const db=await openAudioDB();const rows=await new Promise((resolve,reject)=>{const req=db.transaction('tracks').objectStore('tracks').getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});db.close();rows.forEach(row=>importedTracks.push({...row,isVideo:row.file?.type?.startsWith('video/')||/\.mp4$/i.test(row.file?.name||''),duration:'0:00',audio:URL.createObjectURL(row.file),image:'local-art'}));}catch(error){console.warn('Could not restore local music library',error);}}
+async function deleteImportedTrack(id){const track=importedTracks.find(item=>item.id===id);if(!track)return;if(!await confirmInApp('Remove from your library?',`“${track.title}” will be removed from this browser and its saved playlists.`,'Remove track'))return;try{const db=await openAudioDB();await new Promise((resolve,reject)=>{const tx=db.transaction('tracks','readwrite');tx.objectStore('tracks').delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();}catch(error){toast('Could not remove this local track.');return;}if(track.audio)URL.revokeObjectURL(track.audio);importedTracks.splice(importedTracks.findIndex(item=>item.id===id),1);liked.delete(id);playlists.forEach(p=>p.tracks=p.tracks.filter(trackId=>trackId!==id));if(currentTrack?.id===id){audio.pause();audio.controls=false;audio.classList.remove('video-active');document.body.classList.remove('video-playing');audio.removeAttribute('src');audio.load();currentTrack=null;document.getElementById('now-title').textContent='Choose a track';document.getElementById('now-artist').textContent='Your next favorite is waiting';document.getElementById('now-cover').innerHTML=icon('music');}queue=allTracks();save();renderView();updateLikeButton();toast('Track removed from your local library.');}
 const allTracks = () => [...cloudTracks, ...importedTracks];
 const imageUrl = (id) => {
   if(typeof id==='string' && /^https?:\/\//i.test(id)) return id;
@@ -81,6 +81,25 @@ function toast(message) {
   toastEl.textContent=message;toastEl.classList.add('show');clearTimeout(toastTimer);
   toastTimer=setTimeout(()=>toastEl.classList.remove('show'),2300);
 }
+let confirmResolver=null;
+function confirmInApp(title,message,confirmLabel='Confirm'){
+ const dialog=document.getElementById('confirm-dialog');
+ if(!dialog)return Promise.resolve(false);
+ document.getElementById('confirm-title').textContent=title;
+ document.getElementById('confirm-message').textContent=message;
+ document.getElementById('confirm-accept').textContent=confirmLabel;
+ dialog.showModal();
+ return new Promise(resolve=>{confirmResolver=resolve;});
+}
+function finishConfirm(value){
+ const dialog=document.getElementById('confirm-dialog');
+ if(dialog?.open)dialog.close();
+ if(confirmResolver){const resolve=confirmResolver;confirmResolver=null;resolve(value);}
+}
+document.getElementById('confirm-cancel')?.addEventListener('click',()=>finishConfirm(false));
+document.getElementById('confirm-accept')?.addEventListener('click',()=>finishConfirm(true));
+document.getElementById('confirm-dialog')?.addEventListener('cancel',event=>{event.preventDefault();finishConfirm(false);});
+
 const icon = (name) => `<span data-icon="${name}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${iconPaths[name]}</svg></span>`;
 function renderPlaylistNav() {
   const count=liked.size;
@@ -175,7 +194,7 @@ function setQueue(list,startTrack) {
 function playTrack(track, options={}) {
   if(!track)return;
   if(!options.keepQueue)setQueue(allTracks(),track);
-  currentTrack=track;audio.src=track.audio;audio.load();audio.play().then(()=>updatePlayer()).catch(()=>{updatePlayer();toast('Unable to play this track right now.');});
+  currentTrack=track;audio.controls=!!track.isVideo;audio.classList.toggle('video-active',!!track.isVideo);document.body.classList.toggle('video-playing',!!track.isVideo);audio.src=track.audio;audio.load();audio.play().then(()=>updatePlayer()).catch(()=>{updatePlayer();toast('Unable to play this track right now.');});
   document.getElementById('now-title').textContent=track.title;document.getElementById('now-artist').textContent=track.artist;
   document.getElementById('now-cover').innerHTML=`<img src="${imageUrl(track.image,120)}" alt="">`;
   updateLikeButton();updatePlayer();renderView();
@@ -330,14 +349,14 @@ const uploadInput=document.getElementById('audio-upload');
 document.getElementById('upload-trigger')?.addEventListener('click',()=>uploadInput.click());
 document.getElementById('publish-trigger')?.addEventListener('click',publishRelease);
 uploadInput?.addEventListener('change',async event=>{
-  const files=[...event.target.files].filter(file=>file.type.startsWith('audio/')||/\.(mp3|m4a|wav|ogg|flac|aac)$/i.test(file.name));
+  const files=[...event.target.files].filter(file=>file.type.startsWith('audio/')||file.type==='video/mp4'||/\.(mp3|m4a|wav|ogg|flac|aac|mp4)$/i.test(file.name));
   if(!files.length){toast('Choose a folder containing audio files.');return;}
   let added=0;
   for(const file of files){
     const id=`local-${crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2)}`;
     const cleanName=file.name.split(/[\\/]/).pop();
     const title=cleanName.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim()||'Untitled track';
-    const track={id,title,artist:'Your uploads',album:file.webkitRelativePath?.split('/').slice(-2,-1)[0]||'Local music',duration:'0:00',audio:URL.createObjectURL(file),image:'local-art'};
+    const track={id,title,artist:'Your uploads',album:file.webkitRelativePath?.split('/').slice(-2,-1)[0]||'Local music',duration:'0:00',isVideo:file.type==='video/mp4'||/\.mp4$/i.test(file.name),audio:URL.createObjectURL(file),image:'local-art'};
     try{await saveImportedTrack(track,file);importedTracks.push(track);added++;}catch(error){console.error(error);}
   }
   queue=allTracks();renderView();toast(`Imported ${added} of ${files.length} tracks. Your library is saved in this browser.`);event.target.value='';
@@ -439,14 +458,14 @@ function publishRelease(){
   if(!session){toast('Sign in to publish your music.');openAuthDialog();return;}
   const form=document.getElementById('publish-form');form.reset();
   document.getElementById('cover-preview').innerHTML='<span>♪</span>';
-  document.getElementById('audio-file-name').textContent='MP3, M4A, WAV, OGG or FLAC · max 50 MB';
+  document.getElementById('audio-file-name').textContent='Audio: MP3, M4A, WAV, OGG, FLAC · Video: MP4 · max 50 MB';
   document.getElementById('cover-file-name').textContent='Optional · JPG, PNG or WebP';
   document.getElementById('publish-dialog').showModal();
  });
 }
 document.getElementById('publish-close')?.addEventListener('click',()=>document.getElementById('publish-dialog').close());
 document.getElementById('publish-audio')?.addEventListener('change',event=>{
- const file=event.target.files?.[0];document.getElementById('audio-file-name').textContent=file?file.name+' · '+(file.size/1048576).toFixed(1)+' MB':'Choose an audio file';
+ const file=event.target.files?.[0];document.getElementById('audio-file-name').textContent=file?`${file.type==='video/mp4'?'MP4 video':'Audio'} · ${file.name} · ${(file.size/1048576).toFixed(1)} MB`:'Choose an audio or MP4 video file';
 });
 document.getElementById('publish-cover')?.addEventListener('change',event=>{
  const file=event.target.files?.[0];if(!file)return;
@@ -460,8 +479,10 @@ document.getElementById('publish-form')?.addEventListener('submit',async event=>
  const val=id=>document.getElementById(id).value.trim();
  const title=val('release-title'),artist=val('release-artist'),credits=val('release-credits'),genre=val('release-genre'),description=val('release-description');
  const audioFile=document.getElementById('publish-audio').files?.[0],coverFile=document.getElementById('publish-cover').files?.[0]||null;
- if(!audioFile){toast('Choose an audio file.');return;}
- if(audioFile.size>50*1024*1024|| (coverFile&&coverFile.size>5*1024*1024)){toast('Audio limit is 50 MB; cover limit is 5 MB.');return;}
+ if(!audioFile){toast('Choose an audio file or MP4 video.');return;}
+ const isVideo=audioFile.type==='video/mp4'||/\.mp4$/i.test(audioFile.name);
+ if(!isVideo&&!audioFile.type.startsWith('audio/')){toast('Choose a supported audio file or MP4 video.');return;}
+ if(audioFile.size>50*1024*1024|| (coverFile&&coverFile.size>5*1024*1024)){toast('Media limit is 50 MB; cover limit is 5 MB.');return;}
  if(!document.getElementById('release-rights').checked){toast('Confirm you have permission to publish this recording.');return;}
  const submit=document.getElementById('publish-submit');submit.disabled=true;submit.textContent='Publishing…';
  let audioPath=null,coverPath=null;
@@ -475,7 +496,7 @@ document.getElementById('publish-form')?.addEventListener('submit',async event=>
   if(audioUpload.error)throw audioUpload.error;
   if(coverFile){coverPath=session.user.id+'/'+songId+'-'+safeName(coverFile.name);const coverUpload=await maviyoSupabase.storage.from('maviyo-covers').upload(coverPath,coverFile,{contentType:coverFile.type});if(coverUpload.error)throw coverUpload.error;}
   let durationSeconds=null;
-  try{const url=URL.createObjectURL(audioFile),probe=new Audio();probe.src=url;await new Promise(resolve=>{probe.onloadedmetadata=resolve;probe.onerror=resolve;});if(Number.isFinite(probe.duration))durationSeconds=Math.round(probe.duration);URL.revokeObjectURL(url);}catch{}
+  try{const url=URL.createObjectURL(audioFile),probe=document.createElement(isVideo?'video':'audio');probe.preload='metadata';probe.src=url;await new Promise(resolve=>{probe.onloadedmetadata=resolve;probe.onerror=resolve;});if(Number.isFinite(probe.duration))durationSeconds=Math.round(probe.duration);URL.revokeObjectURL(url);}catch{}
   const inserted=await maviyoSupabase.from('songs').insert({id:songId,uploader_id:session.user.id,artist_id:artistId,title,artist_name:artist,description,genre,audio_path:audioPath,cover_path:coverPath,duration_seconds:durationSeconds,credits,rights_confirmed:true,published:true});
   if(inserted.error)throw inserted.error;
   document.getElementById('publish-dialog').close();event.currentTarget.reset();document.getElementById('cover-preview').innerHTML='<span>♪</span>';
@@ -490,13 +511,13 @@ async function loadPublicCatalog(){
   if(error){console.warn('Public catalog unavailable:',error.message);return;}
   if(artistError)console.warn('Artist profiles unavailable:',artistError.message);
   cloudArtists.splice(0,cloudArtists.length,...(artistRows||[]));
-  cloudTracks.splice(0,cloudTracks.length,...(data||[]).map(song=>({id:song.id,title:song.title,artist:song.artist_name,album:song.genre||'Single',duration:formatTime(song.duration_seconds||0),audio_path:song.audio_path,cover_path:song.cover_path,audio:maviyoSupabase.storage.from('maviyo-audio').getPublicUrl(song.audio_path).data.publicUrl,image:song.cover_path?maviyoSupabase.storage.from('maviyo-covers').getPublicUrl(song.cover_path).data.publicUrl:'cloud-art'})));
+  cloudTracks.splice(0,cloudTracks.length,...(data||[]).map(song=>({id:song.id,title:song.title,artist:song.artist_name,album:song.genre||'Single',duration:formatTime(song.duration_seconds||0),audio_path:song.audio_path,cover_path:song.cover_path,audio:maviyoSupabase.storage.from('maviyo-audio').getPublicUrl(song.audio_path).data.publicUrl,isVideo:/\.mp4$/i.test(song.audio_path||''),image:song.cover_path?maviyoSupabase.storage.from('maviyo-covers').getPublicUrl(song.cover_path).data.publicUrl:'cloud-art'})));
 }
 function isMaviyoAdmin(user=window.maviyoCurrentUser){return (user?.email||'').toLowerCase()==='bimalirijul@gmail.com';}
 async function deleteCloudTrack(id){
  if(!isMaviyoAdmin()){toast('Admin access required.');return;}
  const track=cloudTracks.find(item=>item.id===id);if(!track)return;
- if(!confirm(`Remove “${track.title}” by ${track.artist} from Maviyo Music? This cannot be undone.`))return;
+ if(!await confirmInApp('Remove this release?',`“${track.title}” by ${track.artist} will be removed from Maviyo Music. This cannot be undone.`,'Remove release'))return;
  const {data:{session}}=await maviyoSupabase.auth.getSession();if(!session||!isMaviyoAdmin(session.user)){toast('Please sign in with the RijulLabs admin account.');return;}
  const result=await maviyoSupabase.from('songs').delete().eq('id',id);
  if(result.error){toast('Could not remove release: '+result.error.message);return;}
