@@ -285,15 +285,11 @@ document.querySelector('.account-chip')?.addEventListener('click',async()=>{
   if(!maviyoSupabase){toast('Supabase is not connected.');return;}
   const {data:{session}}=await maviyoSupabase.auth.getSession();
   if(session){const choice=confirm('You are signed in. Press OK to sign out, or Cancel to keep listening.');if(choice){await maviyoSupabase.auth.signOut();toast('Signed out.');updateAccountLabel(null);}return;}
-  const email=prompt('Enter your email address to sign in or create an account:');if(!email)return;
-  const password=prompt('Enter your password (at least 6 characters):');if(!password)return;
-  let result=await maviyoSupabase.auth.signInWithPassword({email,password});
-  if(result.error && /invalid login credentials/i.test(result.error.message)){
-    const create=confirm('No matching sign-in was found. Create a new Maviyo account with this email?');
-    if(create)result=await maviyoSupabase.auth.signUp({email,password,options:{emailRedirectTo:location.href}});
-  }
+  const email=prompt('Enter your email address. We will send you a secure sign-in link:');
+  if(!email?.trim())return;
+  const result=await maviyoSupabase.auth.signInWithOtp({email:email.trim(),options:{emailRedirectTo:location.href,shouldCreateUser:true}});
   if(result.error){toast(result.error.message);return;}
-  if(result.data.session){updateAccountLabel(result.data.user);toast('You are signed in.');}else toast('Check your email to confirm your account.');
+  toast('Sign-in link sent. Check your email.');
 });
 document.querySelector('.expand-button')?.addEventListener('click',()=>{
   if(!currentTrack){toast('Play a track to open the player.');return;}
@@ -340,6 +336,7 @@ async function loadPublicCatalog(){
 }
 function updateAccountLabel(user){const label=document.querySelector('.account-chip>span:nth-child(2)');if(label)label.textContent=user?.email?.split('@')[0]||'Account';const side=document.querySelector('.profile-name');if(side)side.textContent=user?.email?.split('@')[0]||'Guest';const avatar=document.querySelector('.account-chip .avatar');if(avatar)avatar.textContent=(user?.email?.[0]||'M').toUpperCase();}
 async function refreshAccount(){if(!maviyoSupabase)return;const {data}=await maviyoSupabase.auth.getSession();updateAccountLabel(data.session?.user||null);}
+if(maviyoSupabase)maviyoSupabase.auth.onAuthStateChange((_event,session)=>{updateAccountLabel(session?.user||null);if(session)setTimeout(loadCloudLikes,0);});
 async function loadCloudLikes(){
   if(!maviyoSupabase)return;
   const {data:{session}}=await maviyoSupabase.auth.getSession();if(!session)return;
