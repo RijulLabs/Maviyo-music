@@ -10,6 +10,9 @@ Updated: 18 December 2026
 - Added a Publish release action for signed-in users. It collects a title, artist, credits, genre, audio file, optional cover, and an explicit rights confirmation before uploading to Supabase Storage and publishing the song row.
 - Added cloud liked-song loading and syncing for signed-in users; local browser likes remain available too.
 - Added private cloud playlist creation, loading, and adding published cloud songs to a playlist for signed-in users.
+- Added artist profile records on publishing and public artist pages.
+- Added public playlist sharing links.
+- Added user reporting for copyright, impersonation, inappropriate content, spam, and other issues.
 - Improved playback behavior: safe empty-library handling, next/previous queue handling, shuffle without immediately repeating the current track, repeat off/all/one modes, keyboard space/arrow shortcuts, and remembered volume.
 - Added an honest empty-catalog screen and a mobile-friendly publish icon.
 - Kept personal file imports in browser IndexedDB; these are still private to that browser/device.
@@ -21,10 +24,10 @@ The original supabase/schema.sql has already been run. Run supabase/production-h
 ## Not finished yet
 
 - Cloud playlist sharing/public playlist pages, playlist cover uploads, and reliable migration of older local-only playlists are not yet implemented. Local-only playlists still remain in browser localStorage.
-- Artist profiles, artist pages, verified artist ownership, and public artist follow features are not yet built.
+- Artist profile editing, artist verification, and public artist follow features are not yet built.
 - Multi-track album and EP publishing is not yet built. The current publish flow publishes one song at a time.
 - A polished upload form is still needed; the current flow uses browser prompts and file pickers.
-- Report, copyright takedown, moderation review, and admin tools are not yet implemented.
+- The user report submission flow and reports table are added, but copyright takedown automation, moderation review dashboard, and admin tools are not yet implemented.
 - Search filters for genre, artists, albums, and release type are not yet implemented.
 - Local uploads are not public; only releases uploaded through Publish release are stored in Supabase for all visitors.
 - Maviyo does not include licensed commercial music from Spotify, YouTube Music, or other catalogs. Public releases must be uploaded by their rights holders or with permission.
