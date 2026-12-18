@@ -34,7 +34,8 @@ const iconPaths = {
   headphones: '<path d="M3 14v-3a9 9 0 0 1 18 0v3M3 14h4v7H5a2 2 0 0 1-2-2zM21 14h-4v7h2a2 2 0 0 0 2-2z"/>',
   radio: '<circle cx="12" cy="12" r="2"/><path d="M16.2 7.8a6 6 0 0 1 0 8.4M7.8 16.2a6 6 0 0 1 0-8.4M19 5a10 10 0 0 1 0 14M5 19a10 10 0 0 1 0-14"/>',
   clock: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
-  dots: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>'
+  dots: '<circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/>',
+  flag: '<path d="M5 21V5m0 0c5-4 9 4 14 0v10c-5 4-9-4-14 0"/>'
 };
 document.querySelectorAll('[data-icon]').forEach((el) => {
   const name = el.dataset.icon;
@@ -89,7 +90,7 @@ function trackCard(track, index) {
 }
 function quickCard(track) {return `<button class="quick-card" data-play="${track.id}"><img src="${imageUrl(track.image,160)}" alt="" loading="lazy"><span class="quick-title">${escapeHtml(track.title)}</span><span class="quick-play">${icon('play')}</span></button>`}
 function trackRow(track,index,album=true) {
-  return `<div class="track-row ${currentTrack?.id===track.id&& !audio.paused?'is-playing':''}" data-play="${track.id}"><span class="row-number">${String(index+1).padStart(2,'0')}</span><img class="row-cover" src="${imageUrl(track.image,120)}" alt="" loading="lazy"><span><span class="row-title">${escapeHtml(track.title)}</span><span class="row-artist">${escapeHtml(track.artist)}</span></span>${album?`<span class="row-album">${escapeHtml(track.album)}</span>`:''}<span class="row-duration">${track.duration}</span><button class="row-like ${liked.has(track.id)?'liked':''}" data-like="${track.id}" aria-label="${liked.has(track.id)?'Unlike':'Like'} ${escapeHtml(track.title)}">${icon('heart')}</button></div>`;
+  return `<div class="track-row ${currentTrack?.id===track.id&& !audio.paused?'is-playing':''}" data-play="${track.id}"><span class="row-number">${String(index+1).padStart(2,'0')}</span><img class="row-cover" src="${imageUrl(track.image,120)}" alt="" loading="lazy"><span><span class="row-title">${escapeHtml(track.title)}</span><span class="row-artist">${escapeHtml(track.artist)}</span></span>${album?`<span class="row-album">${escapeHtml(track.album)}</span>`:''}<span class="row-duration">${track.duration}</span><button class="row-like ${liked.has(track.id)?'liked':''}" data-like="${track.id}" aria-label="${liked.has(track.id)?'Unlike':'Like'} ${escapeHtml(track.title)}">${icon('heart')}</button><button class="row-report" data-report="${track.id}" aria-label="Report ${escapeHtml(track.title)}" title="Report track">${icon('flag')}</button></div>`;
 }
 function section(title, content, action='') {return `<section class="section"><div class="section-heading"><div><h2>${title}</h2></div>${action?`<button class="text-link" data-action="${action}">See all <span>→</span></button>`:''}</div>${content}</section>`}
 function homeView() {
@@ -248,6 +249,20 @@ function showQueue() {
 function bindViewEvents() {
   viewContainer.querySelectorAll('[data-play]').forEach(el=>el.addEventListener('click',(event)=>{if(event.target.closest('[data-like]'))return;event.stopPropagation();const item=allTracks().find(t=>t.id===el.dataset.play);if(!item)return;const list=currentView.startsWith('playlist:')?allTracks().filter(t=>playlists.find(p=>p.id===currentView.split(':')[1])?.tracks.includes(t.id)):allTracks();setQueue(list,item);playTrack(item,{keepQueue:true})}));
   viewContainer.querySelectorAll('[data-like]').forEach(el=>el.addEventListener('click',(event)=>{event.stopPropagation();toggleLike(el.dataset.like)}));
+  viewContainer.querySelectorAll('[data-report]').forEach(el=>el.addEventListener('click',async(event)=>{
+    event.stopPropagation();
+    if(!maviyoSupabase){toast('Reporting requires an account.');return;}
+    const {data:{session}}=await maviyoSupabase.auth.getSession();
+    if(!session){toast('Sign in to report a release.');document.querySelector('.account-chip')?.click();return;}
+    const reason=prompt('Report reason: copyright, impersonation, inappropriate, spam, or other:');
+    if(!reason)return;
+    const normalized=reason.trim().toLowerCase();
+    if(!['copyright','impersonation','inappropriate','spam','other'].includes(normalized)){toast('Please enter one of the listed reasons.');return;}
+    const details=prompt('Add details (optional):')||null;
+    const result=await maviyoSupabase.from('content_reports').insert({reporter_id:session.user.id,song_id:el.dataset.report,reason:normalized,details});
+    if(result.error){toast('Could not submit report: '+result.error.message);return;}
+    toast('Report submitted. Thank you for helping keep Maviyo safe.');
+  }));
   viewContainer.querySelectorAll('[data-playlist]').forEach(el=>el.addEventListener('click',(event)=>{event.stopPropagation();navigate(`playlist:${el.dataset.playlist}`)}));
   viewContainer.querySelectorAll('[data-view]').forEach(el=>el.addEventListener('click',()=>navigate(el.dataset.view)));
   viewContainer.querySelectorAll('[data-filter]').forEach(el=>el.addEventListener('click',()=>{viewContainer.innerHTML=libraryView(el.dataset.filter);bindViewEvents()}));
