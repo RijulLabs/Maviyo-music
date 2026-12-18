@@ -20,8 +20,7 @@ using (uploader_id = auth.uid());
 update storage.buckets
 set allowed_mime_types = array[
   'audio/mpeg','audio/mp4','audio/aac','audio/ogg','audio/wav',
-  'audio/flac','audio/webm','audio/x-m4a','audio/x-wav','audio/x-flac',
-  'image/jpeg','image/png','image/webp'
+  'audio/flac','audio/webm','audio/x-m4a','audio/x-wav','audio/x-flac'
 ]
 where id = 'maviyo-audio';
 
