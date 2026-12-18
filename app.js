@@ -206,10 +206,11 @@ function openAddTracks(id) {
   const form=document.getElementById('add-track-form');form.dataset.playlist=id;
   document.getElementById('add-track-dialog').showModal();
 }
-function createPlaylist(name) {
+async function createPlaylist(name) {
   const clean=name.trim();if(!clean)return;
   if(playlists.some(p=>p.name.toLowerCase()===clean.toLowerCase())){toast('A playlist with that name already exists.');return}
-  const id=`p${Date.now()}`;playlists.push({id,name:clean,tracks:[],cover:'photo-1493225457124-a3eb161ffa5f'});save();
+  const id=crypto.randomUUID();const playlist={id,name:clean,tracks:[],cover:'photo-1493225457124-a3eb161ffa5f'};playlists.push(playlist);save();
+  if(maviyoSupabase){const {data:{session}}=await maviyoSupabase.auth.getSession();if(session){const result=await maviyoSupabase.from('playlists').insert({id,owner_id:session.user.id,name:clean,is_public:false});if(result.error)toast('Playlist saved on this device; cloud sync failed: '+result.error.message);}}
   navigate(`playlist:${id}`);toast(`Created ${clean}`);
 }
 function showQueue() {
@@ -239,12 +240,17 @@ document.querySelectorAll('.nav-link,.brand').forEach(el=>el.addEventListener('c
 document.getElementById('playlist-nav').addEventListener('click',event=>{const button=event.target.closest('[data-playlist]');if(button)navigate(`playlist:${button.dataset.playlist}`)});
 document.getElementById('create-playlist').addEventListener('click',openPlaylistDialog);
 document.getElementById('playlist-form').addEventListener('submit',(event)=>{event.preventDefault();const input=document.getElementById('playlist-name');createPlaylist(input.value);input.value='';document.getElementById('playlist-dialog').close()});
-document.getElementById('add-track-form').addEventListener('submit',(event)=>{
+document.getElementById('add-track-form').addEventListener('submit',async(event)=>{
   event.preventDefault();
   const playlist=playlists.find(p=>p.id===event.currentTarget.dataset.playlist);
   const selected=[...event.currentTarget.querySelectorAll('input[type="checkbox"]:checked')].map(input=>input.value);
   if(!playlist||!selected.length){toast('Select at least one track.');return}
-  playlist.tracks.push(...selected);save();document.getElementById('add-track-dialog').close();renderView();
+  playlist.tracks.push(...selected);save();
+  if(maviyoSupabase && /^[0-9a-f-]{36}$/i.test(playlist.id)){
+    const {data:{session}}=await maviyoSupabase.auth.getSession();
+    if(session){const cloudIds=selected.filter(id=>cloudTracks.some(track=>track.id===id));if(cloudIds.length){const rows=cloudIds.map((song_id,index)=>({playlist_id:playlist.id,song_id,position:playlist.tracks.indexOf(song_id)+index}));const result=await maviyoSupabase.from('playlist_songs').upsert(rows,{onConflict:'playlist_id,song_id'});if(result.error)toast('Saved locally, but cloud playlist sync failed: '+result.error.message);}}
+  }
+  document.getElementById('add-track-dialog').close();renderView();
   toast(`Added ${selected.length} ${selected.length===1?'track':'tracks'} to ${playlist.name}`);
 });
 document.getElementById('search-input').addEventListener('input',()=>{if(currentView!=='search')navigate('search');else renderView()});
@@ -335,8 +341,22 @@ async function loadPublicCatalog(){
   cloudTracks.splice(0,cloudTracks.length,...(data||[]).map(song=>({id:song.id,title:song.title,artist:song.artist_name,album:song.genre||'Single',duration:formatTime(song.duration_seconds||0),audio:maviyoSupabase.storage.from('maviyo-audio').getPublicUrl(song.audio_path).data.publicUrl,image:song.cover_path?maviyoSupabase.storage.from('maviyo-covers').getPublicUrl(song.cover_path).data.publicUrl:'cloud-art'})));
 }
 function updateAccountLabel(user){const label=document.querySelector('.account-chip>span:nth-child(2)');if(label)label.textContent=user?.email?.split('@')[0]||'Account';const side=document.querySelector('.profile-name');if(side)side.textContent=user?.email?.split('@')[0]||'Guest';const avatar=document.querySelector('.account-chip .avatar');if(avatar)avatar.textContent=(user?.email?.[0]||'M').toUpperCase();}
+
+async function loadCloudPlaylists(){
+  if(!maviyoSupabase)return;
+  const {data:{session}}=await maviyoSupabase.auth.getSession();if(!session)return;
+  const {data,error}=await maviyoSupabase.from('playlists').select('id,name,playlist_songs(song_id,position)').eq('owner_id',session.user.id).order('created_at',{ascending:false});
+  if(error){console.warn('Could not load cloud playlists:',error.message);return;}
+  for(const row of data||[]){
+    const ids=(row.playlist_songs||[]).sort((a,b)=>a.position-b.position).map(item=>item.song_id);
+    const existing=playlists.find(item=>item.id===row.id);
+    if(existing){existing.name=row.name;existing.tracks=ids;}
+    else playlists.push({id:row.id,name:row.name,tracks:ids,cover:'photo-1493225457124-a3eb161ffa5f'});
+  }
+  save();renderPlaylistNav();if(currentView==='library')renderView();
+}
 async function refreshAccount(){if(!maviyoSupabase)return;const {data}=await maviyoSupabase.auth.getSession();updateAccountLabel(data.session?.user||null);}
-if(maviyoSupabase)maviyoSupabase.auth.onAuthStateChange((_event,session)=>{updateAccountLabel(session?.user||null);if(session)setTimeout(loadCloudLikes,0);});
+if(maviyoSupabase)maviyoSupabase.auth.onAuthStateChange((_event,session)=>{updateAccountLabel(session?.user||null);if(session)setTimeout(()=>{loadCloudLikes();loadCloudPlaylists();},0);});
 async function loadCloudLikes(){
   if(!maviyoSupabase)return;
   const {data:{session}}=await maviyoSupabase.auth.getSession();if(!session)return;
@@ -346,4 +366,4 @@ async function loadCloudLikes(){
   const likedPlaylist=playlists.find(p=>p.id==='liked');if(likedPlaylist)likedPlaylist.tracks=[...new Set([...likedPlaylist.tracks,...liked])];
   save();updateLikeButton();if(currentView==='library'||currentView==='playlist:liked')renderView();
 }
-Promise.all([loadImportedTracks(),loadPublicCatalog(),loadCloudLikes()]).then(()=>{queue=allTracks();renderView();updateLikeButton();refreshAccount();});
+Promise.all([loadImportedTracks(),loadPublicCatalog(),loadCloudLikes(),loadCloudPlaylists()]).then(()=>{queue=allTracks();renderView();updateLikeButton();refreshAccount();});
