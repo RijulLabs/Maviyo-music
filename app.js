@@ -273,6 +273,7 @@ function bindViewEvents() {
   viewContainer.querySelector('#play-playlist')?.addEventListener('click',()=>playPlaylist(currentView.split(':')[1]));
   viewContainer.querySelector('#share-playlist')?.addEventListener('click',async()=>{
     const playlist=playlists.find(p=>p.id===currentView.split(':')[1]);if(!playlist)return;
+    if(!maviyoSupabase){toast('Supabase is not connected.');return;}
     const {data:{session}}=await maviyoSupabase.auth.getSession();
     if(!session){toast('Sign in to share playlists.');return;}
     const nextPublic=!playlist.isPublic;
