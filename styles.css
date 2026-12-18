@@ -360,3 +360,8 @@ input,select,textarea{color-scheme:dark}
 .playlist-public-choice strong{font-size:12px;color:#edf2e9}
 .playlist-public-choice small{font-size:10px;line-height:1.5;color:#aeb7b2}
 #release-album-title{border-color:#a7ca6a55}
+
+/* Compact artwork layout for curated single and phonk track rows. */
+.curated-track-row{grid-template-columns:30px 42px minmax(120px,1.3fr) minmax(100px,1fr) 80px;}
+.curated-track-row .row-cover{width:38px;height:38px;object-fit:cover;border-radius:5px;}
+.curated-track-row .row-duration{white-space:nowrap;}
