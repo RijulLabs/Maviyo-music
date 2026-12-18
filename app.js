@@ -343,24 +343,65 @@ uploadInput?.addEventListener('change',async event=>{
   queue=allTracks();renderView();toast(`Imported ${added} of ${files.length} tracks. Your library is saved in this browser.`);event.target.value='';
 });
 document.querySelector('.profile-button')?.addEventListener('click',()=>document.querySelector('.account-chip')?.click());
+let maviyoAuthMode='signin';
+function setAuthMode(mode){
+ maviyoAuthMode=mode;
+ const signup=mode==='signup',username=document.getElementById('auth-username-wrap'),password=document.getElementById('auth-password'),forgot=document.getElementById('auth-forgot');
+ document.querySelectorAll('[data-auth-mode]').forEach(button=>button.classList.toggle('active',button.dataset.authMode===mode));
+ username.hidden=!signup;document.getElementById('auth-username').required=signup;
+ password.autocomplete=signup?'new-password':'current-password';forgot.hidden=signup;
+ document.getElementById('auth-submit').innerHTML=(signup?'Create account':'Sign in')+' <span data-icon="arrow">'+iconPaths.arrow+'</span>';
+ document.getElementById('auth-dialog-title').textContent=signup?'Join Maviyo':'Welcome back';
+ document.getElementById('auth-dialog-copy').textContent=signup?'Create your account and keep your music close.':'Sign in to your music, playlists and releases.';
+}
 function openAuthDialog(){
  const dialog=document.getElementById('auth-dialog'),signedIn=!!window.maviyoCurrentUser;
  document.getElementById('auth-dialog-title').textContent=signedIn?'Your Maviyo account':'Welcome to Maviyo';
- document.getElementById('auth-dialog-copy').textContent=signedIn?'Your account is connected.':'Sign in or create an account to publish releases and save your music across devices.';
- document.getElementById('auth-form').hidden=signedIn;document.getElementById('auth-signout').hidden=!signedIn;
- document.getElementById('auth-success').hidden=true;document.getElementById('auth-email').value='';dialog.showModal();
+ document.getElementById('auth-dialog-copy').textContent=signedIn?'Your account is connected.':'Sign in to continue listening.';
+ document.getElementById('auth-form').hidden=signedIn;document.getElementById('auth-tabs').hidden=signedIn;
+ document.getElementById('auth-signout').hidden=!signedIn;document.getElementById('auth-success').hidden=true;
+ document.getElementById('auth-email').value='';document.getElementById('auth-password').value='';document.getElementById('auth-username').value='';
+ setAuthMode('signin');dialog.showModal();
 }
+document.querySelectorAll('[data-auth-mode]').forEach(button=>button.addEventListener('click',()=>setAuthMode(button.dataset.authMode)));
 document.querySelector('.account-chip')?.addEventListener('click',async()=>{
  if(!maviyoSupabase){toast('Supabase is not connected.');return;}
  const {data:{session}}=await maviyoSupabase.auth.getSession();window.maviyoCurrentUser=session?.user||null;openAuthDialog();
 });
+document.getElementById('auth-password-toggle')?.addEventListener('click',()=>{
+ const input=document.getElementById('auth-password'),button=document.getElementById('auth-password-toggle');
+ input.type=input.type==='password'?'text':'password';button.textContent=input.type==='password'?'Show':'Hide';
+ button.setAttribute('aria-label',input.type==='password'?'Show password':'Hide password');
+});
+document.getElementById('auth-forgot')?.addEventListener('click',async()=>{
+ const email=document.getElementById('auth-email').value.trim();
+ if(!email){toast('Enter your email address first.');document.getElementById('auth-email').focus();return;}
+ const button=document.getElementById('auth-forgot');button.disabled=true;button.textContent='Sending reset email…';
+ const {error}=await maviyoSupabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+ button.disabled=false;button.textContent='Forgot password?';
+ if(error){toast(error.message);return;}
+ document.getElementById('auth-form').hidden=true;document.getElementById('auth-success').hidden=false;
+ document.getElementById('auth-success-title').textContent='Check your email';
+ document.getElementById('auth-success-copy').textContent='If an account exists for '+email+', you will receive a password reset link.';
+});
 document.getElementById('auth-form')?.addEventListener('submit',async event=>{
- event.preventDefault();const email=document.getElementById('auth-email').value.trim(),submit=document.getElementById('auth-submit');
- submit.disabled=true;submit.textContent='Sending secure link…';
- const result=await maviyoSupabase.auth.signInWithOtp({email,options:{emailRedirectTo:location.href,shouldCreateUser:true}});
- submit.disabled=false;submit.textContent='Email me a sign-in link';
+ event.preventDefault();if(!maviyoSupabase){toast('Account service is unavailable.');return;}
+ const email=document.getElementById('auth-email').value.trim(),password=document.getElementById('auth-password').value,submit=document.getElementById('auth-submit'),signup=maviyoAuthMode==='signup',username=document.getElementById('auth-username').value.trim();
+ if(signup&&!/^[a-zA-Z0-9_]{3,24}$/.test(username)){toast('Username must be 3–24 characters using letters, numbers or _.');return;}
+ submit.disabled=true;submit.textContent=signup?'Creating account…':'Signing in…';
+ let result;
+ try{result=signup?await maviyoSupabase.auth.signUp({email,password,options:{data:{username,name:username}}}):await maviyoSupabase.auth.signInWithPassword({email,password});}
+ catch(error){result={error};}
+ submit.disabled=false;submit.innerHTML=(signup?'Create account':'Sign in')+' <span data-icon="arrow">'+iconPaths.arrow+'</span>';
  if(result.error){toast(result.error.message);return;}
- document.getElementById('auth-form').hidden=true;document.getElementById('auth-success').hidden=false;document.getElementById('auth-success-email').textContent=email;
+ if(signup&&!result.data.session){
+  document.getElementById('auth-form').hidden=true;document.getElementById('auth-success').hidden=false;
+  document.getElementById('auth-success-title').textContent='Verify your email';
+  document.getElementById('auth-success-copy').textContent='We sent a verification email to '+email+'. Confirm it to finish creating your account.';
+ }else{
+  window.maviyoCurrentUser=result.data.user||result.data.session?.user||null;updateAccountLabel(window.maviyoCurrentUser);
+  document.getElementById('auth-dialog').close();toast(signup?'Welcome to Maviyo!':'Welcome back!');
+ }
 });
 document.getElementById('auth-signout')?.addEventListener('click',async()=>{
  const result=await maviyoSupabase.auth.signOut();if(result.error){toast(result.error.message);return;}
@@ -437,7 +478,7 @@ async function loadPublicCatalog(){
   cloudArtists.splice(0,cloudArtists.length,...(artistRows||[]));
   cloudTracks.splice(0,cloudTracks.length,...(data||[]).map(song=>({id:song.id,title:song.title,artist:song.artist_name,album:song.genre||'Single',duration:formatTime(song.duration_seconds||0),audio:maviyoSupabase.storage.from('maviyo-audio').getPublicUrl(song.audio_path).data.publicUrl,image:song.cover_path?maviyoSupabase.storage.from('maviyo-covers').getPublicUrl(song.cover_path).data.publicUrl:'cloud-art'})));
 }
-function updateAccountLabel(user){window.maviyoCurrentUser=user||null;const label=document.querySelector('.account-chip>span:nth-child(2)');if(label)label.textContent=user?.email?.split('@')[0]||'Account';const side=document.querySelector('.profile-name');if(side)side.textContent=user?.email?.split('@')[0]||'Guest';const avatar=document.querySelector('.account-chip .avatar');if(avatar)avatar.textContent=(user?.email?.[0]||'M').toUpperCase();}
+function updateAccountLabel(user){window.maviyoCurrentUser=user||null;const label=document.querySelector('.account-chip>span:nth-child(2)');if(label)label.textContent=user?.user_metadata?.username||user?.email?.split('@')[0]||'Account';const side=document.querySelector('.profile-name');if(side)side.textContent=user?.user_metadata?.username||user?.email?.split('@')[0]||'Guest';const avatar=document.querySelector('.account-chip .avatar');if(avatar)avatar.textContent=(user?.user_metadata?.username?.[0]||user?.email?.[0]||'M').toUpperCase();}
 
 async function loadCloudPlaylists(){
   if(!maviyoSupabase)return;
