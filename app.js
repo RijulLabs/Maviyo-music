@@ -258,6 +258,7 @@ audio.addEventListener('error',()=>{if(currentTrack)toast('This audio file could
 
 const uploadInput=document.getElementById('audio-upload');
 document.getElementById('upload-trigger')?.addEventListener('click',()=>uploadInput.click());
+document.getElementById('publish-trigger')?.addEventListener('click',publishRelease);
 uploadInput?.addEventListener('change',async event=>{
   const files=[...event.target.files].filter(file=>file.type.startsWith('audio/')||/\.(mp3|m4a|wav|ogg|flac|aac)$/i.test(file.name));
   if(!files.length){toast('Choose a folder containing audio files.');return;}
