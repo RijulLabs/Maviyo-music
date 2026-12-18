@@ -163,3 +163,24 @@ input[type=range]::-webkit-slider-thumb{appearance:none;width:9px;height:9px;bac
 .admin-report-top{display:flex;justify-content:space-between;align-items:center;gap:10px}.report-reason{font-size:10px;text-transform:uppercase;letter-spacing:.8px;color:#e3c47f;font-weight:800}.report-status{font-size:9px;padding:4px 7px;border-radius:20px;background:#28343a;color:#c4d0d1;text-transform:capitalize}.status-pending{background:#4b3c22;color:#f1d28a}.status-resolved{background:#203d32;color:#a7e3bd}.status-dismissed{background:#34373b;color:#c4c8cc}
 .admin-report-card h3{font-size:14px;margin:11px 0 4px}.report-meta,.report-details{font-size:11px;color:#9eabad;line-height:1.6;margin:4px 0}.report-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:12px}.report-actions button,.admin-reports-open{border:1px solid #59666a;background:#222e33;color:#e5ecea;border-radius:7px;padding:7px 10px;font-size:10px;font-weight:700;cursor:pointer}.report-actions button:hover,.admin-reports-open:hover{border-color:#d8b36d;color:#f0d28c}.admin-reports-open{display:flex;align-items:center;justify-content:space-between;width:100%;margin-top:8px;padding:9px 11px}.admin-reports-open span{background:#d8b36d;color:#182027;border-radius:20px;padding:2px 7px}.report-empty,.report-loading{padding:20px;text-align:center;color:#aab4b5;font-size:12px;border:1px dashed #3d4a4e;border-radius:10px}
 @media(max-width:560px){.report-modal,.admin-reports-modal{padding:25px 19px}.report-actions button{flex:1}}
+
+
+/* Refined navigation, liked collection and interaction states */
+.sidebar-label-row{margin-top:34px;margin-bottom:12px}
+.playlist-nav{gap:7px;overflow:visible}
+.playlist-item.liked-playlist-item{min-height:46px;padding:0 10px;gap:10px;border:1px solid transparent;background:transparent;color:#d5d9d8;font-weight:650;transition:background .18s,border-color .18s,transform .18s}
+.playlist-item.liked-playlist-item:hover{background:#1a1e23;border-color:#343a40;transform:translateX(2px)}
+.playlist-item.liked-playlist-item.active{background:linear-gradient(100deg,#2a242d,#1c2025);border-color:#51404a;color:#fff}
+.liked-playlist-icon{width:27px;height:27px;display:grid;place-items:center;flex:0 0 27px;border-radius:8px;background:linear-gradient(145deg,#ff9bb2,#d84c78);color:#fff;box-shadow:0 4px 13px #d84c7830}
+.liked-playlist-icon [data-icon="heart"] svg{width:15px;height:15px;fill:#fff;stroke:#fff;stroke-width:1.4}
+.liked-playlist-name{font-size:11px;letter-spacing:.1px}
+.liked-playlist-count{margin-left:auto;min-width:23px;text-align:center;padding:3px 6px;border-radius:20px;background:#ffffff0b;color:#aeb7b8;font-size:9px;font-variant-numeric:tabular-nums}
+.playlist-item.liked-playlist-item.active .liked-playlist-count{background:#d84c7830;color:#ffc1d0}
+button,.album-card,.quick-card,.playlist-item,.nav-link{-webkit-tap-highlight-color:transparent}
+button:focus-visible,.playlist-item:focus-visible,.album-card:focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+.track-row{transition:background .16s ease}
+.track-row:hover{background:#1b2025}
+.row-like.liked svg,.player-like.liked svg{fill:currentColor;stroke:currentColor}
+.player-like.liked{color:#f0789b}
+.row-like.liked{color:#f0789b}
+@media(max-width:760px){.sidebar-label-row{display:none}}
