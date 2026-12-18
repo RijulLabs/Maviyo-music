@@ -492,7 +492,7 @@ document.getElementById('publish-form')?.addEventListener('submit',async event=>
   if(!artistId){const created=await maviyoSupabase.from('artists').insert({owner_id:session.user.id,artist_name:artist,bio:''}).select('id').single();if(created.error)throw created.error;artistId=created.data.id;}
   const songId=crypto.randomUUID(),safeName=name=>name.replace(/[^a-zA-Z0-9._-]/g,'_');
   audioPath=session.user.id+'/'+songId+'-'+safeName(audioFile.name);
-  const audioUpload=await maviyoSupabase.storage.from('maviyo-audio').upload(audioPath,audioFile,{contentType:audioFile.type||'audio/mpeg'});
+  const audioUpload=await maviyoSupabase.storage.from('maviyo-audio').upload(audioPath,audioFile,{contentType:isVideo?'video/mp4':(audioFile.type||'audio/mpeg')});
   if(audioUpload.error)throw audioUpload.error;
   if(coverFile){coverPath=session.user.id+'/'+songId+'-'+safeName(coverFile.name);const coverUpload=await maviyoSupabase.storage.from('maviyo-covers').upload(coverPath,coverFile,{contentType:coverFile.type});if(coverUpload.error)throw coverUpload.error;}
   let durationSeconds=null;
@@ -524,7 +524,7 @@ async function deleteCloudTrack(id){
  const removals=[];if(track.audio_path)removals.push(maviyoSupabase.storage.from('maviyo-audio').remove([track.audio_path]));if(track.cover_path)removals.push(maviyoSupabase.storage.from('maviyo-covers').remove([track.cover_path]));
  const cleanup=await Promise.all(removals);const cleanupError=cleanup.find(item=>item.error)?.error;
  cloudTracks.splice(cloudTracks.findIndex(item=>item.id===id),1);liked.delete(id);playlists.forEach(p=>p.tracks=p.tracks.filter(trackId=>trackId!==id));
- if(currentTrack?.id===id){audio.pause();audio.removeAttribute('src');audio.load();currentTrack=null;document.getElementById('now-title').textContent='Choose a track';document.getElementById('now-artist').textContent='Your next favorite is waiting';document.getElementById('now-cover').innerHTML=icon('music');}
+ if(currentTrack?.id===id){audio.pause();audio.controls=false;audio.classList.remove('video-active');document.body.classList.remove('video-playing');audio.removeAttribute('src');audio.load();currentTrack=null;document.getElementById('now-title').textContent='Choose a track';document.getElementById('now-artist').textContent='Your next favorite is waiting';document.getElementById('now-cover').innerHTML=icon('music');}
  queue=allTracks();save();renderView();updateLikeButton();toast(cleanupError?'Release removed; media cleanup needs checking.':'Release permanently removed.');
 }
 async function loadAdminReports(){
