@@ -113,12 +113,15 @@ function phonkSearchUrl(track){return "https://music.youtube.com/search?q="+enco
 function openPhonkDetails(index){
  const track=viralPhonkTracks[index];if(!track)return;
  let dialog=document.getElementById("phonk-details-dialog");
- if(!dialog){dialog=document.createElement("dialog");dialog.id="phonk-details-dialog";dialog.className="modal";dialog.innerHTML="<form method='dialog'><button class='modal-close' aria-label='Close'>×</button><span class='modal-kicker'>TRACK DETAILS</span><h2 id='phonk-detail-title'></h2><p id='phonk-detail-artist'></p><p id='phonk-detail-credits'></p><p id='phonk-detail-note'></p><a id='phonk-detail-link' class='modal-submit' target='_blank' rel='noopener noreferrer'>Find official listening options on YouTube Music ↗</a></form>";document.body.append(dialog);}
+ if(!dialog){dialog=document.createElement("dialog");dialog.id="phonk-details-dialog";dialog.className="modal";dialog.innerHTML="<form method='dialog'><button class='modal-close' aria-label='Close'>×</button><span class='modal-kicker'>TRACK DETAILS</span><h2 id='phonk-detail-title'></h2><p id='phonk-detail-artist'></p><p id='phonk-detail-credits'></p><p id='phonk-detail-note'></p><div class='phonk-player-wrap'><p class='eyebrow'>LISTEN NOW</p><iframe id='phonk-detail-player' title='Listen to phonk playlist' width='100%' height='352' style='border:0;border-radius:12px' loading='lazy' allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture' referrerpolicy='strict-origin-when-cross-origin'></iframe></div><a id='phonk-detail-link' class='modal-submit' target='_blank' rel='noopener noreferrer'>Open listening options ↗</a></form>";document.body.append(dialog);}
  dialog.querySelector("#phonk-detail-title").textContent=track.title;
  dialog.querySelector("#phonk-detail-artist").textContent=track.artist;
  dialog.querySelector("#phonk-detail-credits").textContent="Credits: "+track.credits;
  dialog.querySelector("#phonk-detail-note").textContent=track.note||"Credits show the artists listed on current release listings; individual production roles are not assumed.";
- dialog.querySelector("#phonk-detail-link").href=phonkSearchUrl(track);
+ const player=dialog.querySelector("#phonk-detail-player");
+ player.src=track.title==="MONTAGEM ALQUIMIA"?"https://www.youtube-nocookie.com/embed/w9diSR548YQ?autoplay=0":"https://open.spotify.com/embed/playlist/4MWpwjbZ4i1giVF5l75bqv?utm_source=generator&theme=0";
+ player.title=track.title==="MONTAGEM ALQUIMIA"?"MONTAGEM ALQUIMIA official audio":"Phonk playlist — choose "+track.title+" in the player";
+ const link=dialog.querySelector("#phonk-detail-link");link.href=phonkSearchUrl(track);link.textContent="Open this track on YouTube Music ↗";
  dialog.showModal();
 }
 
@@ -710,7 +713,7 @@ async function loadCloudPlaylists(){
   const {data:{session}}=await maviyoSupabase.auth.getSession();if(!session)return;
   const {data,error}=await maviyoSupabase.from('playlists').select('id,name,is_public,playlist_songs(song_id,position)').eq('owner_id',session.user.id).order('created_at',{ascending:false});
   if(error){console.warn('Could not load cloud playlists:',error.message);return;}
-  const obsolete=(data||[]).filter(row=>['late night thoughts','soft mornings','on repeat'].includes(row.name?.trim().toLowerCase()));
+  const obsolete=(data||[]).filter(row=>['late night thoughts','soft morning','soft mornings','on repeat'].includes(row.name?.trim().toLowerCase()));
   if(obsolete.length){const removed=await maviyoSupabase.from('playlists').delete().eq('owner_id',session.user.id).in('id',obsolete.map(row=>row.id));if(removed.error)console.warn('Could not delete obsolete cloud playlist:',removed.error.message);}
   for(const row of (data||[]).filter(row=>!['late night thoughts','soft mornings','on repeat'].includes(row.name?.trim().toLowerCase()))){
     const ids=(row.playlist_songs||[]).sort((a,b)=>a.position-b.position).map(item=>item.song_id);
@@ -722,14 +725,18 @@ async function loadCloudPlaylists(){
 }
 
 async function removeLegacyPlaylist(){
-  const legacyNames=['Late night thoughts','Soft mornings','On repeat'];
+  const legacyNames=['late night thoughts','soft morning','soft mornings','on repeat'];
   const matching=playlists.filter(item=>item.id!=='liked'&&legacyNames.includes(item.name?.trim().toLowerCase()));
   let cloudError=null;
   if(maviyoSupabase){
     const {data:{session}}=await maviyoSupabase.auth.getSession();
     if(session){
-      const result=await maviyoSupabase.from('playlists').delete().eq('owner_id',session.user.id).in('name',legacyNames);
-      if(result.error)cloudError=result.error;
+      const {data:cloudRows,error:readError}=await maviyoSupabase.from('playlists').select('id,name').eq('owner_id',session.user.id);
+      if(readError)cloudError=readError;
+      else{
+        const stale=(cloudRows||[]).filter(row=>legacyNames.includes(row.name?.trim().toLowerCase()));
+        if(stale.length){const result=await maviyoSupabase.from('playlists').delete().eq('owner_id',session.user.id).in('id',stale.map(row=>row.id));if(result.error)cloudError=result.error;}
+      }
     }
   }
   matching.forEach(item=>{playlists=playlists.filter(p=>p.id!==item.id);});
