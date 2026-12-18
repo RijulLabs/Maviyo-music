@@ -63,7 +63,7 @@ const imageUrl = (id) => {
 const initialPlaylists = [{id:'liked',name:'Liked Songs',tracks:[],cover:'photo-1493225457124-a3eb161ffa5f'}];
 const stored = (key, fallback) => { try { const value=localStorage.getItem(key);return value?JSON.parse(value):fallback; } catch { return fallback; } };
 let playlists = stored('maviyo-playlists', initialPlaylists);
-let liked = new Set(stored('maviyo-liked', ['t1','t4','t6','t10']));
+let liked = new Set(stored('maviyo-liked', []));
 let currentTrack = null, currentView = 'home', queue = allTracks(), queueIndex = 0, shuffled = false, repeatMode = 0, toastTimer, lastVolume = 1;
 const audio = document.getElementById('audio');
 const viewContainer = document.getElementById('view-container');
@@ -178,7 +178,7 @@ function updatePlayer() {
 }
 function formatTime(seconds) {if(!Number.isFinite(seconds))return'0:00';return `${Math.floor(seconds/60)}:${String(Math.floor(seconds%60)).padStart(2,'0')}`}
 function updateLikeButton() {document.getElementById('like-current').classList.toggle('liked',!!currentTrack&&liked.has(currentTrack.id));document.getElementById('like-current').innerHTML=icon('heart')}
-async function toggleLike(id) {
+async async function toggleLike(id) {
   const wasLiked=liked.has(id);
   if(wasLiked)liked.delete(id);else liked.add(id);
   const likedPlaylist=playlists.find(p=>p.id==='liked');likedPlaylist.tracks=[...liked];
@@ -206,7 +206,7 @@ function openAddTracks(id) {
   const form=document.getElementById('add-track-form');form.dataset.playlist=id;
   document.getElementById('add-track-dialog').showModal();
 }
-async function createPlaylist(name) {
+async async function createPlaylist(name) {
   const clean=name.trim();if(!clean)return;
   if(playlists.some(p=>p.name.toLowerCase()===clean.toLowerCase())){toast('A playlist with that name already exists.');return}
   const id=crypto.randomUUID();const playlist={id,name:clean,tracks:[],cover:'photo-1493225457124-a3eb161ffa5f'};playlists.push(playlist);save();
@@ -342,7 +342,7 @@ async function loadPublicCatalog(){
 }
 function updateAccountLabel(user){const label=document.querySelector('.account-chip>span:nth-child(2)');if(label)label.textContent=user?.email?.split('@')[0]||'Account';const side=document.querySelector('.profile-name');if(side)side.textContent=user?.email?.split('@')[0]||'Guest';const avatar=document.querySelector('.account-chip .avatar');if(avatar)avatar.textContent=(user?.email?.[0]||'M').toUpperCase();}
 
-async function loadCloudPlaylists(){
+async async function loadCloudPlaylists(){
   if(!maviyoSupabase)return;
   const {data:{session}}=await maviyoSupabase.auth.getSession();if(!session)return;
   const {data,error}=await maviyoSupabase.from('playlists').select('id,name,playlist_songs(song_id,position)').eq('owner_id',session.user.id).order('created_at',{ascending:false});
@@ -357,7 +357,7 @@ async function loadCloudPlaylists(){
 }
 async function refreshAccount(){if(!maviyoSupabase)return;const {data}=await maviyoSupabase.auth.getSession();updateAccountLabel(data.session?.user||null);}
 if(maviyoSupabase)maviyoSupabase.auth.onAuthStateChange((_event,session)=>{updateAccountLabel(session?.user||null);if(session)setTimeout(()=>{loadCloudLikes();loadCloudPlaylists();},0);});
-async function loadCloudLikes(){
+async async function loadCloudLikes(){
   if(!maviyoSupabase)return;
   const {data:{session}}=await maviyoSupabase.auth.getSession();if(!session)return;
   const {data,error}=await maviyoSupabase.from('liked_songs').select('song_id').eq('user_id',session.user.id);
