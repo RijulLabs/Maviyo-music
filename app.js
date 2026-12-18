@@ -343,16 +343,31 @@ uploadInput?.addEventListener('change',async event=>{
   queue=allTracks();renderView();toast(`Imported ${added} of ${files.length} tracks. Your library is saved in this browser.`);event.target.value='';
 });
 document.querySelector('.profile-button')?.addEventListener('click',()=>document.querySelector('.account-chip')?.click());
+function openAuthDialog(){
+ const dialog=document.getElementById('auth-dialog'),signedIn=!!window.maviyoCurrentUser;
+ document.getElementById('auth-dialog-title').textContent=signedIn?'Your Maviyo account':'Welcome to Maviyo';
+ document.getElementById('auth-dialog-copy').textContent=signedIn?'Your account is connected.':'Sign in or create an account to publish releases and save your music across devices.';
+ document.getElementById('auth-form').hidden=signedIn;document.getElementById('auth-signout').hidden=!signedIn;
+ document.getElementById('auth-success').hidden=true;document.getElementById('auth-email').value='';dialog.showModal();
+}
 document.querySelector('.account-chip')?.addEventListener('click',async()=>{
-  if(!maviyoSupabase){toast('Supabase is not connected.');return;}
-  const {data:{session}}=await maviyoSupabase.auth.getSession();
-  if(session){const choice=confirm('You are signed in. Press OK to sign out, or Cancel to keep listening.');if(choice){await maviyoSupabase.auth.signOut();toast('Signed out.');updateAccountLabel(null);}return;}
-  const email=prompt('Enter your email address. We will send you a secure sign-in link:');
-  if(!email?.trim())return;
-  const result=await maviyoSupabase.auth.signInWithOtp({email:email.trim(),options:{emailRedirectTo:location.href,shouldCreateUser:true}});
-  if(result.error){toast(result.error.message);return;}
-  toast('Sign-in link sent. Check your email.');
+ if(!maviyoSupabase){toast('Supabase is not connected.');return;}
+ const {data:{session}}=await maviyoSupabase.auth.getSession();window.maviyoCurrentUser=session?.user||null;openAuthDialog();
 });
+document.getElementById('auth-form')?.addEventListener('submit',async event=>{
+ event.preventDefault();const email=document.getElementById('auth-email').value.trim(),submit=document.getElementById('auth-submit');
+ submit.disabled=true;submit.textContent='Sending secure link…';
+ const result=await maviyoSupabase.auth.signInWithOtp({email,options:{emailRedirectTo:location.href,shouldCreateUser:true}});
+ submit.disabled=false;submit.textContent='Email me a sign-in link';
+ if(result.error){toast(result.error.message);return;}
+ document.getElementById('auth-form').hidden=true;document.getElementById('auth-success').hidden=false;document.getElementById('auth-success-email').textContent=email;
+});
+document.getElementById('auth-signout')?.addEventListener('click',async()=>{
+ const result=await maviyoSupabase.auth.signOut();if(result.error){toast(result.error.message);return;}
+ window.maviyoCurrentUser=null;updateAccountLabel(null);document.getElementById('auth-dialog').close();toast('You have signed out.');
+});
+document.getElementById('auth-close')?.addEventListener('click',()=>document.getElementById('auth-dialog').close());
+document.getElementById('auth-success-close')?.addEventListener('click',()=>document.getElementById('auth-dialog').close());
 document.querySelector('.expand-button')?.addEventListener('click',()=>{
   if(!currentTrack){toast('Play a track to open the player.');return;}
   const overlay=document.createElement('div');
@@ -363,42 +378,57 @@ document.querySelector('.expand-button')?.addEventListener('click',()=>{
   document.body.append(overlay);
 });
 
-async function publishRelease(){
-  if(!maviyoSupabase){toast('Supabase is not connected.');return;}
-  const {data:{session}}=await maviyoSupabase.auth.getSession();
-  if(!session){toast('Sign in before publishing a release.');document.querySelector('.account-chip')?.click();return;}
-  const picker=document.createElement('input');picker.type='file';picker.accept='audio/*,.mp3,.m4a,.wav,.ogg,.flac,.aac';
-  picker.onchange=async()=>{
-    const file=picker.files?.[0];if(!file)return;
-    const title=prompt('Song title:');if(!title?.trim())return;
-    const artist=prompt('Artist name:')||session.user.email.split('@')[0];
-    const credits=prompt('Credits (songwriter, composer, producer, etc.):');if(!credits?.trim()){toast('Credits are required.');return;}
-    const genre=prompt('Genre (optional):')||'Independent';
-    if(!confirm('Confirm that you created this recording or have permission to distribute it publicly. Do not upload copyrighted music without permission.'))return;
-    const coverPicker=document.createElement('input');coverPicker.type='file';coverPicker.accept='image/jpeg,image/png,image/webp';
-    const coverFile=await new Promise(resolve=>{coverPicker.onchange=()=>resolve(coverPicker.files?.[0]||null);coverPicker.click();});
-    let artistRecord=await maviyoSupabase.from('artists').select('id,bio').eq('owner_id',session.user.id).eq('artist_name',artist.trim()).maybeSingle();
-    if(artistRecord.error){toast('Could not check your artist profile: '+artistRecord.error.message);return;}
-    let artistId=artistRecord.data?.id;
-    if(!artistId){
-      const bio=prompt('Artist bio (optional):')||'';
-      const created=await maviyoSupabase.from('artists').insert({owner_id:session.user.id,artist_name:artist.trim(),bio}).select('id').single();
-      if(created.error){toast('Could not create artist profile: '+created.error.message);return;}
-      artistId=created.data.id;
-    }
-    const songId=crypto.randomUUID();const audioPath=session.user.id+'/'+songId+'-'+file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
-    toast('Uploading your release…');
-    const audioUpload=await maviyoSupabase.storage.from('maviyo-audio').upload(audioPath,file,{contentType:file.type||'audio/mpeg',upsert:false});
-    if(audioUpload.error){toast('Audio upload failed: '+audioUpload.error.message);return;}
-    let coverPath=null;
-    if(coverFile){coverPath=session.user.id+'/'+songId+'-'+coverFile.name.replace(/[^a-zA-Z0-9._-]/g,'_');const coverUpload=await maviyoSupabase.storage.from('maviyo-covers').upload(coverPath,coverFile,{contentType:coverFile.type,upsert:false});if(coverUpload.error){toast('Cover upload failed: '+coverUpload.error.message);return;}}
-    const row={id:songId,uploader_id:session.user.id,artist_id:artistId,title:title.trim(),artist_name:artist.trim(),genre:genre.trim(),audio_path:audioPath,cover_path:coverPath,credits:credits.trim(),rights_confirmed:true,published:true};
-    const inserted=await maviyoSupabase.from('songs').insert(row);
-    if(inserted.error){toast('Release saved in storage but publishing failed: '+inserted.error.message);return;}
-    await loadPublicCatalog();queue=allTracks();renderView();toast('Your release is now public on Maviyo Music!');
-  };
-  picker.click();
+function publishRelease(){
+ if(!maviyoSupabase){toast('Supabase is not connected.');return;}
+ maviyoSupabase.auth.getSession().then(({data:{session}})=>{
+  if(!session){toast('Sign in to publish your music.');openAuthDialog();return;}
+  const form=document.getElementById('publish-form');form.reset();
+  document.getElementById('cover-preview').innerHTML='<span>♪</span>';
+  document.getElementById('audio-file-name').textContent='MP3, M4A, WAV, OGG or FLAC · max 50 MB';
+  document.getElementById('cover-file-name').textContent='Optional · JPG, PNG or WebP';
+  document.getElementById('publish-dialog').showModal();
+ });
 }
+document.getElementById('publish-close')?.addEventListener('click',()=>document.getElementById('publish-dialog').close());
+document.getElementById('publish-audio')?.addEventListener('change',event=>{
+ const file=event.target.files?.[0];document.getElementById('audio-file-name').textContent=file?file.name+' · '+(file.size/1048576).toFixed(1)+' MB':'Choose an audio file';
+});
+document.getElementById('publish-cover')?.addEventListener('change',event=>{
+ const file=event.target.files?.[0];if(!file)return;
+ if(!file.type.startsWith('image/')){toast('Choose an image file.');event.target.value='';return;}
+ const reader=new FileReader();reader.onload=()=>{document.getElementById('cover-preview').innerHTML='<img alt="Cover preview" src="'+reader.result+'">';};reader.readAsDataURL(file);
+ document.getElementById('cover-file-name').textContent=file.name;
+});
+document.getElementById('publish-form')?.addEventListener('submit',async event=>{
+ event.preventDefault();if(!maviyoSupabase){toast('Supabase is not connected.');return;}
+ const {data:{session}}=await maviyoSupabase.auth.getSession();if(!session){toast('Your session expired. Sign in again.');document.getElementById('publish-dialog').close();openAuthDialog();return;}
+ const val=id=>document.getElementById(id).value.trim();
+ const title=val('release-title'),artist=val('release-artist'),credits=val('release-credits'),genre=val('release-genre'),description=val('release-description');
+ const audioFile=document.getElementById('publish-audio').files?.[0],coverFile=document.getElementById('publish-cover').files?.[0]||null;
+ if(!audioFile){toast('Choose an audio file.');return;}
+ if(audioFile.size>50*1024*1024|| (coverFile&&coverFile.size>5*1024*1024)){toast('Audio limit is 50 MB; cover limit is 5 MB.');return;}
+ if(!document.getElementById('release-rights').checked){toast('Confirm you have permission to publish this recording.');return;}
+ const submit=document.getElementById('publish-submit');submit.disabled=true;submit.textContent='Publishing…';
+ let audioPath=null,coverPath=null;
+ try{
+  let found=await maviyoSupabase.from('artists').select('id').eq('owner_id',session.user.id).eq('artist_name',artist).maybeSingle();
+  if(found.error)throw found.error;let artistId=found.data?.id;
+  if(!artistId){const created=await maviyoSupabase.from('artists').insert({owner_id:session.user.id,artist_name:artist,bio:''}).select('id').single();if(created.error)throw created.error;artistId=created.data.id;}
+  const songId=crypto.randomUUID(),safeName=name=>name.replace(/[^a-zA-Z0-9._-]/g,'_');
+  audioPath=session.user.id+'/'+songId+'-'+safeName(audioFile.name);
+  const audioUpload=await maviyoSupabase.storage.from('maviyo-audio').upload(audioPath,audioFile,{contentType:audioFile.type||'audio/mpeg'});
+  if(audioUpload.error)throw audioUpload.error;
+  if(coverFile){coverPath=session.user.id+'/'+songId+'-'+safeName(coverFile.name);const coverUpload=await maviyoSupabase.storage.from('maviyo-covers').upload(coverPath,coverFile,{contentType:coverFile.type});if(coverUpload.error)throw coverUpload.error;}
+  let durationSeconds=null;
+  try{const url=URL.createObjectURL(audioFile),probe=new Audio();probe.src=url;await new Promise(resolve=>{probe.onloadedmetadata=resolve;probe.onerror=resolve;});if(Number.isFinite(probe.duration))durationSeconds=Math.round(probe.duration);URL.revokeObjectURL(url);}catch{}
+  const inserted=await maviyoSupabase.from('songs').insert({id:songId,uploader_id:session.user.id,artist_id:artistId,title,artist_name:artist,description,genre,audio_path:audioPath,cover_path:coverPath,duration_seconds:durationSeconds,credits,rights_confirmed:true,published:true});
+  if(inserted.error)throw inserted.error;
+  document.getElementById('publish-dialog').close();event.currentTarget.reset();document.getElementById('cover-preview').innerHTML='<span>♪</span>';
+  await loadPublicCatalog();queue=allTracks();renderView();toast('Your release is live on Maviyo Music!');
+ }catch(error){console.error(error);toast('Could not publish: '+(error.message||'Please try again.'));}
+ finally{submit.disabled=false;submit.textContent='Publish release';}
+});
+
 async function loadPublicCatalog(){
   if(!maviyoSupabase)return;
   const [{data,error},{data:artistRows,error:artistError}]=await Promise.all([maviyoSupabase.from('songs').select('id,title,artist_name,description,genre,audio_path,cover_path,duration_seconds,created_at').eq('published',true).order('created_at',{ascending:false}),maviyoSupabase.from('artists').select('id,artist_name,bio,avatar_url').order('created_at',{ascending:false})]);
@@ -407,7 +437,7 @@ async function loadPublicCatalog(){
   cloudArtists.splice(0,cloudArtists.length,...(artistRows||[]));
   cloudTracks.splice(0,cloudTracks.length,...(data||[]).map(song=>({id:song.id,title:song.title,artist:song.artist_name,album:song.genre||'Single',duration:formatTime(song.duration_seconds||0),audio:maviyoSupabase.storage.from('maviyo-audio').getPublicUrl(song.audio_path).data.publicUrl,image:song.cover_path?maviyoSupabase.storage.from('maviyo-covers').getPublicUrl(song.cover_path).data.publicUrl:'cloud-art'})));
 }
-function updateAccountLabel(user){const label=document.querySelector('.account-chip>span:nth-child(2)');if(label)label.textContent=user?.email?.split('@')[0]||'Account';const side=document.querySelector('.profile-name');if(side)side.textContent=user?.email?.split('@')[0]||'Guest';const avatar=document.querySelector('.account-chip .avatar');if(avatar)avatar.textContent=(user?.email?.[0]||'M').toUpperCase();}
+function updateAccountLabel(user){window.maviyoCurrentUser=user||null;const label=document.querySelector('.account-chip>span:nth-child(2)');if(label)label.textContent=user?.email?.split('@')[0]||'Account';const side=document.querySelector('.profile-name');if(side)side.textContent=user?.email?.split('@')[0]||'Guest';const avatar=document.querySelector('.account-chip .avatar');if(avatar)avatar.textContent=(user?.email?.[0]||'M').toUpperCase();}
 
 async function loadCloudPlaylists(){
   if(!maviyoSupabase)return;
