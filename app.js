@@ -146,7 +146,7 @@ function artistView(name){
 function playlistView(id) {
   const playlist=playlists.find(p=>p.id===id);if(!playlist)return homeView();
   const items=allTracks().filter(t=>playlist.tracks.includes(t.id));
-  return `<section class="playlist-hero"><img class="playlist-cover" src="${imageUrl(playlist.cover,380)}" alt=""><div class="playlist-hero-copy"><p class="eyebrow">${id==='liked'?'YOUR COLLECTION':'PLAYLIST'}</p><h1>${escapeHtml(playlist.name)}</h1><p>${items.length} songs · Curated for you</p><button class="playlist-play" id="play-playlist" aria-label="Play playlist">${icon('play')}</button></div></section>
+  return `<section class="playlist-hero"><img class="playlist-cover" src="${imageUrl(playlist.cover,380)}" alt=""><div class="playlist-hero-copy"><p class="eyebrow">${id==='liked'?'YOUR COLLECTION':'PLAYLIST'}</p><h1>${escapeHtml(playlist.name)}</h1><p>${items.length} songs · Curated for you</p>${id==='liked'?'':`<button class="text-link" id="share-playlist">${playlist.isPublic?'Copy public link':'Make playlist public'}</button>`}<button class="playlist-play" id="play-playlist" aria-label="Play playlist">${icon('play')}</button></div></section>
   <div class="section-heading"><h2>All tracks</h2><button class="text-link" id="add-tracks">+ Add tracks</button></div>${items.length?`<div class="track-list">${items.map((t,i)=>trackRow(t,i)).join('')}</div>`:`<div class="content-empty">${icon('music')}<h3>This playlist is ready for a soundtrack</h3><p>Add a few tracks to get started.</p><button id="add-tracks-empty">Explore tracks</button></div>`}`;
 }
 function renderView() {
@@ -256,6 +256,18 @@ function bindViewEvents() {
   viewContainer.querySelectorAll('[data-artist]').forEach(el=>el.addEventListener('click',()=>navigate(`artist:${encodeURIComponent(el.dataset.artist)}`)));
   viewContainer.querySelectorAll('[data-action]').forEach(el=>el.addEventListener('click',()=>navigate(el.dataset.action==='library'?'library':'search')));
   viewContainer.querySelector('#play-playlist')?.addEventListener('click',()=>playPlaylist(currentView.split(':')[1]));
+  viewContainer.querySelector('#share-playlist')?.addEventListener('click',async()=>{
+    const playlist=playlists.find(p=>p.id===currentView.split(':')[1]);if(!playlist)return;
+    const {data:{session}}=await maviyoSupabase.auth.getSession();
+    if(!session){toast('Sign in to share playlists.');return;}
+    const nextPublic=!playlist.isPublic;
+    const result=await maviyoSupabase.from('playlists').update({is_public:nextPublic}).eq('id',playlist.id).eq('owner_id',session.user.id);
+    if(result.error){toast('Could not update sharing: '+result.error.message);return;}
+    playlist.isPublic=nextPublic;save();
+    if(nextPublic){const link=location.origin+location.pathname+'?playlist='+encodeURIComponent(playlist.id);try{await navigator.clipboard.writeText(link);toast('Public playlist link copied!');}catch{prompt('Copy your public playlist link:',link);}}
+    else toast('Playlist is private again.');
+    renderView();
+  });
   viewContainer.querySelector('#add-tracks')?.addEventListener('click',()=>openAddTracks(currentView.split(':')[1]));
   viewContainer.querySelector('#add-tracks-empty')?.addEventListener('click',()=>navigate('search'));
   viewContainer.querySelector('#new-playlist-library')?.addEventListener('click',()=>openPlaylistDialog());
@@ -383,15 +395,26 @@ function updateAccountLabel(user){const label=document.querySelector('.account-c
 async function loadCloudPlaylists(){
   if(!maviyoSupabase)return;
   const {data:{session}}=await maviyoSupabase.auth.getSession();if(!session)return;
-  const {data,error}=await maviyoSupabase.from('playlists').select('id,name,playlist_songs(song_id,position)').eq('owner_id',session.user.id).order('created_at',{ascending:false});
+  const {data,error}=await maviyoSupabase.from('playlists').select('id,name,is_public,playlist_songs(song_id,position)').eq('owner_id',session.user.id).order('created_at',{ascending:false});
   if(error){console.warn('Could not load cloud playlists:',error.message);return;}
   for(const row of data||[]){
     const ids=(row.playlist_songs||[]).sort((a,b)=>a.position-b.position).map(item=>item.song_id);
     const existing=playlists.find(item=>item.id===row.id);
-    if(existing){existing.name=row.name;existing.tracks=ids;}
-    else playlists.push({id:row.id,name:row.name,tracks:ids,cover:'photo-1493225457124-a3eb161ffa5f'});
+    if(existing){existing.name=row.name;existing.tracks=ids;existing.isPublic=row.is_public;}
+    else playlists.push({id:row.id,name:row.name,tracks:ids,isPublic:row.is_public,cover:'photo-1493225457124-a3eb161ffa5f'});
   }
   save();renderPlaylistNav();if(currentView==='library')renderView();
+}
+
+async function loadSharedPlaylist(id){
+  if(!maviyoSupabase||!id)return;
+  const {data,error}=await maviyoSupabase.from('playlists').select('id,name,is_public,playlist_songs(song_id,position)').eq('id',id).eq('is_public',true).maybeSingle();
+  if(error||!data){toast('This shared playlist is unavailable or private.');return;}
+  const ids=(data.playlist_songs||[]).sort((a,b)=>a.position-b.position).map(item=>item.song_id);
+  let playlist=playlists.find(item=>item.id===data.id);
+  if(!playlist){playlist={id:data.id,name:data.name,tracks:ids,isPublic:true,cover:'photo-1493225457124-a3eb161ffa5f',shared:true};playlists.push(playlist);}
+  else{playlist.name=data.name;playlist.tracks=ids;playlist.isPublic=true;playlist.shared=true;}
+  save();navigate('playlist:'+data.id);
 }
 async function refreshAccount(){if(!maviyoSupabase)return;const {data}=await maviyoSupabase.auth.getSession();updateAccountLabel(data.session?.user||null);}
 if(maviyoSupabase)maviyoSupabase.auth.onAuthStateChange((_event,session)=>{updateAccountLabel(session?.user||null);if(session)setTimeout(()=>{loadCloudLikes();loadCloudPlaylists();},0);});
@@ -404,4 +427,4 @@ async function loadCloudLikes(){
   const likedPlaylist=playlists.find(p=>p.id==='liked');if(likedPlaylist)likedPlaylist.tracks=[...new Set([...likedPlaylist.tracks,...liked])];
   save();updateLikeButton();if(currentView==='library'||currentView==='playlist:liked')renderView();
 }
-Promise.all([loadImportedTracks(),loadPublicCatalog(),loadCloudLikes(),loadCloudPlaylists()]).then(()=>{queue=allTracks();renderView();updateLikeButton();refreshAccount();});
+Promise.all([loadImportedTracks(),loadPublicCatalog(),loadCloudLikes(),loadCloudPlaylists()]).then(()=>{queue=allTracks();renderView();updateLikeButton();refreshAccount();const sharedId=new URLSearchParams(location.search).get('playlist');if(sharedId)loadSharedPlaylist(sharedId);});
