@@ -380,7 +380,7 @@ document.getElementById('auth-forgot')?.addEventListener('click',async()=>{
  const email=document.getElementById('auth-email').value.trim();
  if(!email){toast('Enter your email address first.');document.getElementById('auth-email').focus();return;}
  const button=document.getElementById('auth-forgot');button.disabled=true;button.textContent='Sending reset email…';
- const {error}=await maviyoSupabase.auth.resetPasswordForEmail(email,{redirectTo:location.origin+location.pathname});
+ const {error}=await maviyoSupabase.auth.resetPasswordForEmail(email,{redirectTo:'https://rijullabs.github.io/Maviyo-music/'});
  button.disabled=false;button.textContent='Forgot password?';
  if(error){toast(error.message);return;}
  document.getElementById('auth-form').hidden=true;document.getElementById('auth-success').hidden=false;
