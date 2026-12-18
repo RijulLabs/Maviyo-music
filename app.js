@@ -341,6 +341,7 @@ uploadInput?.addEventListener('change',async event=>{
   }
   queue=allTracks();renderView();toast(`Imported ${added} of ${files.length} tracks. Your library is saved in this browser.`);event.target.value='';
 });
+document.querySelector('.profile-button')?.addEventListener('click',()=>document.querySelector('.account-chip')?.click());
 document.querySelector('.account-chip')?.addEventListener('click',async()=>{
   if(!maviyoSupabase){toast('Supabase is not connected.');return;}
   const {data:{session}}=await maviyoSupabase.auth.getSession();
@@ -442,4 +443,4 @@ async function loadCloudLikes(){
   const likedPlaylist=playlists.find(p=>p.id==='liked');if(likedPlaylist)likedPlaylist.tracks=[...new Set([...likedPlaylist.tracks,...liked])];
   save();updateLikeButton();if(currentView==='library'||currentView==='playlist:liked')renderView();
 }
-Promise.all([loadImportedTracks(),loadPublicCatalog(),loadCloudLikes(),loadCloudPlaylists()]).then(()=>{queue=allTracks();renderView();updateLikeButton();refreshAccount();const sharedId=new URLSearchParams(location.search).get('playlist');if(sharedId)loadSharedPlaylist(sharedId);});
+Promise.all([loadImportedTracks(),loadPublicCatalog(),loadCloudLikes(),loadCloudPlaylists()]).then(()=>{const validIds=new Set(allTracks().map(track=>track.id));liked=new Set([...liked].filter(id=>validIds.has(id)));const likedPlaylist=playlists.find(item=>item.id==='liked');if(likedPlaylist)likedPlaylist.tracks=[...liked];queue=allTracks();save();renderView();updateLikeButton();refreshAccount();const sharedId=new URLSearchParams(location.search).get('playlist');if(sharedId)loadSharedPlaylist(sharedId);});
