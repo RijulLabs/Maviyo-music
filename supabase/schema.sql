@@ -133,7 +133,7 @@ create policy "liked_songs_owner" on public.liked_songs for all to authenticated
 
 insert into storage.buckets (id, name, public, file_size_limit, allowed_mime_types)
 values
- ('maviyo-audio','maviyo-audio',true,52428800,array['audio/mpeg','audio/mp4','audio/aac','audio/ogg','audio/wav','audio/flac','audio/webm']),
+ ('maviyo-audio','maviyo-audio',true,52428800,array['audio/mpeg','audio/mp4','audio/aac','audio/ogg','audio/wav','audio/flac','audio/webm','video/mp4']),
  ('maviyo-covers','maviyo-covers',true,5242880,array['image/jpeg','image/png','image/webp'])
 on conflict (id) do update set public=excluded.public, file_size_limit=excluded.file_size_limit, allowed_mime_types=excluded.allowed_mime_types;
 
