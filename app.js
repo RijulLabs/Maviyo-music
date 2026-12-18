@@ -1,3 +1,13 @@
+// Supabase client: public browser key only. Database access is protected by RLS.
+const maviyoSupabaseConfig = window.MAVIYO_SUPABASE_CONFIG;
+const maviyoSupabase = (window.supabase && maviyoSupabaseConfig?.url && maviyoSupabaseConfig?.publishableKey)
+  ? window.supabase.createClient(maviyoSupabaseConfig.url, maviyoSupabaseConfig.publishableKey)
+  : null;
+window.maviyoSupabase = maviyoSupabase;
+if (!maviyoSupabase) {
+  console.warn('Maviyo Music: Supabase client could not be initialized. Check the CDN and supabase-config.js.');
+}
+
 const iconPaths = {
   home: '<path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
   search: '<circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/>',
