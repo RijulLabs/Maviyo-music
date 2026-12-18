@@ -91,10 +91,18 @@
     </dialog>
     <dialog id="auth-dialog" class="modal auth-modal">
       <button class="modal-close" id="auth-close" type="button" aria-label="Close"><span data-icon="close"></span></button>
-      <div class="auth-mark">m<span>•</span></div><span class="modal-kicker">YOUR SOUND, YOUR SPACE</span><h2 id="auth-dialog-title">Welcome to Maviyo</h2><p id="auth-dialog-copy">Sign in or create an account to publish releases and save your music across devices.</p>
-      <form id="auth-form"><label class="modal-input-label" for="auth-email">EMAIL ADDRESS</label><input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" required><button class="modal-submit" id="auth-submit" type="submit">Email me a sign-in link <span data-icon="arrow"></span></button></form>
-      <div id="auth-success" class="auth-success" hidden><div class="auth-success-icon">✓</div><h3>Check your inbox</h3><p>We sent a secure sign-in link to <strong id="auth-success-email"></strong>. Open it on this device to finish signing in.</p><button class="modal-submit" id="auth-success-close" type="button">Got it</button></div>
-      <button class="auth-signout" id="auth-signout" type="button" hidden>Sign out</button><p class="auth-footnote">No password needed. Your email is used for account access and important account messages.</p>
+      <div class="auth-mark">m<span>•</span></div><span class="modal-kicker">YOUR SOUND, YOUR SPACE</span>
+      <h2 id="auth-dialog-title">Welcome to Maviyo</h2><p id="auth-dialog-copy">Sign in to continue listening.</p>
+      <div class="auth-tabs" id="auth-tabs"><button type="button" class="auth-tab active" data-auth-mode="signin">Sign in</button><button type="button" class="auth-tab" data-auth-mode="signup">Create account</button></div>
+      <form id="auth-form">
+        <div id="auth-username-wrap" hidden><label class="modal-input-label" for="auth-username">USERNAME</label><input id="auth-username" type="text" autocomplete="username" minlength="3" maxlength="24" placeholder="Choose a username"></div>
+        <label class="modal-input-label" for="auth-email">EMAIL ADDRESS</label><input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" required>
+        <label class="modal-input-label" for="auth-password">PASSWORD</label><div class="auth-password-wrap"><input id="auth-password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required><button type="button" id="auth-password-toggle" aria-label="Show password">Show</button></div>
+        <button class="auth-forgot" type="button" id="auth-forgot">Forgot password?</button>
+        <button class="modal-submit" id="auth-submit" type="submit">Sign in <span data-icon="arrow"></span></button>
+      </form>
+      <div id="auth-success" class="auth-success" hidden><div class="auth-success-icon">✓</div><h3 id="auth-success-title">You're all set</h3><p id="auth-success-copy"></p><button class="modal-submit" id="auth-success-close" type="button">Continue</button></div>
+      <button class="auth-signout" id="auth-signout" type="button" hidden>Sign out</button><p class="auth-footnote" id="auth-footnote">Your account keeps your music and playlists in sync.</p>
     </dialog>
     <dialog id="publish-dialog" class="modal publish-modal"><form id="publish-form">
       <button class="modal-close" id="publish-close" type="button" aria-label="Close"><span data-icon="close"></span></button><span class="modal-kicker">SHARE YOUR SOUND</span><h2>Publish a release</h2><p class="publish-intro">Add the details listeners will see on your track.</p>
