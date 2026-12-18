@@ -1,0 +1,35 @@
+# Maviyo Music — build status
+
+Updated: 18 December 2026
+
+## Implemented in the repository
+
+- Removed the fake SoundHelix demo catalog and its misleading song names. The public catalog now starts empty and loads published releases from Supabase.
+- Added Supabase public catalog loading for published songs, including their audio and cover URLs.
+- Added email-link sign-in/sign-up through Supabase Auth. No password is requested or stored by the page.
+- Added a Publish release action for signed-in users. It collects a title, artist, credits, genre, audio file, optional cover, and an explicit rights confirmation before uploading to Supabase Storage and publishing the song row.
+- Added cloud liked-song loading and syncing for signed-in users; local browser likes remain available too.
+- Improved playback behavior: safe empty-library handling, next/previous queue handling, shuffle without immediately repeating the current track, repeat off/all/one modes, keyboard space/arrow shortcuts, and remembered volume.
+- Added an honest empty-catalog screen and a mobile-friendly publish icon.
+- Kept personal file imports in browser IndexedDB; these are still private to that browser/device.
+
+## One-time Supabase step still required
+
+The original supabase/schema.sql has already been run. Run supabase/production-hardening.sql once in the Supabase SQL Editor to replace the broad song-write policy with rights-confirmed insert/update policies and update accepted audio MIME types.
+
+## Not finished yet
+
+- Cloud playlists and playlist tracks are not yet synchronized across accounts/devices. Playlists currently remain in browser localStorage.
+- Artist profiles, artist pages, verified artist ownership, and public artist follow features are not yet built.
+- Multi-track album and EP publishing is not yet built. The current publish flow publishes one song at a time.
+- A polished upload form is still needed; the current flow uses browser prompts and file pickers.
+- Report, copyright takedown, moderation review, and admin tools are not yet implemented.
+- Search filters for genre, artists, albums, and release type are not yet implemented.
+- Local uploads are not public; only releases uploaded through Publish release are stored in Supabase for all visitors.
+- Maviyo does not include licensed commercial music from Spotify, YouTube Music, or other catalogs. Public releases must be uploaded by their rights holders or with permission.
+
+## Important testing notes
+
+- Supabase email authentication must be enabled and its redirect URL configured for the deployed website.
+- The new SQL hardening migration must be run before treating public publishing as production-ready.
+- Test sign-in, publishing, playback, likes, and mobile layout on the deployed site after the migration.
