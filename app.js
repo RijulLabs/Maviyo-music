@@ -48,6 +48,7 @@ const tracks = []; // The public catalog is loaded from Supabase; no fake demo r
 const importedTracks = [];
 const cloudTracks = [];
 const cloudArtists = [];
+const cloudAlbums = [];
 const DB_NAME='maviyo-audio-library';
 function openAudioDB(){return new Promise((resolve,reject)=>{const request=indexedDB.open(DB_NAME,1);request.onupgradeneeded=()=>request.result.createObjectStore('tracks',{keyPath:'id'});request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});}
 async function saveImportedTrack(track,file){const db=await openAudioDB();return new Promise((resolve,reject)=>{const tx=db.transaction('tracks','readwrite');tx.objectStore('tracks').put({id:track.id,title:track.title,artist:track.artist,album:track.album,file});tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error);};});}
@@ -140,8 +141,9 @@ function searchView(query='') {
     count=artists.length;
     results=artists.length?`<div class="album-grid library-grid">${artists.map(track=>`<article class="album-card" data-artist="${escapeHtml(track.artist)}"><div class="cover-wrap"><img src="${imageUrl(track.image,420)}" alt="" loading="lazy"><button class="cover-play" data-artist="${escapeHtml(track.artist)}" aria-label="Open ${escapeHtml(track.artist)}">${icon('music')}</button></div><h3>${escapeHtml(track.artist)}</h3><p>Artist · ${catalog.filter(t=>t.artist===track.artist).length} tracks</p></article>`).join('')}</div>`:'';
   }else if(searchType==='Albums'){
-    count=albums.length;
-    results=albums.length?`<div class="album-grid library-grid">${albums.map(track=>`<article class="album-card" data-search="${escapeHtml(track.album)}"><div class="cover-wrap"><img src="${imageUrl(track.image,420)}" alt="" loading="lazy"></div><h3>${escapeHtml(track.album)}</h3><p>${escapeHtml(track.artist)}</p></article>`).join('')}</div>`:'';
+    const albumRows=cloudAlbums.filter(album=>!q||`${album.title} ${album.artist}`.toLowerCase().includes(q));
+    count=albumRows.length;
+    results=albumRows.length?`<div class="album-grid library-grid">${albumRows.map(album=>`<article class="album-card" data-album-open="${album.id}"><div class="cover-wrap"><img src="${imageUrl(album.image,420)}" alt="" loading="lazy"><button class="cover-play" data-album-open="${album.id}" aria-label="Open album ${escapeHtml(album.title)}">${icon('play')}</button></div><h3>${escapeHtml(album.title)}</h3><p>${escapeHtml(album.artist)} · ${album.trackCount} tracks</p></article>`).join('')}</div>`:'';
   }else{
     const songs=searchType==='Songs'?matches:matches;
     count=songs.length;
@@ -166,6 +168,11 @@ function artistView(name){
   const songs=allTracks().filter(track=>track.artist.toLowerCase()===name.toLowerCase());
   return `<section class="playlist-hero artist-hero"><div class="playlist-cover artist-avatar-art">${icon('music')}</div><div class="playlist-hero-copy"><p class="eyebrow">MAVIYO ARTIST</p><h1>${escapeHtml(name)}</h1><p>${songs.length} ${songs.length===1?'release':'releases'}</p>${artist?.bio?`<p>${escapeHtml(artist.bio)}</p>`:''}</div></section><div class="section-heading"><h2>Music by ${escapeHtml(name)}</h2></div>${songs.length?`<div class="track-list">${songs.map((track,index)=>trackRow(track,index)).join('')}</div>`:`<div class="content-empty"><h3>No releases yet</h3></div>`}`;
 }
+function albumView(id){
+  const album=cloudAlbums.find(item=>item.id===id);if(!album)return searchView('');
+  const songs=allTracks().filter(track=>track.albumId===id);
+  return `<section class="playlist-hero"><img class="playlist-cover" src="${imageUrl(album.image,380)}" alt=""><div class="playlist-hero-copy"><p class="eyebrow">MAVIYO ALBUM</p><h1>${escapeHtml(album.title)}</h1><p>${escapeHtml(album.artist)} · ${songs.length} tracks</p>${album.description?`<p>${escapeHtml(album.description)}</p>`:''}<button class="playlist-play" id="play-album" aria-label="Play album">${icon('play')}</button></div></section><div class="section-heading"><h2>Tracks</h2></div>${songs.length?`<div class="track-list">${songs.map((track,index)=>trackRow(track,index)).join('')}</div>`:`<div class="content-empty"><h3>No tracks in this album yet</h3></div>`}`;
+}
 function playlistView(id) {
   const playlist=playlists.find(p=>p.id===id);if(!playlist)return homeView();
   const items=allTracks().filter(t=>playlist.tracks.includes(t.id));
@@ -179,6 +186,7 @@ function renderView() {
   else if(currentView==='made')viewContainer.innerHTML=searchView('dream');
   else if(currentView.startsWith('playlist:'))viewContainer.innerHTML=playlistView(currentView.split(':')[1]);
   else if(currentView.startsWith('artist:'))viewContainer.innerHTML=artistView(decodeURIComponent(currentView.slice(7)));
+  else if(currentView.startsWith('album:'))viewContainer.innerHTML=albumView(currentView.slice(6));
   renderPlaylistNav();bindViewEvents();
 }
 function navigate(view) {
@@ -288,6 +296,8 @@ function bindViewEvents() {
     document.getElementById('report-dialog').showModal();
   }));
   viewContainer.querySelectorAll('[data-playlist]').forEach(el=>el.addEventListener('click',(event)=>{event.stopPropagation();navigate(`playlist:${el.dataset.playlist}`)}));
+  viewContainer.querySelectorAll('[data-album-open]').forEach(el=>el.addEventListener('click',(event)=>{event.stopPropagation();navigate(`album:${el.dataset.albumOpen}`)}));
+  viewContainer.querySelector('#play-album')?.addEventListener('click',()=>{const album=cloudAlbums.find(item=>item.id===currentView.slice(6));const list=allTracks().filter(track=>track.albumId===album?.id);if(list.length){setQueue(list,list[0]);playTrack(list[0],{keepQueue:true});}});
   viewContainer.querySelectorAll('[data-view]').forEach(el=>el.addEventListener('click',()=>navigate(el.dataset.view)));
   viewContainer.querySelectorAll('[data-filter]').forEach(el=>el.addEventListener('click',()=>{viewContainer.innerHTML=libraryView(el.dataset.filter);bindViewEvents()}));
   viewContainer.querySelectorAll('[data-search]').forEach(el=>el.addEventListener('click',()=>{searchType='All';document.getElementById('search-input').value=el.dataset.search;navigate('search')}));
@@ -540,11 +550,24 @@ document.getElementById('publish-form')?.addEventListener('submit',async event=>
 
 async function loadPublicCatalog(){
   if(!maviyoSupabase)return;
-  const [{data,error},{data:artistRows,error:artistError}]=await Promise.all([maviyoSupabase.from('songs').select('id,title,artist_name,description,genre,audio_path,cover_path,duration_seconds,created_at').eq('published',true).order('created_at',{ascending:false}),maviyoSupabase.from('artists').select('id,artist_name,bio,avatar_url').order('created_at',{ascending:false})]);
+  const [{data,error},{data:artistRows,error:artistError},{data:albumRows,error:albumError}]=await Promise.all([
+    maviyoSupabase.from('songs').select('id,title,artist_name,description,genre,album_id,audio_path,cover_path,duration_seconds,created_at').eq('published',true).order('created_at',{ascending:false}),
+    maviyoSupabase.from('artists').select('id,artist_name,bio,avatar_url').order('created_at',{ascending:false}),
+    maviyoSupabase.from('albums').select('id,title,description,cover_path,artist_id,created_at').eq('published',true).order('created_at',{ascending:false})
+  ]);
   if(error){console.warn('Public catalog unavailable:',error.message);return;}
   if(artistError)console.warn('Artist profiles unavailable:',artistError.message);
+  if(albumError)console.warn('Album catalog unavailable:',albumError.message);
   cloudArtists.splice(0,cloudArtists.length,...(artistRows||[]));
-  cloudTracks.splice(0,cloudTracks.length,...(data||[]).map(song=>({id:song.id,title:song.title,artist:song.artist_name,album:song.genre||'Single',duration:formatTime(song.duration_seconds||0),audio_path:song.audio_path,cover_path:song.cover_path,audio:maviyoSupabase.storage.from('maviyo-audio').getPublicUrl(song.audio_path).data.publicUrl,isVideo:/\.mp4$/i.test(song.audio_path||''),image:song.cover_path?maviyoSupabase.storage.from('maviyo-covers').getPublicUrl(song.cover_path).data.publicUrl:'cloud-art'})));
+  cloudAlbums.splice(0,cloudAlbums.length,...(albumRows||[]).map(album=>{
+    const artist=cloudArtists.find(item=>item.id===album.artist_id);
+    const cover=album.cover_path?maviyoSupabase.storage.from('maviyo-covers').getPublicUrl(album.cover_path).data.publicUrl:'cloud-art';
+    return {id:album.id,title:album.title,description:album.description,artist:artist?.artist_name||'Unknown artist',image:cover,trackCount:(data||[]).filter(song=>song.album_id===album.id).length};
+  }));
+  cloudTracks.splice(0,cloudTracks.length,...(data||[]).map(song=>{
+    const album=cloudAlbums.find(item=>item.id===song.album_id);
+    return {id:song.id,title:song.title,artist:song.artist_name,album:album?.title||song.genre||'Single',albumId:song.album_id||null,duration:formatTime(song.duration_seconds||0),audio_path:song.audio_path,cover_path:song.cover_path,audio:maviyoSupabase.storage.from('maviyo-audio').getPublicUrl(song.audio_path).data.publicUrl,isVideo:/\.mp4$/i.test(song.audio_path||''),image:song.cover_path?maviyoSupabase.storage.from('maviyo-covers').getPublicUrl(song.cover_path).data.publicUrl:(album?.image||'cloud-art')};
+  }));
 }
 function isMaviyoAdmin(user=window.maviyoCurrentUser){return (user?.email||'').toLowerCase()==='bimalirijul@gmail.com';}
 async function deleteCloudTrack(id){
