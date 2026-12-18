@@ -344,3 +344,11 @@ input,select,textarea{color-scheme:dark}
 }
 .liked-cover-art svg{width:42%;height:42%;filter:drop-shadow(0 5px 12px #3b102c88)}
 .playlist-cover.liked-cover-art{object-fit:initial}
+
+.library-liked-cover{
+  position:absolute;
+  inset:0;
+  width:100%;
+  height:100%;
+  border-radius:inherit;
+}
