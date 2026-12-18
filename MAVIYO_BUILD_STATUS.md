@@ -19,7 +19,7 @@ Updated: 18 December 2026
 
 ## One-time Supabase step still required
 
-The original supabase/schema.sql has already been run. Run supabase/production-hardening.sql once in the Supabase SQL Editor to replace the broad song-write policy with rights-confirmed insert/update policies and update accepted audio MIME types.
+The original supabase/schema.sql has already been run. Run supabase/next-setup.sql once in the Supabase SQL Editor. It applies publishing security rules, accepted audio MIME types, and the content-reporting table. You do not need to run the two component migration files separately.
 
 ## Not finished yet
 
@@ -35,5 +35,5 @@ The original supabase/schema.sql has already been run. Run supabase/production-h
 ## Important testing notes
 
 - Supabase email authentication must be enabled and its redirect URL configured for the deployed website.
-- The consolidated Supabase migration must be run before treating public publishing and reports as production-ready.
+- The consolidated supabase/next-setup.sql migration must be run before treating public publishing and reports as production-ready.
 - Test sign-in, publishing, playback, likes, and mobile layout on the deployed site after the migration.
