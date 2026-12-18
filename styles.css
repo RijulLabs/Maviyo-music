@@ -304,3 +304,43 @@ input,select,textarea{color-scheme:dark}
     padding:6px 9px;
   }
 }
+
+
+/* Compact, single-line remove control for imported library tracks. */
+.track-row:has(.local-delete-track){
+  grid-template-columns:26px 38px minmax(0,1fr) minmax(70px,.55fr) 38px 26px 66px !important;
+  gap:9px;
+  min-width:0;
+}
+.track-row:has(.local-delete-track) .local-delete-track{
+  justify-self:end;
+  padding:4px 7px;
+  min-height:25px;
+  font-size:9px;
+  line-height:1;
+  border-radius:6px;
+  gap:3px;
+}
+.track-row:has(.local-delete-track) .local-delete-track svg{width:10px;height:10px}
+@media(max-width:760px){
+  .track-row:has(.local-delete-track){
+    grid-template-columns:20px 34px minmax(90px,1fr) 58px !important;
+    gap:7px;
+    min-width:0;
+  }
+  .track-row:has(.local-delete-track) .row-album,
+  .track-row:has(.local-delete-track) .row-duration,
+  .track-row:has(.local-delete-track) .row-like{display:none}
+  .track-row:has(.local-delete-track) .local-delete-track{padding:4px 6px;font-size:8px}
+}
+
+/* A dedicated heart cover for the Liked Songs playlist. */
+.liked-cover-art{
+  display:grid;
+  place-items:center;
+  color:#fff;
+  background:linear-gradient(145deg,#ff6688 0%,#c92d67 48%,#54235f 100%);
+  box-shadow:inset 0 0 55px #ffffff16;
+}
+.liked-cover-art svg{width:42%;height:42%;filter:drop-shadow(0 5px 12px #3b102c88)}
+.playlist-cover.liked-cover-art{object-fit:initial}
