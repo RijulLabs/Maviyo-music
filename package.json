@@ -45,10 +45,7 @@
           ]
         }
       ],
-      "artifactName": "Maviyo-Music-Setup.${ext}",
-      "publisherName": [
-        "RijulLabs"
-      ]
+      "artifactName": "Maviyo-Music-Setup.${ext}"
     },
     "nsis": {
       "oneClick": false,
