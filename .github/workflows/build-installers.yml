@@ -136,6 +136,11 @@ jobs:
         with:
           name: maviyo-windows-installer
           path: dist
+      - name: Generate SHA-256 checksums
+        shell: bash
+        run: |
+          cd dist
+          sha256sum MaviyoMusic.apk Maviyo-Music-Setup.exe > SHA256SUMS.txt
       - name: Publish installers to GitHub Releases
         uses: softprops/action-gh-release@v2
         with:
@@ -148,6 +153,7 @@ jobs:
             Android package: debug-signed APK preview.
             Windows publisher metadata: RijulLabs.
             If a valid Windows code-signing certificate is configured in repository secrets, the installer is signed; otherwise it remains unsigned.
+            SHA-256 checksums are included in SHA256SUMS.txt to verify downloaded files.
             Build source: main branch.
           prerelease: true
           make_latest: false
@@ -155,5 +161,6 @@ jobs:
           files: |
             dist/MaviyoMusic.apk
             dist/Maviyo-Music-Setup.exe
+            dist/SHA256SUMS.txt
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
