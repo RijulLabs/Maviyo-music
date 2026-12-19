@@ -409,3 +409,5 @@ input,select,textarea{color-scheme:dark}
 .publish-credit-grid label{display:grid;gap:6px;color:#9298a5;font-size:9px;font-weight:700;letter-spacing:.7px}
 .publish-credit-grid input{width:100%;min-width:0;background:#1b1f25;border:1px solid var(--line);border-radius:7px;padding:10px;color:var(--text);font-size:12px;letter-spacing:0}
 @media(max-width:560px){.add-song-grid,.publish-credit-grid{grid-template-columns:1fr}.add-song-modal{padding:22px 18px}}
+
+.track-credits-body{white-space:pre-wrap;color:#c4c9d1;background:#171b20;border:1px solid var(--line);border-radius:9px;padding:15px;font-size:12px;line-height:1.7;max-height:45vh;overflow:auto}#track-credits-artist{color:#9da4af;font-size:12px}
