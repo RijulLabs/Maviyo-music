@@ -415,3 +415,7 @@ input,select,textarea{color-scheme:dark}
 
 /* Sleep timer controls */
 .sleep-timer-controls{padding:13px 2px 2px;border-top:1px solid #ffffff0d}.sleep-timer-controls>label{display:block;margin-bottom:9px;color:#9da9a7;font-size:9px;font-weight:800;letter-spacing:1px}.sleep-timer-actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}.sleep-timer-actions select{min-width:160px;padding:10px 12px;border:1px solid #39464a;border-radius:9px;background:#20282c;color:#f0f3ed;font-size:11px}.sleep-timer-actions button{padding:10px 14px;border:1px solid #c8f16955;border-radius:9px;background:#c8f169;color:#17200e;font-size:10px;font-weight:800;cursor:pointer}.sleep-timer-actions .sleep-timer-cancel{border-color:#ffffff20;background:#ffffff08;color:#dfe6df}.sleep-timer-note{margin:10px 0 0;color:#93a09d;font-size:10px;line-height:1.5}
+
+
+/* Keyboard shortcut reference */
+.shortcut-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.shortcut-grid>div{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 12px;border:1px solid #ffffff0d;border-radius:9px;background:#ffffff05;color:#c4cec7;font-size:10px}.shortcut-grid kbd{padding:4px 7px;border:1px solid #ffffff20;border-bottom-width:2px;border-radius:6px;background:#222a2d;color:#e7eee5;font:700 9px ui-monospace,monospace;white-space:nowrap}@media(max-width:520px){.shortcut-grid{grid-template-columns:1fr}}
