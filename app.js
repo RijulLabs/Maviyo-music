@@ -561,7 +561,23 @@ document.getElementById('play-button').addEventListener('click',togglePlay);
 document.getElementById('next-button').addEventListener('click',nextTrack);
 document.getElementById('previous-button').addEventListener('click',previousTrack);
 document.getElementById('shuffle-button').addEventListener('click',event=>{shuffled=!shuffled;event.currentTarget.classList.toggle('selected',shuffled);toast(shuffled?'Shuffle on':'Shuffle off')});
-document.getElementById('repeat-button').addEventListener('click',event=>{repeatMode=(repeatMode+1)%3;event.currentTarget.classList.toggle('selected',repeatMode!==0);event.currentTarget.title=['Repeat off','Repeat all','Repeat one'][repeatMode];toast(['Repeat off','Repeat all','Repeat one'][repeatMode]);});
+function updateRepeatControl(){
+ const button=document.getElementById('repeat-button');
+ if(!button)return;
+ const labels=['Repeat off','Repeat all','Repeat one'];
+ button.classList.toggle('selected',repeatMode!==0);
+ button.classList.toggle('repeat-one',repeatMode===2);
+ button.setAttribute('aria-label',labels[repeatMode]);
+ button.setAttribute('aria-pressed',String(repeatMode!==0));
+ button.title=labels[repeatMode];
+ button.dataset.repeatMode=String(repeatMode);
+}
+document.getElementById('repeat-button').addEventListener('click',()=>{
+ repeatMode=(repeatMode+1)%3;
+ updateRepeatControl();
+ toast(['Repeat off','Repeat all','Repeat one'][repeatMode]);
+});
+updateRepeatControl();
 document.getElementById('like-current').addEventListener('click',()=>currentTrack&&toggleLike(currentTrack.id));
 document.getElementById('seek-bar').addEventListener('input',event=>{if(audio.duration){audio.currentTime=audio.duration*event.target.value/100;event.target.style.setProperty('--progress',`${event.target.value}%`)}});
 document.getElementById('seek-bar').addEventListener('change',updatePlayer);

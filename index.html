@@ -2,7 +2,7 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, interactive-widget=resizes-content" />
     <meta name="theme-color" content="#090b0f" />
     <meta name="description" content="Maviyo Music — your sound, your space." />
     <meta name="application-name" content="Maviyo Music" />
@@ -14,7 +14,7 @@
     <link rel="icon" type="image/svg+xml" href="./maviyo-icon.svg" />
     <link rel="apple-touch-icon" href="./maviyo-icon.svg" />
     <title>Maviyo Music — Your sound, your space</title>
-    <link rel="stylesheet" href="styles.css?v=20261219-15" />
+    <link rel="stylesheet" href="styles.css?v=20261219-16" />
   </head>
   <body>
   <dialog id="entry-choice-dialog" class="entry-choice-dialog" aria-labelledby="entry-choice-title">
@@ -126,7 +126,7 @@
           <button class="player-control" id="previous-button" title="Previous" aria-label="Previous track"><span data-icon="skip-back"></span></button>
           <button class="play-button" id="play-button" aria-label="Play"><span data-icon="play"></span></button>
           <button class="player-control" id="next-button" title="Next" aria-label="Next track"><span data-icon="skip-forward"></span></button>
-          <button class="player-control" id="repeat-button" title="Repeat" aria-label="Repeat"><span data-icon="repeat"></span></button>
+          <button class="player-control" id="repeat-button" title="Repeat off" aria-label="Repeat off" aria-pressed="false"><span data-icon="repeat"></span></button>
         </div>
         <div class="timeline"><span class="time-label" id="current-time">0:00</span><input id="seek-bar" type="range" min="0" max="100" value="0" aria-label="Seek track" /><span class="time-label" id="duration">0:00</span></div>
       </div>
@@ -203,6 +203,6 @@
     </form></dialog>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
-    <script src="app.js?v=20261219-15"></script>
+    <script src="app.js?v=20261219-16"></script>
   </body>
 </html>

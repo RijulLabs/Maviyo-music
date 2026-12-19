@@ -46,3 +46,8 @@ Then visit `http://localhost:8000`.
 - Personal file imports are stored locally on that browser/device; they do not automatically sync to other devices.
 - Public releases must be uploaded by their rights holders or with permission. The app does not provide a licensed Spotify/YouTube Music catalogue.
 - The APK is currently a debug-signed preview build, not a Play Store release. For repeatable upgrades or public distribution, use a protected release keystore configured as GitHub Actions secrets. Never commit a signing keystore or its passwords.
+
+
+## Android installation and Play Protect
+
+The downloadable APK is currently a sideloaded preview build. Play Protect may warn about apps installed outside Google Play, especially new or previously unscanned apps; do not turn off Play Protect to install it. For a public release with a more trusted distribution path, publish an Android App Bundle through Google Play and use Play App Signing. A developer display name or local APK signature by itself cannot guarantee that Play Protect will stop warning about a sideloaded app.
