@@ -12,6 +12,7 @@ import android.media.session.MediaSession;
 import android.media.session.PlaybackState;
 import android.os.Build;
 import android.os.IBinder;
+import android.os.PowerManager;
 
 public class MaviyoPlaybackService extends Service {
     static final String ACTION_UPDATE = "com.rijullabs.maviyo.UPDATE";
@@ -24,6 +25,7 @@ public class MaviyoPlaybackService extends Service {
     private static final int NOTIFICATION_ID = 4102;
 
     private MediaSession mediaSession;
+    private PowerManager.WakeLock playbackWakeLock;
     private String title = "Maviyo Music";
     private String artist = "";
     private boolean playing = false;
@@ -76,6 +78,7 @@ public class MaviyoPlaybackService extends Service {
 
     private void refreshNotification() {
         if (mediaSession == null) return;
+        updatePlaybackWakeLock();
         mediaSession.setMetadata(new MediaMetadata.Builder()
             .putString(MediaMetadata.METADATA_KEY_TITLE, title)
             .putString(MediaMetadata.METADATA_KEY_ARTIST, artist)
@@ -95,6 +98,24 @@ public class MaviyoPlaybackService extends Service {
             startForeground(NOTIFICATION_ID, notification, ServiceInfo.FOREGROUND_SERVICE_TYPE_MEDIA_PLAYBACK);
         } else {
             startForeground(NOTIFICATION_ID, notification);
+        }
+    }
+
+    private void updatePlaybackWakeLock() {
+        if (playing) {
+            if (playbackWakeLock == null) {
+                PowerManager powerManager = (PowerManager) getSystemService(POWER_SERVICE);
+                if (powerManager != null) {
+                    playbackWakeLock = powerManager.newWakeLock(PowerManager.PARTIAL_WAKE_LOCK,
+                        "MaviyoMusic:Playback");
+                    playbackWakeLock.setReferenceCounted(false);
+                }
+            }
+            if (playbackWakeLock != null && !playbackWakeLock.isHeld()) {
+                playbackWakeLock.acquire(4L * 60L * 60L * 1000L);
+            }
+        } else if (playbackWakeLock != null && playbackWakeLock.isHeld()) {
+            playbackWakeLock.release();
         }
     }
 
@@ -154,6 +175,7 @@ public class MaviyoPlaybackService extends Service {
 
     @Override
     public void onDestroy() {
+        if (playbackWakeLock != null && playbackWakeLock.isHeld()) playbackWakeLock.release();
         if (mediaSession != null) {
             mediaSession.setActive(false);
             mediaSession.release();

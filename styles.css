@@ -451,3 +451,36 @@ input,select,textarea{color-scheme:dark}
 .download-center-heading{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:18px}.download-eyebrow{color:#b9db83;font-size:8px;font-weight:850;letter-spacing:1.8px}.download-center-heading h2{margin:7px 0 5px;font-size:clamp(19px,2.5vw,26px);letter-spacing:-.8px}.download-center-heading p{margin:0;color:#9eaaa4;font-size:11px;line-height:1.6}.download-build-label{display:flex;align-items:center;gap:7px;padding:7px 10px;border:1px solid #ffffff15;border-radius:30px;color:#bac7b9;font-size:9px;white-space:nowrap}.download-build-label>span{width:7px;height:7px;border-radius:50%;background:#a8d65c;box-shadow:0 0 10px #a8d65c88}
 .download-options{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}.download-option{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:17px;border:1px solid #ffffff13;border-radius:13px;background:#0e1418a8}.download-platform{display:flex;align-items:center;gap:7px;color:#a9d66d;font-size:9px;font-weight:850;letter-spacing:1.3px}.download-platform-icon{display:grid;place-items:center;width:25px;height:25px;border-radius:8px;background:#c8f16918;font-size:14px;color:#c8f169}.download-file-type{margin-left:auto;padding:4px 7px;border:1px solid #ffffff1b;border-radius:5px;color:#b3bdb6;font-size:8px;letter-spacing:.8px}.download-option h3{margin:13px 0 6px;font-size:15px}.download-option p{min-height:48px;margin:0 0 13px;color:#9ea9a5;font-size:10px;line-height:1.65}.download-action{display:flex;align-items:center;justify-content:space-between;gap:16px;width:100%;padding:11px 13px;border-radius:9px;background:#c8f169;color:#16200f;text-decoration:none;font-size:10px;font-weight:850;transition:filter .16s,transform .16s}.download-action:hover{filter:brightness(1.08);transform:translateY(-1px)}.download-arrow{font-size:16px;line-height:1}.download-option>small{margin-top:10px;color:#82908a;font-size:8px;line-height:1.6}.download-install-note{margin:15px 0 0;padding-top:13px;border-top:1px solid #ffffff12;color:#99a69f;font-size:9px;line-height:1.7}.download-install-note strong{color:#d6e4cb}
 @media(max-width:700px){.download-center{padding:17px;margin:22px 0}.download-center-heading{align-items:flex-start;flex-direction:column}.download-options{grid-template-columns:1fr}.download-option p{min-height:0}}
+
+
+/* First-visit device chooser and persistent app download entry point */
+.app-choice-trigger{border:1px solid #c8f16966;background:#c8f169;color:#17200e;font-weight:850}
+.app-choice-trigger:hover{background:#d7fa89}
+.entry-choice-dialog{width:min(720px,calc(100vw - 28px));max-width:none;max-height:min(92vh,820px);overflow:auto;padding:clamp(20px,4vw,34px);border:1px solid #c8f16938;border-radius:22px;background:radial-gradient(ellipse at 88% 0%,rgba(200,241,105,.14),transparent 40%),linear-gradient(145deg,#1d2823,#11181b 64%,#151c20);color:#f1f5ed;box-shadow:0 32px 110px #000e}
+.entry-choice-dialog::backdrop{background:rgba(3,6,7,.88);backdrop-filter:blur(12px)}
+.entry-choice-brand{display:flex;align-items:center;gap:10px;color:#c8e89a;font-size:9px;font-weight:900;letter-spacing:2px}
+.entry-choice-logo{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#c8f169;color:#17200e;font-size:19px;font-weight:950;letter-spacing:-2px}
+.entry-choice-eyebrow{margin:23px 0 7px;color:#a9ce73;font-size:8px;font-weight:850;letter-spacing:2px}
+.entry-choice-dialog h1{margin:0;color:#f5f8f1;font-size:clamp(25px,5vw,38px);line-height:1.12;letter-spacing:-1.4px}
+.entry-choice-intro{max-width:520px;margin:11px 0 22px;color:#aebbb2;font-size:12px;line-height:1.7}
+.entry-choice-grid{display:grid;grid-template-columns:1fr;gap:10px}
+.entry-choice-card{display:flex;align-items:center;gap:13px;width:100%;min-width:0;padding:14px 15px;border:1px solid #ffffff1a;border-radius:13px;background:#ffffff08;color:#eef3ea;text-align:left;text-decoration:none;cursor:pointer;transition:transform .16s ease,border-color .16s ease,background .16s ease}
+.entry-choice-card:hover{transform:translateY(-2px);border-color:#c8f16980;background:#c8f16912}
+.entry-choice-browser{border-color:#c8f16966;background:#c8f16912}
+.entry-choice-icon{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:12px;background:#c8f1691c;color:#c8f169;font-size:22px;font-weight:850}
+.entry-choice-browser .entry-choice-icon{background:#c8f169;color:#17200e}
+.entry-choice-copy{display:grid;gap:4px;min-width:0;flex:1}
+.entry-choice-copy strong{font-size:12px}
+.entry-choice-copy small{color:#9eaaa4;font-size:10px;line-height:1.5}
+.entry-choice-arrow{color:#c8f169;font-size:20px}
+.entry-choice-footnote{margin:17px 0 0;padding-top:13px;border-top:1px solid #ffffff13;color:#85938c;font-size:9px;line-height:1.7}
+@media(max-width:600px){
+ .app-choice-trigger{padding:8px 10px;font-size:10px}
+ .entry-choice-dialog{width:calc(100vw - 20px);max-height:94vh;padding:20px 16px;border-radius:18px}
+ .entry-choice-eyebrow{margin-top:18px}
+ .entry-choice-grid{gap:9px}
+ .entry-choice-card{padding:12px;gap:10px}
+ .entry-choice-icon{width:38px;height:38px;flex-basis:38px}
+ .entry-choice-copy strong{font-size:11px}
+ .entry-choice-copy small{font-size:9px}
+}

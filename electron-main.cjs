@@ -31,6 +31,12 @@ function createWindow() {
     if (/^(https?:|mailto:|tel:)/i.test(url)) shell.openExternal(url);
     return { action: "deny" };
   });
+  mainWindow.webContents.on("will-navigate", (event, url) => {
+    if (/^(https?:|mailto:|tel:)/i.test(url)) {
+      event.preventDefault();
+      shell.openExternal(url).catch(() => {});
+    }
+  });
   mainWindow.on("close", event => {
     if (!quitting) {
       event.preventDefault();

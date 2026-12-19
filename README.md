@@ -2,23 +2,27 @@
 
 Maviyo Music is a responsive music web app with Android and Windows installers, powered by a plain HTML/CSS/JavaScript frontend and Supabase.
 
-## Download and install
+## First visit and app downloads
 
-The latest Android APK and Windows setup installer are published in the [Maviyo Music releases](https://github.com/RijulLabs/Maviyo-music/releases/tag/android-latest). The website's **Take your music with you** section links directly to both files.
+On a first browser visit, Maviyo asks whether to continue in the browser, download the Android APK, or download the Windows installer. The selection is remembered on that browser/device. The **Get app** button in the top bar reopens the chooser at any time, and the download section remains available lower on the page and in Settings.
 
-- **Android:** download `MaviyoMusic.apk`, open it from Downloads, and follow Android's installation prompt. The current APK is a debug-signed preview build, not a Play Store release.
-- **Windows:** download `Maviyo-Music-Setup.exe` and follow the setup prompts. The current x64 installer is unsigned.
-- **Browser install:** on supported browsers, use **Install app** or the browser's install / Add to Home Screen option.
+- **Android:** download `MaviyoMusic.apk`, open it from Downloads, and follow Android's installation prompt. If asked, allow the browser or file manager to install apps from that source. The app handles direct APK downloads with Android's Download Manager.
+- **Windows:** download `Maviyo-Music-Setup.exe` and follow the setup prompts. External download links open in the default browser rather than replacing the desktop app.
+- **Browser:** choose **Continue in browser**. On supported browsers, use **Install web app** or the browser menu's install / Add to Home Screen option later.
+
+Latest installers are published in the [Maviyo Music GitHub Release](https://github.com/RijulLabs/Maviyo-music/releases/tag/android-latest).
+
+## Mobile and background playback
+
+The site layout adapts to phone-sized screens. The Android app uses Capacitor and registers a native foreground media service with lock-screen/notification controls (previous, play/pause, and next). A bounded partial wake lock is held only during active playback to help prevent the device CPU from sleeping while the screen is off. Android may still apply vendor-specific battery restrictions; physical-device testing is required before claiming universal playback reliability.
 
 ## Offline and installable web app
 
 The site includes a web app manifest and service worker. The app shell is cached so the interface can reopen offline; sign-in, cloud catalog data, and remote music streaming still need an internet connection. Cache versions are bumped when the app shell changes.
 
-## Background playback
+## Windows desktop app
 
-- The Android app registers a native media playback foreground service and media session. It provides a playback notification with previous, play/pause, and next controls while the app is playing music.
-- The Windows desktop app has a system-tray menu. Closing its window hides it to the tray instead of immediately quitting, so playback can continue until **Exit Maviyo Music** is selected.
-- Browser background playback depends on the browser and operating system's media-session support and power-management policies.
+The Windows desktop app has a system-tray menu. Closing its window hides it to the tray instead of immediately quitting, so playback can continue until **Exit Maviyo Music** is selected.
 
 ## Build installers
 
@@ -41,4 +45,4 @@ Then visit `http://localhost:8000`.
 - Supabase email authentication and cloud publishing require the configured Supabase project and database policies.
 - Personal file imports are stored locally on that browser/device; they do not automatically sync to other devices.
 - Public releases must be uploaded by their rights holders or with permission. The app does not provide a licensed Spotify/YouTube Music catalogue.
-- The APK is currently a preview build signed with Gradle's debug key. For stable public distribution or Google Play, create a protected release keystore and sign the app with it. Never commit a signing keystore or its passwords.
+- The APK is currently a debug-signed preview build, not a Play Store release. For repeatable upgrades or public distribution, use a protected release keystore configured as GitHub Actions secrets. Never commit a signing keystore or its passwords.

@@ -14,9 +14,33 @@
     <link rel="icon" type="image/svg+xml" href="./maviyo-icon.svg" />
     <link rel="apple-touch-icon" href="./maviyo-icon.svg" />
     <title>Maviyo Music — Your sound, your space</title>
-    <link rel="stylesheet" href="styles.css?v=20261219-13" />
+    <link rel="stylesheet" href="styles.css?v=20261219-14" />
   </head>
   <body>
+  <dialog id="entry-choice-dialog" class="entry-choice-dialog" aria-labelledby="entry-choice-title">
+    <div class="entry-choice-brand"><span class="entry-choice-logo">m.</span><span>MAVIYO MUSIC</span></div>
+    <p class="entry-choice-eyebrow">YOUR SOUND. YOUR SPACE.</p>
+    <h1 id="entry-choice-title">How would you like to listen?</h1>
+    <p class="entry-choice-intro">Use Maviyo in your browser, or install the app on your device. You can change your choice later.</p>
+    <div class="entry-choice-grid">
+      <button type="button" class="entry-choice-card entry-choice-browser" id="entry-continue-browser">
+        <span class="entry-choice-icon">⌘</span>
+        <span class="entry-choice-copy"><strong>Continue in browser</strong><small>Open the music player on this website.</small></span>
+        <span class="entry-choice-arrow">→</span>
+      </button>
+      <a class="entry-choice-card" data-entry-download="android" href="https://github.com/RijulLabs/Maviyo-music/releases/download/android-latest/MaviyoMusic.apk">
+        <span class="entry-choice-icon">↧</span>
+        <span class="entry-choice-copy"><strong>Download for Android</strong><small>Get the APK, then install it on your phone.</small></span>
+        <span class="entry-choice-arrow">↓</span>
+      </a>
+      <a class="entry-choice-card" data-entry-download="windows" href="https://github.com/RijulLabs/Maviyo-music/releases/download/android-latest/Maviyo-Music-Setup.exe">
+        <span class="entry-choice-icon">▣</span>
+        <span class="entry-choice-copy"><strong>Download for Windows</strong><small>Get the desktop setup for Windows 10/11.</small></span>
+        <span class="entry-choice-arrow">↓</span>
+      </a>
+    </div>
+    <p class="entry-choice-footnote">Android: open the APK from Downloads and follow the installation prompt. Windows: open the setup file after it downloads.</p>
+  </dialog>
     <div class="app-shell">
       <aside class="sidebar">
         <a class="brand" href="#" data-view="home" aria-label="Maviyo Music home">
@@ -47,10 +71,10 @@
             <input id="search-input" type="search" placeholder="What do you want to play?" autocomplete="off" />
             <kbd>⌘ K</kbd>
           </label>
-          <div class="topbar-actions"><button class="upload-top" id="upload-trigger"><span data-icon="plus"></span> Add music</button><button class="upload-top publish-top" id="publish-trigger"><span data-icon="music"></span> Publish release</button><button class="upload-top install-app-top" type="button" data-install-app hidden><span data-icon="download"></span> Install app</button><input id="audio-upload" type="file" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.ogg,.flac,.aac,.mp4" multiple hidden><span class="topbar-divider"></span><button class="account-chip"><span class="avatar small">M</span><span>Account</span><span data-icon="chevron-down"></span></button></div>
+          <div class="topbar-actions"><button class="upload-top" id="upload-trigger"><span data-icon="plus"></span> Add music</button><button class="upload-top publish-top" id="publish-trigger"><span data-icon="music"></span> Publish release</button><button class="upload-top app-choice-trigger" type="button" id="open-app-choice"><span data-icon="download"></span> Get app</button><button class="upload-top install-app-top" type="button" data-install-app hidden><span data-icon="download"></span> Install web app</button><input id="audio-upload" type="file" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.ogg,.flac,.aac,.mp4" multiple hidden><span class="topbar-divider"></span><button class="account-chip"><span class="avatar small">M</span><span>Account</span><span data-icon="chevron-down"></span></button></div>
         </header>
         <div id="view-container" class="view-container"></div>
-        <section class="download-center" aria-labelledby="download-center-title">
+        <section class="download-center" id="download-center" aria-labelledby="download-center-title">
           <div class="download-center-heading">
             <div>
               <span class="download-eyebrow">MAVIYO ON YOUR DEVICES</span>
@@ -64,7 +88,7 @@
               <div class="download-platform"><span class="download-platform-icon">●</span><span>ANDROID</span><span class="download-file-type">APK</span></div>
               <h3>Maviyo for Android</h3>
               <p>Install on your phone or tablet. Includes lock-screen media controls and background-playback service while music is playing.</p>
-              <a class="download-action" href="https://github.com/RijulLabs/Maviyo-music/releases/download/android-latest/MaviyoMusic.apk">
+              <a class="download-action" data-entry-download="android" href="https://github.com/RijulLabs/Maviyo-music/releases/download/android-latest/MaviyoMusic.apk">
                 <span>Download APK</span><span class="download-arrow">↓</span>
               </a>
               <small>Android 8 or newer · about 4.6 MB · Debug-signed preview build.</small>
@@ -73,7 +97,7 @@
               <div class="download-platform"><span class="download-platform-icon">▰</span><span>WINDOWS</span><span class="download-file-type">EXE</span></div>
               <h3>Maviyo for Windows</h3>
               <p>Install the desktop app with a system-tray option, so closing its window can keep playback available in the background.</p>
-              <a class="download-action" href="https://github.com/RijulLabs/Maviyo-music/releases/download/android-latest/Maviyo-Music-Setup.exe">
+              <a class="download-action" data-entry-download="windows" href="https://github.com/RijulLabs/Maviyo-music/releases/download/android-latest/Maviyo-Music-Setup.exe">
                 <span>Download Windows setup</span><span class="download-arrow">↓</span>
               </a>
               <small>Windows 10/11 · 64-bit · about 116 MB · Unsigned personal build.</small>
@@ -179,6 +203,6 @@
     </form></dialog>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
-    <script src="app.js?v=20261219-13"></script>
+    <script src="app.js?v=20261219-14"></script>
   </body>
 </html>
