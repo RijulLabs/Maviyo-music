@@ -600,7 +600,10 @@ document.getElementById('publish-cover')?.addEventListener('change',event=>{
  document.getElementById('cover-file-name').textContent=file.name;
 });
 document.getElementById('publish-form')?.addEventListener('submit',async event=>{
- event.preventDefault();if(!maviyoSupabase){toast('Supabase is not connected.');return;}
+ event.preventDefault();
+ const publishForm=event.currentTarget;
+ if(!publishForm){toast('Publish form is unavailable. Please refresh and try again.');return;}
+ if(!maviyoSupabase){toast('Supabase is not connected.');return;}
  const {data:{session}}=await maviyoSupabase.auth.getSession();if(!session){toast('Your session expired. Sign in again.');document.getElementById('publish-dialog').close();openAuthDialog();return;}
  const val=id=>document.getElementById(id).value.trim();
  const singleTitle=val('release-title'),albumTitle=val('release-album-title'),artist=val('release-artist'),credits=val('release-credits'),genre=val('release-genre'),description=val('release-description');
@@ -658,7 +661,7 @@ document.getElementById('publish-form')?.addEventListener('submit',async event=>
    const inserted=await maviyoSupabase.from('songs').insert({id:songId,uploader_id:session.user.id,artist_id:artistId,album_id:albumId,title,artist_name:artist,description,genre,audio_path:audioPath,cover_path:coverPath,duration_seconds:durationSeconds,credits,rights_confirmed:true,published:true});
    if(inserted.error)throw inserted.error;createdSongIds.push(songId);
   }
-  document.getElementById('publish-dialog').close();event.currentTarget.reset();document.getElementById('cover-preview').innerHTML='<span>♪</span>';
+  document.getElementById('publish-dialog').close();publishForm.reset();document.getElementById('cover-preview').innerHTML='<span>♪</span>';
   publishStage='refreshing music catalog';
   await loadPublicCatalog();queue=allTracks();renderView();toast(albumTitle?`“${albumTitle}” published with ${files.length} ${files.length===1?'track':'tracks'}!`:`“${singleTitle}” is live on Maviyo Music!`);
  }catch(error){
