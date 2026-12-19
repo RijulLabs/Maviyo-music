@@ -203,7 +203,7 @@ jobs:
           body: |
             Latest Android APK and Windows installer for Maviyo Music.
 
-            Android package: ${{ env.ANDROID_SIGNING_STATUS }}.
+            Android package: release-signed when Android signing secrets are configured; otherwise a debug-signed preview.
             Windows publisher metadata: RijulLabs.
             If a valid Windows code-signing certificate is configured in repository secrets, the installer is signed; otherwise it remains unsigned.
             SHA-256 checksums are included in SHA256SUMS.txt to verify downloaded files.
