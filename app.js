@@ -498,13 +498,21 @@ function setAuthMode(mode){
  document.getElementById('auth-dialog-copy').textContent=recovery?'Choose a strong password for your Maviyo account.':signup?'Create your account and keep your music close.':'Sign in to your music, playlists and releases.';
 }
 function openAuthDialog(){
- const dialog=document.getElementById('auth-dialog'),signedIn=!!window.maviyoCurrentUser;
+ const dialog=document.getElementById('auth-dialog'),user=window.maviyoCurrentUser,signedIn=!!user;
+ const form=document.getElementById('auth-form'),tabs=document.getElementById('auth-tabs');
  document.getElementById('auth-dialog-title').textContent=signedIn?'Your Maviyo account':'Welcome to Maviyo';
- document.getElementById('auth-dialog-copy').textContent=signedIn?'Your account is connected.':'Sign in to continue listening.';
- document.getElementById('auth-form').hidden=signedIn;document.getElementById('auth-tabs').hidden=signedIn;document.getElementById('admin-access-note').hidden=!isMaviyoAdmin();
- document.getElementById('auth-signout').hidden=!signedIn;document.getElementById('auth-success').hidden=true;
+ document.getElementById('auth-dialog-copy').textContent=signedIn?'You are signed in and your library is syncing.':'Sign in or create an account to sync your music.';
+ form.hidden=signedIn;tabs.hidden=signedIn;
+ document.getElementById('account-summary').hidden=!signedIn;
+ document.getElementById('account-summary-email').textContent=user?.email||'';
+ document.getElementById('account-summary-role').textContent=isMaviyoAdmin(user)?'Administrator':'Listener account';
+ document.getElementById('admin-access-note').hidden=!isMaviyoAdmin(user);
+ document.getElementById('auth-signout').hidden=!signedIn;
+ document.getElementById('auth-success').hidden=true;
  document.getElementById('auth-email').value='';document.getElementById('auth-password').value='';document.getElementById('auth-username').value='';
- setAuthMode('signin');dialog.showModal();
+ setAuthMode('signin');
+ if(signedIn){form.hidden=true;tabs.hidden=true;}
+ dialog.showModal();
 }
 document.querySelectorAll('[data-auth-mode]').forEach(button=>button.addEventListener('click',()=>setAuthMode(button.dataset.authMode)));
 document.querySelector('.account-chip')?.addEventListener('click',async()=>{
@@ -560,7 +568,7 @@ document.getElementById('report-form')?.addEventListener('submit',async event=>{
 });
 document.getElementById('auth-signout')?.addEventListener('click',async()=>{
  const result=await maviyoSupabase.auth.signOut();if(result.error){toast(result.error.message);return;}
- window.maviyoCurrentUser=null;updateAccountLabel(null);document.getElementById('auth-dialog').close();toast('You have signed out.');
+ window.maviyoCurrentUser=null;updateAccountLabel(null);document.getElementById('auth-dialog').close();toast('You have logged out.');
 });
 document.getElementById('auth-close')?.addEventListener('click',()=>document.getElementById('auth-dialog').close());
 document.getElementById('auth-success-close')?.addEventListener('click',()=>document.getElementById('auth-dialog').close());
@@ -701,8 +709,9 @@ async function deleteCloudTrack(id){
  const track=cloudTracks.find(item=>item.id===id);if(!track)return;
  if(!await confirmInApp('Remove this release?',`“${track.title}” by ${track.artist} will be removed from Maviyo Music. This cannot be undone.`,'Remove release'))return;
  const {data:{session}}=await maviyoSupabase.auth.getSession();if(!session||!isMaviyoAdmin(session.user)){toast('Please sign in with the RijulLabs admin account.');return;}
- const result=await maviyoSupabase.from('songs').delete().eq('id',id);
+ const result=await maviyoSupabase.from('songs').delete().eq('id',id).select('id');
  if(result.error){toast('Could not remove release: '+result.error.message);return;}
+ if(!result.data?.length){toast('Admin delete permission is not enabled yet. Run supabase/admin-permissions.sql in the Supabase SQL Editor, then try again.');return;}
  const playlistCleanup=await maviyoSupabase.from('playlist_songs').delete().eq('song_id',id);
  const removals=[];if(track.audio_path)removals.push(maviyoSupabase.storage.from('maviyo-audio').remove([track.audio_path]));if(track.cover_path)removals.push(maviyoSupabase.storage.from('maviyo-covers').remove([track.cover_path]));
  const cleanup=await Promise.all(removals);const cleanupError=cleanup.find(item=>item.error)?.error;
