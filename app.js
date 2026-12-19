@@ -300,7 +300,7 @@ function clearSleepTimer(showMessage=false){if(sleepTimerTimeout)clearTimeout(sl
 function startSleepTimer(value){clearSleepTimer(false);if(value==='end'){sleepTimerEndsAt=-1;try{localStorage.setItem('maviyo-sleep-timer','-1')}catch{}toast(currentTrack?'Timer set to stop after this track.':'Play a track first, then set the end-of-track timer.');return;}const minutes=Number(value);if(![15,30,45,60,90].includes(minutes)){toast('Choose a valid timer duration.');return;}sleepTimerEndsAt=Date.now()+minutes*60000;try{localStorage.setItem('maviyo-sleep-timer',String(sleepTimerEndsAt))}catch{}scheduleSleepTimer();toast('Sleep timer set for '+minutes+' minutes.');}
 function scheduleSleepTimer(){if(sleepTimerTimeout)clearTimeout(sleepTimerTimeout);if(!sleepTimerEndsAt||sleepTimerEndsAt<0)return;const remaining=sleepTimerEndsAt-Date.now();if(remaining<=0){clearSleepTimer(false);audio.pause();toast('Sleep timer finished. Playback paused.');return;}sleepTimerTimeout=setTimeout(()=>{clearSleepTimer(false);audio.pause();toast('Sleep timer finished. Playback paused.');},remaining);}
 if(sleepTimerEndsAt>0)scheduleSleepTimer();
-function settingsView(){const speeds=[0.75,0.9,1,1.1,1.25,1.5,1.75,2];return `<div class="page-head settings-page-head"><div><p class="eyebrow">MAKE IT YOURS</p><h1 class="page-title">Settings</h1><p>Fine-tune how Maviyo Music looks and plays.</p></div></div><section class="settings-section"><div class="settings-section-title"><span class="settings-icon">♫</span><div><h2>Playback</h2><p>Control your listening experience.</p></div></div><label class="setting-row"><span><strong>Autoplay</strong><small>Continue with the next track when your queue ends.</small></span><input type="checkbox" data-setting="autoplay" ${maviyoSettings.autoplay?'checked':''}></label><label class="setting-row"><span><strong>Playback speed</strong><small>Change the speed of audio and video playback.</small></span><select data-setting="playbackSpeed">${speeds.map(v=>'<option value="'+v+'" '+(Number(maviyoSettings.playbackSpeed)===v?'selected':'')+'>'+(v===1?'Normal (1×)':v+'×')+'</option>').join('')}</select></label><label class="setting-row"><span><strong>Volume memory</strong><small>Your player volume is saved automatically on this device.</small></span><span class="setting-status">Always on</span></label></section><section class="settings-section"><div class="settings-section-title"><span class="settings-icon">◐</span><div><h2>Display</h2><p>Adjust the interface to your device.</p></div></div><label class="setting-row"><span><strong>Reduce motion</strong><small>Minimize animations and transitions.</small></span><input type="checkbox" data-setting="reduceMotion" ${maviyoSettings.reduceMotion?'checked':''}></label></section><section class="settings-section"><div class="settings-section-title"><span class="settings-icon">☾</span><div><h2>Sleep timer</h2><p>Let your music wind down automatically.</p></div></div><div class="sleep-timer-controls"><label for="sleep-timer-choice">STOP PLAYBACK IN</label><div class="sleep-timer-actions"><select id="sleep-timer-choice"><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option><option value="90">1 hour 30 minutes</option><option value="end">At the end of this track</option></select><button type="button" id="sleep-timer-start">Start timer</button><button type="button" id="sleep-timer-cancel" class="sleep-timer-cancel">Cancel</button></div><p class="sleep-timer-note" id="sleep-timer-note">${sleepTimerEndsAt===-1?"Will stop after the current track.":sleepTimerEndsAt>0?"A sleep timer is active on this device.":"Timer runs on this device while Maviyo is open."}</p></div><section class="settings-section"><div class="settings-section-title"><span class="settings-icon">⌘</span><div><h2>Keyboard shortcuts</h2><p>Control playback without leaving your keyboard.</p></div></div><div class="shortcut-grid"><div><span>Play / pause</span><kbd>Space</kbd></div><div><span>Next track</span><kbd>N</kbd></div><div><span>Previous track</span><kbd>P</kbd></div><div><span>Seek 5 seconds</span><kbd>← / →</kbd></div><div><span>Like current track</span><kbd>L</kbd></div><div><span>Search</span><kbd>Ctrl / ⌘ K</kbd></div></div></section></section><section class="settings-section settings-about"><div><h2>About Maviyo Music</h2><p>Independent music, personal playlists, and a player that keeps your listening simple.</p><small>Some tracks use official third-party embedded players. Their playback and quality controls are managed by those services.</small></div><button class="settings-reset" type="button" data-reset-settings>Reset settings</button></section>`}
+function settingsView(){const speeds=[0.75,0.9,1,1.1,1.25,1.5,1.75,2];return `<div class="page-head settings-page-head"><div><p class="eyebrow">MAKE IT YOURS</p><h1 class="page-title">Settings</h1><p>Fine-tune how Maviyo Music looks and plays.</p></div></div><section class="settings-section install-downloads"><div class="settings-section-title"><span class="settings-icon">⬇</span><div><h2>Install Maviyo Music</h2><p>Get the app on your phone or computer.</p></div></div><div class="install-download-grid"><article class="install-download-card"><span class="install-platform">ANDROID</span><h3>Android app</h3><p>Install the Maviyo APK on your Android phone. Android may ask you to confirm installation from your browser.</p><a class="install-download-link" href="https://github.com/RijulLabs/Maviyo-music/releases/download/android-latest/MaviyoMusic.apk" target="_blank" rel="noopener noreferrer">Download APK <span>↗</span></a></article><article class="install-download-card"><span class="install-platform">WINDOWS</span><h3>Windows desktop</h3><p>Install Maviyo Music on Windows 10 or 11 (64-bit). You can keep it running in the system tray while music plays.</p><a class="install-download-link" href="https://github.com/RijulLabs/Maviyo-music/releases/download/android-latest/Maviyo-Music-Setup.exe" target="_blank" rel="noopener noreferrer">Download Windows setup <span>↗</span></a></article><article class="install-download-card install-browser-card"><span class="install-platform">BROWSER APP</span><h3>Install from browser</h3><p>Install the website as an app without downloading a separate installer.</p><button class="install-download-link" type="button" data-install-app hidden>Install on this device <span>↓</span></button><small>When the install button is unavailable, use your browser menu and choose “Install app” or “Add to Home screen”.</small></article></div><p class="install-build-note">Android and Windows installers are published from the latest successful GitHub Actions build. The Android APK is currently a debug-signed preview build.</p></section><section class="settings-section"><div class="settings-section-title"><span class="settings-icon">♫</span><div><h2>Playback</h2><p>Control your listening experience.</p></div></div><label class="setting-row"><span><strong>Autoplay</strong><small>Continue with the next track when your queue ends.</small></span><input type="checkbox" data-setting="autoplay" ${maviyoSettings.autoplay?'checked':''}></label><label class="setting-row"><span><strong>Playback speed</strong><small>Change the speed of audio and video playback.</small></span><select data-setting="playbackSpeed">${speeds.map(v=>'<option value="'+v+'" '+(Number(maviyoSettings.playbackSpeed)===v?'selected':'')+'>'+(v===1?'Normal (1×)':v+'×')+'</option>').join('')}</select></label><label class="setting-row"><span><strong>Volume memory</strong><small>Your player volume is saved automatically on this device.</small></span><span class="setting-status">Always on</span></label></section><section class="settings-section"><div class="settings-section-title"><span class="settings-icon">◐</span><div><h2>Display</h2><p>Adjust the interface to your device.</p></div></div><label class="setting-row"><span><strong>Reduce motion</strong><small>Minimize animations and transitions.</small></span><input type="checkbox" data-setting="reduceMotion" ${maviyoSettings.reduceMotion?'checked':''}></label></section><section class="settings-section"><div class="settings-section-title"><span class="settings-icon">☾</span><div><h2>Sleep timer</h2><p>Let your music wind down automatically.</p></div></div><div class="sleep-timer-controls"><label for="sleep-timer-choice">STOP PLAYBACK IN</label><div class="sleep-timer-actions"><select id="sleep-timer-choice"><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option><option value="90">1 hour 30 minutes</option><option value="end">At the end of this track</option></select><button type="button" id="sleep-timer-start">Start timer</button><button type="button" id="sleep-timer-cancel" class="sleep-timer-cancel">Cancel</button></div><p class="sleep-timer-note" id="sleep-timer-note">${sleepTimerEndsAt===-1?"Will stop after the current track.":sleepTimerEndsAt>0?"A sleep timer is active on this device.":"Timer runs on this device while Maviyo is open."}</p></div><section class="settings-section"><div class="settings-section-title"><span class="settings-icon">⌘</span><div><h2>Keyboard shortcuts</h2><p>Control playback without leaving your keyboard.</p></div></div><div class="shortcut-grid"><div><span>Play / pause</span><kbd>Space</kbd></div><div><span>Next track</span><kbd>N</kbd></div><div><span>Previous track</span><kbd>P</kbd></div><div><span>Seek 5 seconds</span><kbd>← / →</kbd></div><div><span>Like current track</span><kbd>L</kbd></div><div><span>Search</span><kbd>Ctrl / ⌘ K</kbd></div></div></section></section><section class="settings-section settings-about"><div><h2>About Maviyo Music</h2><p>Independent music, personal playlists, and a player that keeps your listening simple.</p><small>Some tracks use official third-party embedded players. Their playback and quality controls are managed by those services.</small></div><button class="settings-reset" type="button" data-reset-settings>Reset settings</button></section>`}
 function renderView() {
   if(currentView==='home')viewContainer.innerHTML=homeView();
   else if(currentView==='search')viewContainer.innerHTML=searchView(document.getElementById('search-input').value);
@@ -322,6 +322,80 @@ function setQueue(list,startTrack) {
   queue=list.length?[...list]:[];
   queueIndex=Math.max(0,queue.findIndex(t=>t.id===startTrack.id));
 }
+function updateMediaSession(){
+  if(!currentTrack||!('mediaSession' in navigator)||typeof MediaMetadata==='undefined')return;
+  try{
+    const artwork=imageUrl(currentTrack.image,512);
+    navigator.mediaSession.metadata=new MediaMetadata({
+      title:currentTrack.title||'Maviyo Music',
+      artist:currentTrack.artist||'',
+      album:currentTrack.album||'Maviyo Music',
+      artwork:artwork?[{src:artwork,sizes:'512x512'}]:[]
+    });
+    navigator.mediaSession.playbackState=audio.paused?'paused':'playing';
+    if(Number.isFinite(audio.duration)&&audio.duration>0&&typeof navigator.mediaSession.setPositionState==='function'){
+      navigator.mediaSession.setPositionState({duration:audio.duration,playbackRate:audio.playbackRate||1,position:Math.min(audio.currentTime,audio.duration)});
+    }
+  }catch(error){console.debug('Media Session update skipped:',error);}
+}
+function syncNativePlayback(playing){
+  const plugin=window.Capacitor?.Plugins?.MaviyoPlayback;
+  if(!plugin||!currentTrack)return;
+  plugin.update({title:currentTrack.title||'Maviyo Music',artist:currentTrack.artist||'',playing:!!playing}).catch(error=>console.debug('Native playback notification unavailable:',error));
+}
+function connectMediaControls(){
+  if('mediaSession' in navigator){
+    const actions={
+      play:()=>{if(audio.paused)togglePlay();},
+      pause:()=>{if(!audio.paused)togglePlay();},
+      previoustrack:()=>previousTrack(),
+      nexttrack:()=>nextTrack(),
+      seekbackward:details=>{audio.currentTime=Math.max(0,audio.currentTime-(details.seekOffset||10));updateMediaSession();},
+      seekforward:details=>{if(Number.isFinite(audio.duration))audio.currentTime=Math.min(audio.duration,audio.currentTime+(details.seekOffset||10));updateMediaSession();},
+      seekto:details=>{if(Number.isFinite(audio.duration)&&Number.isFinite(details.seekTime))audio.currentTime=Math.max(0,Math.min(audio.duration,details.seekTime));updateMediaSession();}
+    };
+    Object.entries(actions).forEach(([name,handler])=>{try{navigator.mediaSession.setActionHandler(name,handler);}catch{}});
+  }
+  const plugin=window.Capacitor?.Plugins?.MaviyoPlayback;
+  if(plugin?.addListener){
+    plugin.addListener('mediaAction',event=>{
+      if(event.action==='play'&&audio.paused)togglePlay();
+      else if(event.action==='pause'&&!audio.paused)togglePlay();
+      else if(event.action==='next')nextTrack();
+      else if(event.action==='previous')previousTrack();
+    }).catch(error=>console.debug('Native media controls not connected:',error));
+  }
+}
+let deferredMaviyoInstall=null;
+function setInstallButtonsVisible(visible){
+  document.querySelectorAll('[data-install-app]').forEach(button=>{button.hidden=!visible;});
+}
+window.addEventListener('beforeinstallprompt',event=>{
+  if(window.Capacitor?.isNativePlatform?.())return;
+  event.preventDefault();
+  deferredMaviyoInstall=event;
+  setInstallButtonsVisible(true);
+});
+window.addEventListener('appinstalled',()=>{
+  deferredMaviyoInstall=null;
+  setInstallButtonsVisible(false);
+  toast('Maviyo Music has been installed.');
+});
+document.addEventListener('click',async event=>{
+  const button=event.target.closest('[data-install-app]');
+  if(!button)return;
+  if(!deferredMaviyoInstall){
+    toast('Open your browser menu and choose Install app or Add to Home screen.');
+    return;
+  }
+  deferredMaviyoInstall.prompt();
+  await deferredMaviyoInstall.userChoice;
+  deferredMaviyoInstall=null;
+  setInstallButtonsVisible(false);
+});
+if('serviceWorker' in navigator&&location.protocol==='https:'&&!window.Capacitor?.isNativePlatform?.()){
+  window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js',{scope:'./'}).catch(error=>console.warn('Maviyo offline support could not be registered:',error)));
+}
 function playTrack(track, options={}) {
   if(!track)return;
   recentlyPlayed=[track.id,...recentlyPlayed.filter(id=>id!==track.id)].slice(0,20);
@@ -330,7 +404,7 @@ function playTrack(track, options={}) {
   currentTrack=track;audio.controls=!!track.isVideo;audio.classList.toggle('video-active',!!track.isVideo);document.body.classList.toggle('video-playing',!!track.isVideo);audio.src=track.audio;audio.load();audio.play().then(()=>updatePlayer()).catch(()=>{updatePlayer();toast('Unable to play this track right now.');});
   document.getElementById('now-title').textContent=track.title;document.getElementById('now-artist').textContent=track.artist;
   document.getElementById('now-cover').innerHTML=`<img src="${imageUrl(track.image,120)}" alt="">`;
-  updateLikeButton();updatePlayer();renderView();
+  updateLikeButton();updatePlayer();updateMediaSession();renderView();
 }
 function togglePlay() {
   if(!currentTrack){const first=allTracks()[0];if(first)playTrack(first);else toast('Add music to start listening.');return}
@@ -494,7 +568,7 @@ document.getElementById('volume-bar').addEventListener('input',event=>{const lev
 document.getElementById('queue-button').addEventListener('click',showQueue);
 document.getElementById('go-back').addEventListener('click',()=>navigate('home'));
 document.getElementById('go-forward').addEventListener('click',()=>navigate('library'));
-const savedVolume=Math.max(0,Math.min(100,Number(localStorage.getItem('maviyo-volume')??100)));audio.volume=savedVolume/100;applyMaviyoSettings();document.getElementById('volume-bar').value=savedVolume;document.getElementById('volume-bar').style.setProperty('--progress',`${savedVolume}%`);audio.addEventListener('timeupdate',updatePlayer);audio.addEventListener('loadedmetadata',updatePlayer);audio.addEventListener('durationchange',updatePlayer);audio.addEventListener('play',updatePlayer);audio.addEventListener('pause',updatePlayer);audio.addEventListener('ended',()=>{if(sleepTimerEndsAt===-1){clearSleepTimer(false);audio.pause();toast('Sleep timer finished. Good night.');return;}nextTrack(true)});
+const savedVolume=Math.max(0,Math.min(100,Number(localStorage.getItem('maviyo-volume')??100)));audio.volume=savedVolume/100;applyMaviyoSettings();document.getElementById('volume-bar').value=savedVolume;document.getElementById('volume-bar').style.setProperty('--progress',`${savedVolume}%`);audio.addEventListener('timeupdate',updatePlayer);audio.addEventListener('loadedmetadata',()=>{updatePlayer();updateMediaSession()});audio.addEventListener('durationchange',updateMediaSession);audio.addEventListener('seeked',updateMediaSession);audio.addEventListener('play',()=>{updatePlayer();updateMediaSession();syncNativePlayback(true)});audio.addEventListener('pause',()=>{updatePlayer();updateMediaSession();if(currentTrack)syncNativePlayback(false)});audio.addEventListener('ended',()=>{if(sleepTimerEndsAt===-1){clearSleepTimer(false);audio.pause();toast('Sleep timer finished. Good night.');return;}nextTrack(true)});
 audio.addEventListener('error',()=>{if(currentTrack)toast('This audio file could not be loaded. Try another release.');});
 
 const uploadInput=document.getElementById('audio-upload');
@@ -825,3 +899,5 @@ async function loadCloudLikes(){
 Promise.allSettled([loadImportedTracks(),loadPublicCatalog(),loadCloudLikes(),loadCloudPlaylists()]).then(async()=>{await removeLegacyPlaylist();const validIds=new Set(allTracks().map(track=>track.id));liked=new Set([...liked].filter(id=>validIds.has(id)));const likedPlaylist=playlists.find(item=>item.id==='liked');if(likedPlaylist)likedPlaylist.tracks=[...liked];queue=allTracks();save();renderView();updateLikeButton();refreshAccount();const sharedId=new URLSearchParams(location.search).get('playlist');if(sharedId)loadSharedPlaylist(sharedId);});
 function openTrackCredits(track){const dialog=document.getElementById('track-credits-dialog');if(!dialog)return;document.getElementById('track-credits-title').textContent=track.title+' · Credits';document.getElementById('track-credits-artist').textContent=track.artist+(track.album?' · '+track.album:'');document.getElementById('track-credits-body').textContent=track.credits||'No detailed credits were provided for this release.';dialog.showModal();}
 document.getElementById('track-credits-close')?.addEventListener('click',()=>document.getElementById('track-credits-dialog').close());
+
+connectMediaControls();
