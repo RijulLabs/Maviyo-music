@@ -23,23 +23,17 @@
     <h1 id="entry-choice-title">How would you like to listen?</h1>
     <p class="entry-choice-intro">Use Maviyo in your browser, or install the app on your device. You can change your choice later.</p>
     <div class="entry-choice-grid">
-      <button type="button" class="entry-choice-card entry-choice-browser" id="entry-continue-browser">
-        <span class="entry-choice-icon">⌘</span>
-        <span class="entry-choice-copy"><strong>Continue in browser</strong><small>Open the music player on this website.</small></span>
-        <span class="entry-choice-arrow">→</span>
-      </button>
       <a class="entry-choice-card" data-entry-download="android" href="https://github.com/RijulLabs/Maviyo-music/releases/download/android-latest/MaviyoMusic.apk">
         <span class="entry-choice-icon">↧</span>
-        <span class="entry-choice-copy"><strong>Download for Android</strong><small>Get the APK, then install it on your phone.</small></span>
+        <span class="entry-choice-copy"><strong>Download for Android</strong><small>Get the APK for your Android phone or tablet.</small></span>
         <span class="entry-choice-arrow">↓</span>
       </a>
       <a class="entry-choice-card" data-entry-download="windows" href="https://github.com/RijulLabs/Maviyo-music/releases/download/android-latest/Maviyo-Music-Setup.exe">
         <span class="entry-choice-icon">▣</span>
-        <span class="entry-choice-copy"><strong>Download for Windows</strong><small>Get the desktop setup for Windows 10/11.</small></span>
+        <span class="entry-choice-copy"><strong>Download for Windows</strong><small>Get the desktop installer for Windows 10/11.</small></span>
         <span class="entry-choice-arrow">↓</span>
       </a>
     </div>
-    <p class="entry-choice-footnote">Android: open the APK from Downloads and follow the installation prompt. Windows: open the setup file after it downloads.</p>
   </dialog>
     <div class="app-shell">
       <aside class="sidebar">
@@ -52,6 +46,7 @@
           <button class="nav-link" data-view="search"><span class="nav-icon" data-icon="search"></span>Search</button>
           <button class="nav-link" data-view="library"><span class="nav-icon" data-icon="library"></span>Your Library</button>
           <button class="nav-link" data-view="settings"><span class="nav-icon" data-icon="dots"></span>Settings</button>
+          <button class="nav-link app-installation-nav" type="button" id="open-app-installation"><span class="nav-icon" data-icon="download"></span>App Installation</button>
         </nav>
         <div class="sidebar-label-row"><span class="sidebar-label">YOUR MUSIC</span></div>
         <div class="playlist-nav" id="playlist-nav"></div>
@@ -71,40 +66,9 @@
             <input id="search-input" type="search" placeholder="What do you want to play?" autocomplete="off" />
             <kbd>⌘ K</kbd>
           </label>
-          <div class="topbar-actions"><button class="upload-top" id="upload-trigger"><span data-icon="plus"></span> Add music</button><button class="upload-top publish-top" id="publish-trigger"><span data-icon="music"></span> Publish release</button><button class="upload-top app-choice-trigger" type="button" id="open-app-choice"><span data-icon="download"></span> Get app</button><button class="upload-top install-app-top" type="button" data-install-app hidden><span data-icon="download"></span> Install web app</button><input id="audio-upload" type="file" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.ogg,.flac,.aac,.mp4" multiple hidden><span class="topbar-divider"></span><button class="account-chip"><span class="avatar small">M</span><span>Account</span><span data-icon="chevron-down"></span></button></div>
+          <div class="topbar-actions"><button class="upload-top" id="upload-trigger"><span data-icon="plus"></span> Add music</button><button class="upload-top publish-top" id="publish-trigger"><span data-icon="music"></span> Publish release</button><input id="audio-upload" type="file" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.ogg,.flac,.aac,.mp4" multiple hidden><span class="topbar-divider"></span><button class="account-chip"><span class="avatar small">M</span><span>Account</span><span data-icon="chevron-down"></span></button></div>
         </header>
         <div id="view-container" class="view-container"></div>
-        <section class="download-center" id="download-center" aria-labelledby="download-center-title">
-          <div class="download-center-heading">
-            <div>
-              <span class="download-eyebrow">MAVIYO ON YOUR DEVICES</span>
-              <h2 id="download-center-title">Take your music with you.</h2>
-              <p>Install Maviyo on Android or Windows, or add the web app to your home screen.</p>
-            </div>
-            <span class="download-build-label"><span></span> Latest available builds</span>
-          </div>
-          <div class="download-options">
-            <article class="download-option download-android">
-              <div class="download-platform"><span class="download-platform-icon">●</span><span>ANDROID</span><span class="download-file-type">APK</span></div>
-              <h3>Maviyo for Android</h3>
-              <p>Install on your phone or tablet. Includes lock-screen media controls and background-playback service while music is playing.</p>
-              <a class="download-action" data-entry-download="android" href="https://github.com/RijulLabs/Maviyo-music/releases/download/android-latest/MaviyoMusic.apk">
-                <span>Download APK</span><span class="download-arrow">↓</span>
-              </a>
-              <small>Android 8 or newer · about 4.6 MB · Debug-signed preview build.</small>
-            </article>
-            <article class="download-option download-windows">
-              <div class="download-platform"><span class="download-platform-icon">▰</span><span>WINDOWS</span><span class="download-file-type">EXE</span></div>
-              <h3>Maviyo for Windows</h3>
-              <p>Install the desktop app with a system-tray option, so closing its window can keep playback available in the background.</p>
-              <a class="download-action" data-entry-download="windows" href="https://github.com/RijulLabs/Maviyo-music/releases/download/android-latest/Maviyo-Music-Setup.exe">
-                <span>Download Windows setup</span><span class="download-arrow">↓</span>
-              </a>
-              <small>Windows 10/11 · 64-bit · about 116 MB · Unsigned personal build.</small>
-            </article>
-          </div>
-          <p class="download-install-note"><strong>Installing:</strong> On Android, open the downloaded APK and follow the system installer prompts. On Windows, open the setup file and follow the installer. For the browser version, use <strong>Install app</strong> when your browser offers it.</p>
-        </section>
         <section class="site-info" aria-label="About and contact Maviyo Music">
           <div class="site-info-brand"><span class="site-info-mark">m.</span><div><strong>Made for music lovers.</strong><span>Maviyo Music — your sound, your space.</span></div></div>
           <div class="site-info-owner"><span class="site-info-label">OWNER &amp; CREATOR</span><strong>Rijul Bimali</strong><a href="mailto:bimalirijul@gmail.com">bimalirijul@gmail.com</a></div>
