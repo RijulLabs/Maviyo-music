@@ -39,7 +39,7 @@
             <input id="search-input" type="search" placeholder="What do you want to play?" autocomplete="off" />
             <kbd>⌘ K</kbd>
           </label>
-          <div class="topbar-actions"><button class="upload-top" id="upload-trigger"><span data-icon="plus"></span> Add music</button><button class="upload-top publish-top" id="publish-trigger"><span data-icon="music"></span> Publish release</button><input id="audio-upload" type="file" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.ogg,.flac,.aac,.mp4" multiple webkitdirectory directory hidden><span class="topbar-divider"></span><button class="account-chip"><span class="avatar small">M</span><span>Account</span><span data-icon="chevron-down"></span></button></div>
+          <div class="topbar-actions"><button class="upload-top" id="upload-trigger"><span data-icon="plus"></span> Add music</button><button class="upload-top publish-top" id="publish-trigger"><span data-icon="music"></span> Publish release</button><input id="audio-upload" type="file" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.ogg,.flac,.aac,.mp4" multiple hidden><span class="topbar-divider"></span><button class="account-chip"><span class="avatar small">M</span><span>Account</span><span data-icon="chevron-down"></span></button></div>
         </header>
         <div id="view-container" class="view-container"></div>
       </main>
@@ -88,6 +88,21 @@
         <button class="modal-submit" value="add">Add selected tracks <span data-icon="arrow"></span></button>
       </form>
     </dialog>
+
+    <dialog id="add-song-dialog" class="modal add-song-modal">
+      <form id="add-song-link-form">
+        <button class="modal-close" type="button" id="add-song-close" aria-label="Close"><span data-icon="close"></span></button>
+        <span class="modal-kicker">ADD TO YOUR LIBRARY</span><h2>Add music</h2><p>Paste an official Spotify or YouTube link, or choose audio files from your device.</p>
+        <div class="add-song-source-tabs"><span class="active">Paste a link</span><button type="button" id="browse-local-audio">Upload from device</button></div>
+        <label class="modal-input-label" for="external-song-url">SPOTIFY / YOUTUBE URL *</label><input id="external-song-url" type="url" placeholder="https://open.spotify.com/track/… or https://youtu.be/…" required>
+        <div class="add-song-grid"><div><label class="modal-input-label" for="external-song-title">SONG TITLE *</label><input id="external-song-title" maxlength="120" placeholder="Song title" required></div><div><label class="modal-input-label" for="external-song-artist">ARTIST *</label><input id="external-song-artist" maxlength="100" placeholder="Artist name" required></div></div>
+        <div class="add-song-grid"><div><label class="modal-input-label" for="external-song-album">ALBUM / EP</label><input id="external-song-album" maxlength="120" placeholder="Optional"></div><div><label class="modal-input-label" for="external-song-genre">GENRE / MOOD</label><input id="external-song-genre" maxlength="60" placeholder="Optional"></div></div>
+        <label class="modal-input-label" for="external-song-cover">COVER IMAGE URL</label><input id="external-song-cover" type="url" placeholder="https://… (optional)">
+        <label class="modal-input-label" for="external-song-credits">CREDITS / SOURCE NOTES</label><textarea id="external-song-credits" rows="3" maxlength="1200" placeholder="Performed by… Written by… Produced by…"></textarea>
+        <p class="add-song-note">Links play through the official Spotify or YouTube embed. Availability and playback controls depend on that service. This saves the link and metadata to this browser, not the audio file.</p>
+        <button class="modal-submit" type="submit">Add to library <span data-icon="arrow"></span></button>
+      </form>
+    </dialog>
     <dialog id="auth-dialog" class="modal auth-modal">
       <button class="modal-close" id="auth-close" type="button" aria-label="Close"><span data-icon="close"></span></button>
       <div class="auth-mark">m<span>•</span></div><span class="modal-kicker">YOUR SOUND, YOUR SPACE</span>
@@ -116,7 +131,15 @@
       </div></div>
       <label class="modal-input-label" for="release-description">ABOUT THIS RELEASE / ALBUM</label><textarea id="release-description" maxlength="500" rows="3" placeholder="A short description (optional)"></textarea>
       <label class="modal-input-label" for="release-credits">CREDITS *</label><input id="release-credits" maxlength="240" placeholder="Songwriter, composer, producer…" required>
-      <label class="file-drop" for="publish-audio"><span class="file-drop-icon">♫</span><span><strong>Choose one or more audio / MP4 files *</strong><small id="audio-file-name">Select multiple tracks to publish them together as an album · max 50 MB each</small></span><span class="file-drop-action">Browse</span></label>
+
+      <details class="publish-credit-details"><summary>More detailed credits <span>Optional · expand</span></summary><div class="publish-credit-grid">
+        <label>SONGWRITERS / COMPOSERS<input id="release-writers" maxlength="240" placeholder="Names"></label>
+        <label>PRODUCERS<input id="release-producers" maxlength="240" placeholder="Names"></label>
+        <label>VOCALISTS / INSTRUMENTALISTS<input id="release-performers" maxlength="240" placeholder="Names"></label>
+        <label>MIXER / ENGINEER<input id="release-engineer" maxlength="180" placeholder="Names"></label>
+        <label>UPLOADED BY / CONTRIBUTOR<input id="release-contributor" maxlength="120" placeholder="Credit name"></label>
+        <label>RIGHTS / CREDIT NOTES<input id="release-rights-notes" maxlength="300" placeholder="License or source notes"></label>
+      </div></details>      <label class="file-drop" for="publish-audio"><span class="file-drop-icon">♫</span><span><strong>Choose one or more audio / MP4 files *</strong><small id="audio-file-name">Select multiple tracks to publish them together as an album · max 50 MB each</small></span><span class="file-drop-action">Browse</span></label>
       <input id="publish-audio" type="file" multiple accept="audio/*,video/mp4,.mp3,.m4a,.wav,.ogg,.flac,.aac,.mp4" hidden><input id="publish-cover" type="file" accept="image/jpeg,image/png,image/webp" hidden>
       <label class="rights-check"><input id="release-rights" type="checkbox" required><span>I own this recording or have permission from the rights holder to distribute it publicly.</span></label>
       <button class="modal-submit" id="publish-submit" type="submit">Publish release <span data-icon="arrow"></span></button>
