@@ -1,0 +1,22 @@
+{
+  "id": "./",
+  "name": "Maviyo Music",
+  "short_name": "Maviyo",
+  "description": "Your sound, your space.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
+  "orientation": "any",
+  "background_color": "#090c0f",
+  "theme_color": "#090c0f",
+  "icons": [
+    {
+      "src": "./maviyo-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ],
+  "categories": ["music", "entertainment"]
+}
