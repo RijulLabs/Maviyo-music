@@ -371,3 +371,13 @@ input,select,textarea{color-scheme:dark}
 .embedded-album-player iframe{display:block;width:100%;max-width:100%;min-height:352px;border:0;border-radius:12px;}
 .embedded-album-player .text-link{display:inline-block;margin-top:10px;}
 @media(max-width:600px){.embedded-album-player{padding:10px;margin:16px 0 22px}.embedded-album-player iframe{height:352px;min-height:352px}}
+
+
+/* Liked Songs gets its own warm, layered heart artwork. */
+.library-liked-cover{position:relative;display:grid;place-items:center;overflow:hidden;background:radial-gradient(circle at 50% 42%,#ffb7c9 0 9%,transparent 10%),radial-gradient(circle at 50% 50%,#f36b91 0%,#b92e66 46%,#321b3f 100%);isolation:isolate;}
+.library-liked-cover:before,.library-liked-cover:after{content:"";position:absolute;border:1px solid #ffdce866;border-radius:50%;width:72%;aspect-ratio:1;z-index:-1;}
+.library-liked-cover:after{width:105%;border-color:#ffdce833;}
+.library-liked-cover svg{width:42%;height:42%;fill:#ffe4ec;stroke:#ffe4ec;stroke-width:1.2;filter:drop-shadow(0 7px 15px #2d102d99);}
+.liked-cover-spark{position:absolute;color:#ffe5ec;font-size:clamp(13px,2vw,25px);text-shadow:0 2px 12px #fff8;}
+.liked-cover-spark.spark-one{left:19%;top:23%;transform:rotate(-14deg);}
+.liked-cover-spark.spark-two{right:19%;bottom:21%;font-size:clamp(15px,2.4vw,28px);}
