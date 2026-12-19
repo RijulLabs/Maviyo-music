@@ -426,3 +426,21 @@ input,select,textarea{color-scheme:dark}
 .site-info-brand{display:flex;align-items:center;gap:12px;min-width:0}.site-info-mark{display:grid;place-items:center;width:42px;height:42px;flex:0 0 42px;border-radius:13px;background:#c8f169;color:#17200e;font-size:21px;font-weight:900;letter-spacing:-2px}.site-info-brand>div,.site-info-owner{display:grid;gap:5px}.site-info-brand strong,.site-info-owner strong{font-size:12px}.site-info-brand span:not(.site-info-mark){font-size:10px;color:#9da9a7;line-height:1.5}.site-info-label{font-size:8px;letter-spacing:1.4px;font-weight:800;color:#a9c875}.site-info-owner a,.site-info-actions a{width:fit-content;color:#c8e89a;font-size:10px;text-decoration:none;overflow-wrap:anywhere}.site-info-owner a:hover,.site-info-actions a:hover{text-decoration:underline;color:#e2f7be}.site-info-actions{display:grid;gap:9px;justify-items:start}.site-info-actions a{padding:7px 10px;border:1px solid #ffffff16;border-radius:8px;background:#ffffff06}.site-info-note{grid-column:1/-1;margin:0;padding-top:13px;border-top:1px solid #ffffff10;color:#879391;font-size:9px;line-height:1.6}
 @media(max-width:760px){.site-info{grid-template-columns:1fr 1fr;gap:16px;margin:28px 0 24px;padding:16px}.site-info-brand{grid-column:1/-1}.site-info-note{grid-column:1/-1}}
 @media(max-width:420px){.site-info{grid-template-columns:1fr}.site-info-brand,.site-info-note{grid-column:auto}}
+
+
+/* Cross-platform install and download cards */
+.install-app-top{border:1px solid #c8f16955;background:#c8f169;color:#17200e}
+.install-app-top:hover{background:#d7fa89}
+.install-downloads{max-width:100%}
+.install-download-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:17px}
+.install-download-card{display:flex;flex-direction:column;align-items:flex-start;min-width:0;padding:16px;border:1px solid #ffffff12;border-radius:12px;background:linear-gradient(145deg,#20272b,#171d21)}
+.install-platform{color:#b8d98b;font-size:8px;font-weight:850;letter-spacing:1.5px}
+.install-download-card h3{margin:9px 0 6px;color:#edf2e9;font-size:14px}
+.install-download-card p{flex:1;margin:0 0 15px;color:#9da9a7;font-size:10px;line-height:1.65}
+.install-download-link{display:inline-flex;align-items:center;justify-content:center;gap:10px;max-width:100%;padding:10px 13px;border:1px solid #c8f16955;border-radius:9px;background:#c8f169;color:#17200e;font-size:10px;font-weight:800;text-decoration:none;cursor:pointer}
+.install-download-link:hover{background:#d7fa89}
+.install-browser-card .install-download-link[hidden]{display:none}
+.install-download-card small{margin-top:11px;color:#84908d;font-size:9px;line-height:1.6}
+.install-build-note{margin:14px 0 0;color:#85918e;font-size:9px;line-height:1.6}
+@media(max-width:850px){.install-download-grid{grid-template-columns:1fr 1fr}.install-browser-card{grid-column:1/-1}}
+@media(max-width:540px){.install-download-grid{grid-template-columns:1fr}.install-browser-card{grid-column:auto}.install-download-card{padding:14px}}
