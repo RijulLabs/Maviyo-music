@@ -381,3 +381,13 @@ input,select,textarea{color-scheme:dark}
 .liked-cover-spark{position:absolute;color:#ffe5ec;font-size:clamp(13px,2vw,25px);text-shadow:0 2px 12px #fff8;}
 .liked-cover-spark.spark-one{left:19%;top:23%;transform:rotate(-14deg);}
 .liked-cover-spark.spark-two{right:19%;bottom:21%;font-size:clamp(15px,2.4vw,28px);}
+
+
+/* Signed-in account panel */
+.account-summary{display:flex;align-items:center;gap:12px;padding:14px;margin:4px 0 16px;border:1px solid #53616a;border-radius:12px;background:linear-gradient(120deg,#263640,#1b282e)}
+.account-summary-avatar{width:42px;height:42px;display:grid;place-items:center;border-radius:50%;background:#d8b36d;color:#182027;font-size:20px;font-weight:800}
+.account-summary>div{display:flex;flex-direction:column;gap:4px;min-width:0}
+.account-summary strong{font-size:12px;color:#f5f5f1;overflow-wrap:anywhere}
+.account-summary>div span{font-size:10px;color:#c5ced0}
+.auth-signout{color:#f4d7d3;background:#342629;border-color:#704b4c;font-weight:700;cursor:pointer}
+.auth-signout:hover{background:#4a3032}
