@@ -1,0 +1,11 @@
+{
+  "appId": "com.rijullabs.maviyo",
+  "appName": "Maviyo Music",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": false
+  }
+}
