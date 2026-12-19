@@ -123,12 +123,14 @@ const curatedPlaylists = [
 function phonkSearchUrl(track){return "https://music.youtube.com/search?q="+encodeURIComponent(track.title+" "+track.artist);}
 function youtubeEmbedFromUrl(url){try{const u=new URL(url);let id=null;if(u.hostname==="youtu.be"||u.hostname.endsWith(".youtu.be"))id=u.pathname.split("/").filter(Boolean).pop();else if(u.pathname.startsWith("/embed/")||u.pathname.startsWith("/shorts/"))id=u.pathname.split("/").filter(Boolean)[1]||null;else id=u.searchParams.get("v");return id&&/^[A-Za-z0-9_-]{11}$/.test(id)?"https://www.youtube.com/embed/"+id+"?autoplay=0&rel=0&playsinline=1":null;}catch{return null;}}
 function ensureMusicDetailsDialog(){let d=document.getElementById("phonk-details-dialog");if(!d){d=document.createElement("dialog");d.id="phonk-details-dialog";d.className="modal";d.innerHTML="<form method='dialog'><button class='modal-close' aria-label='Close'>×</button><span class='modal-kicker'>NOW PLAYING</span><h2 id='phonk-detail-title'></h2><p id='phonk-detail-artist'></p><p id='phonk-detail-credits'></p><p id='phonk-detail-note'></p><div class='phonk-player-wrap'><p class='eyebrow'>LISTEN HERE</p><iframe id='phonk-detail-player' title='Music player' width='100%' height='352' style='border:0;border-radius:12px' loading='lazy' allow='autoplay; clipboard-write; encrypted-media; fullscreen; picture-in-picture' allowfullscreen></iframe></div><a id='phonk-detail-link' class='modal-submit' target='_blank' rel='noopener noreferrer'></a></form>";document.body.append(d);}return d;}
-function showEmbeddedTrack(track,embed){const d=ensureMusicDetailsDialog();d.querySelector("#phonk-detail-title").textContent=track.title;d.querySelector("#phonk-detail-artist").textContent=track.artist+(track.album?" · "+track.album:"")+(track.year?" · "+track.year:"");d.querySelector("#phonk-detail-credits").textContent="Credits: "+(track.credits||"Artist credits from the release listing.");const f=d.querySelector("#phonk-detail-player"),playable=embed||youtubeEmbedFromUrl(track.url);f.hidden=!playable;if(playable)f.src=playable;else f.removeAttribute("src");d.querySelector("#phonk-detail-note").textContent=playable?"Playback is provided by the official streaming/video service; some services may require their own account or subscription.":"This release does not have an embeddable player here yet. Use the official listening link below.";const a=d.querySelector("#phonk-detail-link");a.href=track.url||("https://music.youtube.com/search?q="+encodeURIComponent(track.title+" "+track.artist));a.textContent="Open official listening page ↗";d.showModal();}
+function externalEmbedFromUrl(value){try{const u=new URL(value);const host=u.hostname.toLowerCase();if(host==='open.spotify.com'&&/^\/track\/[A-Za-z0-9]+/.test(u.pathname))return 'https://open.spotify.com/embed/track/'+u.pathname.split('/')[2]+'?utm_source=generator&theme=0';if(host==='youtube.com'||host.endsWith('.youtube.com')||host==='youtu.be')return youtubeEmbedFromUrl(value);return null;}catch{return null;}}
+function showEmbeddedTrack(track,embed){const d=ensureMusicDetailsDialog();d.querySelector("#phonk-detail-title").textContent=track.title;d.querySelector("#phonk-detail-artist").textContent=track.artist+(track.album?" · "+track.album:"")+(track.year?" · "+track.year:"");d.querySelector("#phonk-detail-credits").textContent="Credits: "+(track.credits||"Artist credits from the release listing.");const f=d.querySelector("#phonk-detail-player"),playable=embed||youtubeEmbedFromUrl(track.url||track.externalUrl);f.hidden=!playable;if(playable)f.src=playable;else f.removeAttribute("src");d.querySelector("#phonk-detail-note").textContent=playable?"Playback is provided by the official streaming/video service; some services may require their own account or subscription.":"This release does not have an embeddable player here yet. Use the official listening link below.";const a=d.querySelector("#phonk-detail-link");a.href=track.url||track.externalUrl||("https://music.youtube.com/search?q="+encodeURIComponent(track.title+" "+track.artist));a.textContent="Open official listening page ↗";d.showModal();}
 function openPhonkDetails(index){const track=viralPhonkTracks[index];if(!track)return;const embed=track.title==="MONTAGEM ALQUIMIA"?"https://www.youtube-nocookie.com/embed/w9diSR548YQ?autoplay=0&rel=0":"https://open.spotify.com/embed/playlist/4MWpwjbZ4i1giVF5l75bqv?utm_source=generator&theme=0";showEmbeddedTrack(track,embed);}
 function openCuratedDetails(collectionId,index){const col=curatedPlaylists.find(x=>x.id===collectionId),track=col?.tracks[index];if(!track)return;let embed=youtubeEmbedFromUrl(track.url);if(!embed&&col.id==="yabesh-ghaamchhaya")embed="https://www.youtube.com/embed/videoseries?list=OLAK5uy_np4irQUhmYgBbrQCMjvPbDpbxzdb3_DiM&index="+(index+1);else if(!embed&&col.id==="yabesh-singles")embed="https://www.youtube.com/embed/videoseries?list=UUXR00_5QcEleXwXloTNTv5A";else if(!embed&&col.id==="anuv-singles")embed="https://www.youtube.com/embed/videoseries?list=UUAfUh796DToiY2U3s7X_WTw";showEmbeddedTrack(track,embed);}
 
 // Imported audio is stored in IndexedDB so the library survives page reloads.
 const importedTracks = [];
+const externalTracks = (()=>{try{return JSON.parse(localStorage.getItem('maviyo-external-tracks')||'[]')}catch{return []}})();
 const cloudTracks = [];
 const cloudArtists = [];
 const cloudAlbums = [];
@@ -137,7 +139,7 @@ function openAudioDB(){return new Promise((resolve,reject)=>{const request=index
 async function saveImportedTrack(track,file){const db=await openAudioDB();return new Promise((resolve,reject)=>{const tx=db.transaction('tracks','readwrite');tx.objectStore('tracks').put({id:track.id,title:track.title,artist:track.artist,album:track.album,file});tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error);};});}
 async function loadImportedTracks(){try{const db=await openAudioDB();const rows=await new Promise((resolve,reject)=>{const req=db.transaction('tracks').objectStore('tracks').getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});db.close();rows.forEach(row=>importedTracks.push({...row,isVideo:row.file?.type?.startsWith('video/')||/\.mp4$/i.test(row.file?.name||''),duration:'0:00',audio:URL.createObjectURL(row.file),image:'local-art'}));}catch(error){console.warn('Could not restore local music library',error);}}
 async function deleteImportedTrack(id){const track=importedTracks.find(item=>item.id===id);if(!track)return;if(!await confirmInApp('Remove from your library?',`“${track.title}” will be removed from this browser and its saved playlists.`,'Remove track'))return;try{const db=await openAudioDB();await new Promise((resolve,reject)=>{const tx=db.transaction('tracks','readwrite');tx.objectStore('tracks').delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();}catch(error){toast('Could not remove this local track.');return;}if(track.audio)URL.revokeObjectURL(track.audio);importedTracks.splice(importedTracks.findIndex(item=>item.id===id),1);liked.delete(id);playlists.forEach(p=>p.tracks=p.tracks.filter(trackId=>trackId!==id));if(currentTrack?.id===id){audio.pause();audio.controls=false;audio.classList.remove('video-active');document.body.classList.remove('video-playing');audio.removeAttribute('src');audio.load();currentTrack=null;document.getElementById('now-title').textContent='Choose a track';document.getElementById('now-artist').textContent='Your next favorite is waiting';document.getElementById('now-cover').innerHTML=icon('music');}queue=allTracks();save();renderView();updateLikeButton();toast('Track removed from your local library.');}
-const allTracks = () => [...cloudTracks, ...importedTracks];
+const allTracks = () => [...cloudTracks, ...importedTracks, ...externalTracks];
 function makeMoodCover(seed) {
   const key=String(seed||"music").toLowerCase();
   const hash=[...key].reduce((n,ch)=>n+ch.charCodeAt(0),0);
@@ -226,7 +228,7 @@ function homeView() {
 function searchView(query='') {
   const q=query.trim().toLowerCase();
   const catalog=allTracks();
-  const matches=catalog.filter(t=>!q||`${t.title} ${t.artist} ${t.album}`.toLowerCase().includes(q));
+  const matches=catalog.filter(t=>!q||`${t.title} ${t.artist} ${t.album} ${t.genre||''} ${t.credits||''}`.toLowerCase().includes(q));
   const artists=[...new Map(matches.map(track=>[track.artist.toLowerCase(),track])).values()];
   const albums=[...new Map(matches.map(track=>[`${track.artist.toLowerCase()}::${track.album.toLowerCase()}`,track])).values()];
   const filters=['All','Songs','Artists','Albums'];
@@ -306,6 +308,7 @@ function setQueue(list,startTrack) {
 }
 function playTrack(track, options={}) {
   if(!track)return;
+  if(track.externalUrl){showEmbeddedTrack(track,externalEmbedFromUrl(track.externalUrl));return;}
   if(!options.keepQueue)setQueue(allTracks(),track);
   currentTrack=track;audio.controls=!!track.isVideo;audio.classList.toggle('video-active',!!track.isVideo);document.body.classList.toggle('video-playing',!!track.isVideo);audio.src=track.audio;audio.load();audio.play().then(()=>updatePlayer()).catch(()=>{updatePlayer();toast('Unable to play this track right now.');});
   document.getElementById('now-title').textContent=track.title;document.getElementById('now-artist').textContent=track.artist;
@@ -468,7 +471,10 @@ const savedVolume=Math.max(0,Math.min(100,Number(localStorage.getItem('maviyo-vo
 audio.addEventListener('error',()=>{if(currentTrack)toast('This audio file could not be loaded. Try another release.');});
 
 const uploadInput=document.getElementById('audio-upload');
-document.getElementById('upload-trigger')?.addEventListener('click',()=>uploadInput.click());
+document.getElementById('upload-trigger')?.addEventListener('click',()=>document.getElementById('add-song-dialog')?.showModal());
+document.getElementById('add-song-close')?.addEventListener('click',()=>document.getElementById('add-song-dialog')?.close());
+document.getElementById('browse-local-audio')?.addEventListener('click',()=>{document.getElementById('add-song-dialog')?.close();uploadInput.click();});
+document.getElementById('add-song-link-form')?.addEventListener('submit',event=>{event.preventDefault();const get=id=>document.getElementById(id).value.trim();const url=get('external-song-url'),embed=externalEmbedFromUrl(url);if(!embed){toast('Paste a valid Spotify track or YouTube video link.');return;}const track={id:'external-'+(crypto.randomUUID?.()||Date.now()),title:get('external-song-title'),artist:get('external-song-artist'),album:get('external-song-album')||get('external-song-genre')||'External link',genre:get('external-song-genre'),credits:get('external-song-credits'),externalUrl:url,source:url.includes('spotify.com')?'Spotify':'YouTube',duration:'—',image:get('external-song-cover')||'external-'+get('external-song-title')};externalTracks.unshift(track);try{localStorage.setItem('maviyo-external-tracks',JSON.stringify(externalTracks));}catch(error){toast('Could not save this link in this browser.');externalTracks.shift();return;}event.currentTarget.reset();document.getElementById('add-song-dialog').close();renderView();toast('Link added to your library. Select it to listen.');});
 document.getElementById('publish-trigger')?.addEventListener('click',publishRelease);
 uploadInput?.addEventListener('change',async event=>{
   const files=[...event.target.files].filter(file=>file.type.startsWith('audio/')||file.type==='video/mp4'||/\.(mp3|m4a|wav|ogg|flac|aac|mp4)$/i.test(file.name));
@@ -614,7 +620,8 @@ document.getElementById('publish-form')?.addEventListener('submit',async event=>
  if(!maviyoSupabase){toast('Supabase is not connected.');return;}
  const {data:{session}}=await maviyoSupabase.auth.getSession();if(!session){toast('Your session expired. Sign in again.');document.getElementById('publish-dialog').close();openAuthDialog();return;}
  const val=id=>document.getElementById(id).value.trim();
- const singleTitle=val('release-title'),albumTitle=val('release-album-title'),artist=val('release-artist'),credits=val('release-credits'),genre=val('release-genre'),description=val('release-description');
+ const singleTitle=val('release-title'),albumTitle=val('release-album-title'),artist=val('release-artist'),genre=val('release-genre'),description=val('release-description');
+ const credits=[['General credits',val('release-credits')],['Songwriters / composers',val('release-writers')],['Producers',val('release-producers')],['Vocalists / instrumentalists',val('release-performers')],['Mixer / engineer',val('release-engineer')],['Uploaded by / contributor',val('release-contributor')],['Rights / credit notes',val('release-rights-notes')]].filter(([,value])=>value).map(([label,value])=>label+': '+value).join('\n');
  const files=[...document.getElementById('publish-audio').files],coverFile=document.getElementById('publish-cover').files?.[0]||null;
  if(!files.length){toast('Choose at least one audio file or MP4 video.');return;}
  if(files.length===1&&!singleTitle&&!albumTitle){toast('Enter a track title or album title.');return;}
@@ -685,7 +692,7 @@ document.getElementById('publish-form')?.addEventListener('submit',async event=>
 async function loadPublicCatalog(){
   if(!maviyoSupabase)return;
   const [{data,error},{data:artistRows,error:artistError},{data:albumRows,error:albumError}]=await Promise.all([
-    maviyoSupabase.from('songs').select('id,title,artist_name,description,genre,album_id,audio_path,cover_path,duration_seconds,created_at').eq('published',true).order('created_at',{ascending:false}),
+    maviyoSupabase.from('songs').select('id,title,artist_name,description,genre,album_id,audio_path,cover_path,duration_seconds,credits,created_at').eq('published',true).order('created_at',{ascending:false}),
     maviyoSupabase.from('artists').select('id,artist_name,bio,avatar_url').order('created_at',{ascending:false}),
     maviyoSupabase.from('albums').select('id,title,description,cover_path,artist_id,created_at').eq('published',true).order('created_at',{ascending:false})
   ]);
@@ -700,7 +707,7 @@ async function loadPublicCatalog(){
   }));
   cloudTracks.splice(0,cloudTracks.length,...(data||[]).map(song=>{
     const album=cloudAlbums.find(item=>item.id===song.album_id);
-    return {id:song.id,title:song.title,artist:song.artist_name,album:album?.title||song.genre||'Single',albumId:song.album_id||null,duration:formatTime(song.duration_seconds||0),audio_path:song.audio_path,cover_path:song.cover_path,audio:maviyoSupabase.storage.from('maviyo-audio').getPublicUrl(song.audio_path).data.publicUrl,isVideo:/\.mp4$/i.test(song.audio_path||''),image:song.cover_path?maviyoSupabase.storage.from('maviyo-covers').getPublicUrl(song.cover_path).data.publicUrl:(album?.image||'cloud-art')};
+    return {id:song.id,title:song.title,artist:song.artist_name,album:album?.title||song.genre||'Single',albumId:song.album_id||null,duration:formatTime(song.duration_seconds||0),credits:song.credits||'',audio_path:song.audio_path,cover_path:song.cover_path,audio:maviyoSupabase.storage.from('maviyo-audio').getPublicUrl(song.audio_path).data.publicUrl,isVideo:/\.mp4$/i.test(song.audio_path||''),image:song.cover_path?maviyoSupabase.storage.from('maviyo-covers').getPublicUrl(song.cover_path).data.publicUrl:(album?.image||'cloud-art')};
   }));
 }
 function isMaviyoAdmin(user=window.maviyoCurrentUser){return (user?.email||'').toLowerCase()==='bimalirijul@gmail.com';}
