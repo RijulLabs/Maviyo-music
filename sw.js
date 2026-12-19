@@ -1,4 +1,4 @@
-const CACHE_NAME = "maviyo-shell-v1";
+const CACHE_NAME = "maviyo-shell-v2";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -43,7 +43,7 @@ self.addEventListener("fetch", event => {
   }
 
   event.respondWith(
-    caches.match(request).then(cached => {
+    caches.match(request, { ignoreSearch: true }).then(cached => {
       if (cached) return cached;
       return fetch(request).then(response => {
         if (response && response.ok && response.type === "basic") {
