@@ -37,6 +37,7 @@
       "package.json"
     ],
     "win": {
+      "publisherName": "RijulLabs",
       "target": [
         {
           "target": "nsis",
