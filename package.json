@@ -36,25 +36,14 @@
       "maviyo-icon.svg",
       "package.json"
     ],
-    "win": {
-      "publisherName": "RijulLabs",
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "artifactName": "Maviyo-Music-Setup.${ext}"
-    },
     "nsis": {
       "oneClick": false,
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": true,
       "createStartMenuShortcut": true,
       "shortcutName": "Maviyo Music"
-    }
+    },
+    "artifactName": "Maviyo-Music-Setup.${ext}"
   },
   "author": {
     "name": "RijulLabs",
