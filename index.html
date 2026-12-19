@@ -14,7 +14,7 @@
     <link rel="icon" type="image/svg+xml" href="./maviyo-icon.svg" />
     <link rel="apple-touch-icon" href="./maviyo-icon.svg" />
     <title>Maviyo Music — Your sound, your space</title>
-    <link rel="stylesheet" href="styles.css?v=20261219-16" />
+    <link rel="stylesheet" href="styles.css?v=20261219-17" />
   </head>
   <body>
   <dialog id="entry-choice-dialog" class="entry-choice-dialog" aria-labelledby="entry-choice-title">
@@ -169,7 +169,9 @@
         <div id="auth-username-wrap" hidden><label class="modal-input-label" for="auth-username">USERNAME</label><input id="auth-username" type="text" autocomplete="username" minlength="3" maxlength="24" placeholder="Choose a username"></div>
         <div id="auth-email-wrap"><label class="modal-input-label" for="auth-email">EMAIL ADDRESS</label><input id="auth-email" type="email" autocomplete="email" placeholder="you@example.com" required></div>
         <label class="modal-input-label" for="auth-password">PASSWORD</label><div class="auth-password-wrap"><input id="auth-password" type="password" autocomplete="current-password" minlength="8" placeholder="At least 8 characters" required><button type="button" id="auth-password-toggle" aria-label="Show password">Show</button></div>
+        <p id="auth-form-message" class="auth-form-message" role="status" aria-live="polite" hidden></p>
         <button class="auth-forgot" type="button" id="auth-forgot">Forgot password?</button>
+        <button class="auth-magic-link" type="button" id="auth-magic-link">Email me a sign-in link</button>
         <button class="modal-submit" id="auth-submit" type="submit">Sign in <span data-icon="arrow"></span></button>
       </form>
       <div id="auth-success" class="auth-success" hidden><div class="auth-success-icon">✓</div><h3 id="auth-success-title">You're all set</h3><p id="auth-success-copy"></p><button class="modal-submit" id="auth-success-close" type="button">Continue</button></div>
@@ -201,8 +203,8 @@
       <label class="rights-check"><input id="release-rights" type="checkbox" required><span>I own this recording or have permission from the rights holder to distribute it publicly.</span></label>
       <button class="modal-submit" id="publish-submit" type="submit">Publish release <span data-icon="arrow"></span></button>
     </form></dialog>
-    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script>
     <script src="supabase-config.js"></script>
-    <script src="app.js?v=20261219-16"></script>
+    <script src="app.js?v=20261219-17"></script>
   </body>
 </html>

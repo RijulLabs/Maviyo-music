@@ -679,3 +679,52 @@ input,select,textarea{color-scheme:dark}
   .play-button { width:28px; height:28px; }
   .toast,.queue-popover { bottom:calc(120px + env(safe-area-inset-bottom, 0px)); }
 }
+
+
+/* Account access: clearer mobile sign-in and visible authentication feedback. */
+.auth-form-message {
+  margin:10px 0 13px;
+  padding:10px 11px;
+  border:1px solid #e2a36a55;
+  border-radius:9px;
+  background:#6d3b241f;
+  color:#ffd3ab;
+  font-size:11px;
+  line-height:1.55;
+  overflow-wrap:anywhere;
+}
+.auth-form-message[data-kind="success"] {
+  border-color:#c8f16955;
+  background:#c8f16912;
+  color:#e1f5bd;
+}
+.auth-magic-link {
+  display:block;
+  width:100%;
+  border:0;
+  background:transparent;
+  color:#e1bd75;
+  padding:8px 4px;
+  margin:2px 0 4px;
+  text-align:center;
+  font-size:11px;
+  font-weight:700;
+  cursor:pointer;
+}
+.auth-magic-link:hover { color:#fff0c4; }
+.auth-magic-link[hidden] { display:none !important; }
+@media(max-width:760px) {
+  .auth-modal {
+    width:min(430px,calc(100vw - 22px));
+    max-width:calc(100vw - 22px);
+    max-height:calc(100dvh - 20px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));
+    overflow-y:auto;
+    overscroll-behavior:contain;
+    margin:auto;
+    padding:27px 20px calc(20px + env(safe-area-inset-bottom,0px));
+  }
+  .auth-modal #auth-form input { min-height:45px; font-size:16px; }
+  .auth-magic-link,.auth-forgot { min-height:36px; }
+  .account-chip { gap:5px; }
+  .account-chip>span:not(.avatar) { display:inline-flex !important; font-size:9px; }
+}

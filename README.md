@@ -51,3 +51,8 @@ Then visit `http://localhost:8000`.
 ## Android installation and Play Protect
 
 The downloadable APK is currently a sideloaded preview build. Play Protect may warn about apps installed outside Google Play, especially new or previously unscanned apps; do not turn off Play Protect to install it. For a public release with a more trusted distribution path, publish an Android App Bundle through Google Play and use Play App Signing. A developer display name or local APK signature by itself cannot guarantee that Play Protect will stop warning about a sideloaded app.
+
+
+## Account sign-in
+
+Maviyo supports email/password sign-in and an email sign-in link for existing accounts. Email confirmation and magic links depend on Supabase Auth email delivery and the project's configured redirect URL. The magic-link option opens the GitHub Pages site in a browser; password sign-in remains the direct route inside the installed Android app. If a confirmation or sign-in email does not arrive, check Supabase Auth email/SMTP settings and the spam folder.

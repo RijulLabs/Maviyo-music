@@ -609,15 +609,23 @@ document.querySelector('.profile-button')?.addEventListener('click',()=>document
 let maviyoAuthMode='signin';
 function setAuthMode(mode){
  maviyoAuthMode=mode;
- const signup=mode==='signup',recovery=mode==='recovery',username=document.getElementById('auth-username-wrap'),password=document.getElementById('auth-password'),forgot=document.getElementById('auth-forgot');
+ const signup=mode==='signup',recovery=mode==='recovery',username=document.getElementById('auth-username-wrap'),password=document.getElementById('auth-password'),forgot=document.getElementById('auth-forgot'),magicLink=document.getElementById('auth-magic-link');
  document.querySelectorAll('[data-auth-mode]').forEach(button=>button.classList.toggle('active',button.dataset.authMode===mode));
  username.hidden=!signup;document.getElementById('auth-username').required=signup;
  document.getElementById('auth-email-wrap').hidden=recovery;document.getElementById('auth-email').required=!recovery;
  document.getElementById('auth-tabs').hidden=recovery;password.autocomplete=signup||recovery?'new-password':'current-password';
- password.placeholder=recovery?'Enter your new password':'At least 8 characters';forgot.hidden=signup||recovery;
- document.getElementById('auth-submit').innerHTML=(signup?'Create account':'Sign in')+' '+icon('arrow');
+ password.placeholder=recovery?'Enter your new password':'At least 8 characters';forgot.hidden=signup||recovery;magicLink.hidden=signup||recovery;
+ const message=document.getElementById('auth-form-message');message.hidden=true;message.textContent='';
+ document.getElementById('auth-submit').innerHTML=(signup?'Create account':recovery?'Update password':'Sign in')+' '+icon('arrow');
  document.getElementById('auth-dialog-title').textContent=recovery?'Choose a new password':signup?'Join Maviyo':'Welcome back';
  document.getElementById('auth-dialog-copy').textContent=recovery?'Choose a strong password for your Maviyo account.':signup?'Create your account and keep your music close.':'Sign in to your music, playlists and releases.';
+}
+function showAuthMessage(message,kind='error'){
+ const box=document.getElementById('auth-form-message');
+ if(!box)return;
+ box.textContent=message;
+ box.dataset.kind=kind;
+ box.hidden=false;
 }
 function openAuthDialog(){
  const dialog=document.getElementById('auth-dialog'),user=window.maviyoCurrentUser,signedIn=!!user;
@@ -658,24 +666,63 @@ document.getElementById('auth-forgot')?.addEventListener('click',async()=>{
  document.getElementById('auth-success-copy').textContent='If an account exists for '+email+', you will receive a password reset link.';
 });
 document.getElementById('auth-form')?.addEventListener('submit',async event=>{
- event.preventDefault();if(!maviyoSupabase){toast('Account service is unavailable.');return;}
+ event.preventDefault();
+ if(!maviyoSupabase){showAuthMessage('Maviyo could not connect to its account service. Check your internet connection and reload the app.');return;}
  const email=document.getElementById('auth-email').value.trim(),password=document.getElementById('auth-password').value,submit=document.getElementById('auth-submit'),signup=maviyoAuthMode==='signup',recovery=maviyoAuthMode==='recovery',username=document.getElementById('auth-username').value.trim();
- if(signup&&!/^[a-zA-Z0-9_]{3,24}$/.test(username)){toast('Username must be 3–24 characters using letters, numbers or _.');return;}
+ if(signup&&!/^[a-zA-Z0-9_]{3,24}$/.test(username)){showAuthMessage('Username must be 3–24 characters using letters, numbers or _.');return;}
+ if(!email){showAuthMessage('Enter your email address.');document.getElementById('auth-email').focus();return;}
+ if(password.length<8){showAuthMessage('Your password must contain at least 8 characters.');document.getElementById('auth-password').focus();return;}
+ const message=document.getElementById('auth-form-message');message.hidden=true;message.textContent='';
  submit.disabled=true;submit.textContent=recovery?'Updating password…':signup?'Creating account…':'Signing in…';
  let result;
- try{result=recovery?await maviyoSupabase.auth.updateUser({password}):signup?await maviyoSupabase.auth.signUp({email,password,options:{data:{username,name:username}}}):await maviyoSupabase.auth.signInWithPassword({email,password});}
- catch(error){result={error};}
+ try{
+  result=recovery
+   ?await maviyoSupabase.auth.updateUser({password})
+   :signup
+    ?await maviyoSupabase.auth.signUp({email,password,options:{data:{username,name:username},emailRedirectTo:'https://rijullabs.github.io/Maviyo-music/'}})
+    :await maviyoSupabase.auth.signInWithPassword({email,password});
+ }catch(error){result={error};}
  submit.disabled=false;submit.innerHTML=(recovery?'Update password':signup?'Create account':'Sign in')+' '+icon('arrow');
- if(result.error){toast(result.error.message);return;}
+ if(result.error){
+  const raw=result.error.message||'Unknown account error.';
+  const lower=raw.toLowerCase();
+  const friendly=lower.includes('invalid login credentials')
+   ?'Email or password did not match. Check both, or use “Email me a sign-in link” if your account was created for passwordless email sign-in.'
+   :lower.includes('email not confirmed')
+    ?'Your email address is not verified yet. Open the confirmation email sent by Maviyo, then sign in again.'
+    :lower.includes('fetch')||lower.includes('network')
+     ?'Maviyo could not reach Supabase. Check your internet connection and try again.'
+     :raw;
+  showAuthMessage(friendly+' ('+raw+')');
+  return;
+ }
  if(recovery){document.getElementById('auth-dialog').close();toast('Your password has been updated.');return;}
  if(signup&&!result.data.session){
   document.getElementById('auth-form').hidden=true;document.getElementById('auth-success').hidden=false;
   document.getElementById('auth-success-title').textContent='Verify your email';
-  document.getElementById('auth-success-copy').textContent='We sent a verification email to '+email+'. Confirm it to finish creating your account.';
+  document.getElementById('auth-success-copy').textContent='A confirmation email should arrive at '+email+'. Open it to activate your account, then return and sign in. Check spam if it does not appear; email delivery must be enabled in Supabase.';
+ }else if(!result.data.session){
+  showAuthMessage('Supabase did not return an active session. Your email may need verification first. Check your inbox and then try again.');
  }else{
-  window.maviyoCurrentUser=result.data.user||result.data.session?.user||null;updateAccountLabel(window.maviyoCurrentUser);
+  window.maviyoCurrentUser=result.data.session.user;updateAccountLabel(window.maviyoCurrentUser);
   document.getElementById('auth-dialog').close();renderView();toast(signup?'Welcome to Maviyo!':'Welcome back!');
  }
+});
+document.getElementById('auth-magic-link')?.addEventListener('click',async()=>{
+ if(!maviyoSupabase){showAuthMessage('Maviyo could not connect to its account service. Check your internet connection and reload the app.');return;}
+ const email=document.getElementById('auth-email').value.trim(),button=document.getElementById('auth-magic-link');
+ if(!email){showAuthMessage('Enter your email address first.');document.getElementById('auth-email').focus();return;}
+ button.disabled=true;button.textContent='Sending sign-in link…';
+ const message=document.getElementById('auth-form-message');message.hidden=true;message.textContent='';
+ let result;
+ try{
+  result=await maviyoSupabase.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:'https://rijullabs.github.io/Maviyo-music/'}});
+ }catch(error){result={error};}
+ button.disabled=false;button.textContent='Email me a sign-in link';
+ if(result.error){showAuthMessage(result.error.message||'Could not send a sign-in link.');return;}
+ document.getElementById('auth-form').hidden=true;document.getElementById('auth-success').hidden=false;
+ document.getElementById('auth-success-title').textContent='Check your email';
+ document.getElementById('auth-success-copy').textContent='A secure sign-in link was requested for '+email+'. Open it in your browser to sign in to Maviyo. In the installed Android app, password sign-in is still the direct method.';
 });
 document.getElementById('report-form')?.addEventListener('submit',async event=>{
  event.preventDefault();if(!maviyoSupabase)return;
@@ -855,7 +902,7 @@ async function loadAdminReports(){
 }
 async function loadAdminReportCount(){if(!maviyoSupabase||!isMaviyoAdmin())return;const {count,error}=await maviyoSupabase.from('content_reports').select('id',{count:'exact',head:true}).eq('status','pending');if(!error)document.getElementById('admin-report-count').textContent=String(count||0);}
 document.getElementById('open-admin-reports')?.addEventListener('click',()=>{document.getElementById('admin-reports-dialog').showModal();loadAdminReports();});
-function updateAccountLabel(user){window.maviyoCurrentUser=user||null;const label=document.querySelector('.account-chip>span:nth-child(2)');if(label)label.textContent=user?.user_metadata?.username||user?.email?.split('@')[0]||'Account';const side=document.querySelector('.profile-name');if(side)side.textContent=user?.user_metadata?.username||user?.email?.split('@')[0]||'Guest';const avatar=document.querySelector('.account-chip .avatar');if(avatar)avatar.textContent=(user?.user_metadata?.username?.[0]||user?.email?.[0]||'M').toUpperCase();}
+function updateAccountLabel(user){window.maviyoCurrentUser=user||null;const label=document.querySelector('.account-chip>span:nth-child(2)');if(label)label.textContent=user?.user_metadata?.username||user?.email?.split('@')[0]||(user?'Account':'Sign in');const side=document.querySelector('.profile-name');if(side)side.textContent=user?.user_metadata?.username||user?.email?.split('@')[0]||'Guest';const avatar=document.querySelector('.account-chip .avatar');if(avatar)avatar.textContent=(user?.user_metadata?.username?.[0]||user?.email?.[0]||'M').toUpperCase();const chip=document.querySelector('.account-chip');if(chip)chip.setAttribute('aria-label',user?'Open account':'Sign in to Maviyo');}
 
 async function loadCloudPlaylists(){
   if(!maviyoSupabase)return;
