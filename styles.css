@@ -730,3 +730,6 @@ input,select,textarea{color-scheme:dark}
 }
 
 .row-download{display:inline-flex;align-items:center;justify-content:center;min-width:28px;min-height:29px;padding:4px 6px;border:1px solid #c8f16930;border-radius:7px;background:#c8f1690b;color:#c8f169;cursor:pointer}.row-download svg{width:15px;height:15px}.row-download.is-downloaded{color:#d8f5a5;border-color:#c8f16950;background:#c8f16912}@media(max-width:760px){.track-row .row-download{grid-column:auto;min-width:25px;min-height:26px;padding:3px}}
+
+/* The admin panel must respect the HTML hidden state. */
+.admin-access-note[hidden]{display:none!important}
