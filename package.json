@@ -43,7 +43,7 @@
           "arch": ["x64"]
         }
       ],
-      "artifactName": "Maviyo-Music-Setup.\${ext}"
+      "artifactName": "Maviyo-Music-Setup.${ext}"
     },
     "nsis": {
       "oneClick": false,
