@@ -136,8 +136,9 @@ const cloudArtists = [];
 const cloudAlbums = [];
 const DB_NAME='maviyo-audio-library';
 function openAudioDB(){return new Promise((resolve,reject)=>{const request=indexedDB.open(DB_NAME,1);request.onupgradeneeded=()=>request.result.createObjectStore('tracks',{keyPath:'id'});request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});}
-async function saveImportedTrack(track,file){const db=await openAudioDB();return new Promise((resolve,reject)=>{const tx=db.transaction('tracks','readwrite');tx.objectStore('tracks').put({id:track.id,title:track.title,artist:track.artist,album:track.album,file});tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error);};});}
-async function loadImportedTracks(){try{const db=await openAudioDB();const rows=await new Promise((resolve,reject)=>{const req=db.transaction('tracks').objectStore('tracks').getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});db.close();rows.forEach(row=>importedTracks.push({...row,isVideo:row.file?.type?.startsWith('video/')||/\.mp4$/i.test(row.file?.name||''),duration:'0:00',audio:URL.createObjectURL(row.file),image:'local-art'}));}catch(error){console.warn('Could not restore local music library',error);}}
+function readMediaDuration(file){return new Promise(resolve=>{const isVideo=file.type==='video/mp4'||/\.mp4$/i.test(file.name||'');const probe=document.createElement(isVideo?'video':'audio'),url=URL.createObjectURL(file);let finished=false;const done=value=>{if(finished)return;finished=true;probe.removeAttribute('src');probe.load?.();URL.revokeObjectURL(url);resolve(Number.isFinite(value)&&value>0?formatTime(value):'0:00');};probe.preload='metadata';probe.onloadedmetadata=()=>done(probe.duration);probe.onerror=()=>done(0);probe.src=url;setTimeout(()=>done(0),7000);});}
+async function saveImportedTrack(track,file){const db=await openAudioDB();return new Promise((resolve,reject)=>{const tx=db.transaction('tracks','readwrite');tx.objectStore('tracks').put({id:track.id,title:track.title,artist:track.artist,album:track.album,duration:track.duration,file});tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error);};});}
+async function loadImportedTracks(){try{const db=await openAudioDB();const rows=await new Promise((resolve,reject)=>{const req=db.transaction('tracks').objectStore('tracks').getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});db.close();for(const row of rows){const duration=row.duration||await readMediaDuration(row.file);importedTracks.push({...row,isVideo:row.file?.type?.startsWith('video/')||/\.mp4$/i.test(row.file?.name||''),duration,audio:URL.createObjectURL(row.file),image:'local-art'});}}catch(error){console.warn('Could not restore local music library',error);}}
 async function deleteImportedTrack(id){const track=importedTracks.find(item=>item.id===id);if(!track)return;if(!await confirmInApp('Remove from your library?',`“${track.title}” will be removed from this browser and its saved playlists.`,'Remove track'))return;try{const db=await openAudioDB();await new Promise((resolve,reject)=>{const tx=db.transaction('tracks','readwrite');tx.objectStore('tracks').delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();}catch(error){toast('Could not remove this local track.');return;}if(track.audio)URL.revokeObjectURL(track.audio);importedTracks.splice(importedTracks.findIndex(item=>item.id===id),1);liked.delete(id);playlists.forEach(p=>p.tracks=p.tracks.filter(trackId=>trackId!==id));if(currentTrack?.id===id){audio.pause();audio.controls=false;audio.classList.remove('video-active');document.body.classList.remove('video-playing');audio.removeAttribute('src');audio.load();currentTrack=null;document.getElementById('now-title').textContent='Choose a track';document.getElementById('now-artist').textContent='Your next favorite is waiting';document.getElementById('now-cover').innerHTML=icon('music');}queue=allTracks();save();renderView();updateLikeButton();toast('Track removed from your local library.');}
 const allTracks = () => [...cloudTracks, ...importedTracks];
 function makeMoodCover(seed) {
@@ -166,6 +167,7 @@ const stored = (key, fallback) => { try { const value=localStorage.getItem(key);
 let playlists = stored('maviyo-playlists', initialPlaylists);
 let liked = new Set(stored('maviyo-liked', []));
 let currentTrack = null, currentView = 'home', queue = allTracks(), queueIndex = 0, shuffled = false, repeatMode = 0, toastTimer, lastVolume = 1;
+let recentlyPlayed=(()=>{try{return JSON.parse(localStorage.getItem('maviyo-recently-played')||'[]').filter(id=>typeof id==='string').slice(0,20)}catch{return []}})();
 let searchType='All';
 const audio = document.getElementById('audio');
 const viewContainer = document.getElementById('view-container');
@@ -216,8 +218,10 @@ function homeView() {
   const catalog=allTracks();
   const recent=catalog.slice(0,6);
   const featured=catalog.slice(0,5);
+  const history=recentlyPlayed.map(id=>catalog.find(track=>track.id===id)).filter(Boolean).slice(0,6);
+  const historySection=history.length?section('Recently played',`<div class="section-action-row"><span>Your listening history on this device</span><button type="button" class="text-link" data-clear-recent>Clear history</button></div><div class="quick-grid">${history.map(quickCard).join('')}</div>`,''):'';
   const musicContent=catalog.length
-    ? `${section('Recently added',`<div class="quick-grid">${recent.map(quickCard).join('')}</div>`,'library')}
+    ? `${historySection}${section('Recently added',`<div class="quick-grid">${recent.map(quickCard).join('')}</div>`,'library')}
        ${section('Explore the catalog',`<div class="album-grid">${featured.map(trackCard).join('')}</div>`,'library')}`
     : `<section class="empty-library-home"><div class="empty-note-icon">${icon('headphones')}</div><p class="eyebrow">YOUR MUSIC STARTS HERE</p><h2>A home for every sound.</h2><p>There are no public releases yet. Upload music you own or have permission to share, and it can appear here for everyone.</p><button class="hero-cta" id="empty-upload">${icon('plus')} Add your first track</button><button class="text-link" id="empty-signin">Sign in to publish music</button></section>`;
   return `<div class="greeting-row"><div><p class="eyebrow">YOUR SOUND, YOUR SPACE</p><h1 class="page-title">Welcome to Maviyo</h1></div><span class="date-label">Music made personal</span></div>
@@ -259,7 +263,7 @@ function libraryView(filter='All') {
     ?`<div class="content-empty">${icon('music')}<h3>Your artists live here</h3><p>Play and like tracks to find more of your favorite artists.</p><button data-view="search">Explore music</button></div>`
     :`<div class="album-grid library-grid">${visible.map((p)=>`<article class="album-card" data-playlist="${p.id}"><div class="cover-wrap">${p.id==='liked'?'<div class="liked-cover-art library-liked-cover">'+icon('heart')+'</div>':`<img src="${imageUrl(p.id==='viral-phonk'?p.cover:(p.id==='liked'?'cover-liked':(p.cover?.startsWith('cover-')?p.cover:'playlist-'+p.name)),420)}" alt="" loading="lazy">`}<button class="cover-play" data-playlist="${p.id}" aria-label="Open ${escapeHtml(p.name)}">${icon('play')}</button></div><h3>${escapeHtml(p.name)}</h3><p>${p.id==='liked'?'Playlist':`${p.id==='viral-phonk'?viralPhonkTracks.length:(curatedPlaylists.find(c=>c.id===p.id)?.tracks.length??p.tracks.length)} songs`}</p></article>`).join('')}</div>${likedTracks.length?section('Liked tracks',`<div class="track-list">${likedTracks.slice(0,5).map((t,i)=>trackRow(t,i)).join('')}</div>`,''):`<div class="content-empty" style="margin-top:26px">${icon('heart')}<h3>Your next favorite is out there</h3><p>Tap the heart on any track to save it to your Liked Songs.</p><button data-view="search">Find something to love</button></div>`}`;
   const localAndLinked=[...importedTracks];
-  const importedSection=filter==='Artists'?'':section('Your uploaded music',localAndLinked.length?`<div class="track-list">${localAndLinked.map((track,index)=>trackRow(track,index)).join('')}</div>`:`<div class="content-empty"><h3>No imports or saved links yet</h3><p>Use Add music to paste a Spotify / YouTube link or upload audio from this device.</p></div>`);
+  const importedSection=filter==='Artists'?'':section('Your uploaded music',localAndLinked.length?`<div class="track-list">${localAndLinked.map((track,index)=>trackRow(track,index)).join('')}</div>`:`<div class="content-empty"><h3>No uploaded tracks yet</h3><p>Use Add music to upload audio or MP4 files from this device.</p></div>`);
   return `<div class="page-head"><div><p class="eyebrow">YOUR COLLECTION</p><h1 class="page-title">Your Library</h1></div><button class="hero-cta" id="new-playlist-library">${icon('plus')} Create playlist</button></div><div class="filter-pills">${['All','Playlists','Artists'].map(f=>`<button class="filter-pill ${filter===f?'active':''}" data-filter="${f}">${f}</button>`).join('')}</div>${contents}${importedSection}`;
 }
 function artistView(name){
@@ -309,6 +313,8 @@ function setQueue(list,startTrack) {
 }
 function playTrack(track, options={}) {
   if(!track)return;
+  recentlyPlayed=[track.id,...recentlyPlayed.filter(id=>id!==track.id)].slice(0,20);
+  try{localStorage.setItem('maviyo-recently-played',JSON.stringify(recentlyPlayed));}catch{}
   if(!options.keepQueue)setQueue(allTracks(),track);
   currentTrack=track;audio.controls=!!track.isVideo;audio.classList.toggle('video-active',!!track.isVideo);document.body.classList.toggle('video-playing',!!track.isVideo);audio.src=track.audio;audio.load();audio.play().then(()=>updatePlayer()).catch(()=>{updatePlayer();toast('Unable to play this track right now.');});
   document.getElementById('now-title').textContent=track.title;document.getElementById('now-artist').textContent=track.artist;
@@ -384,12 +390,17 @@ async function createPlaylist(name,isPublic=false) {
 }
 function showQueue() {
   document.querySelector('.queue-popover')?.remove();
-  const el=document.createElement('div');el.className='queue-popover';
-  el.innerHTML=`<h3>Up next</h3>${queue.slice(queueIndex+1).map((t,i)=>trackRow(t,i,false)).join('')||'<p style="font-size:11px;color:#9298a2">You’re all caught up.</p>'}`;
-  el.querySelectorAll('[data-play]').forEach(row=>row.addEventListener('click',()=>{const index=queue.findIndex(t=>t.id===row.dataset.play);if(index>=0){queueIndex=index;playTrack(queue[index],{keepQueue:true})}}));
+  const el=document.createElement('section');el.className='queue-popover';el.setAttribute('aria-label','Playback queue');
+  const current=currentTrack?`<div class="queue-current"><span class="queue-current-label">NOW PLAYING</span><strong>${escapeHtml(currentTrack.title)}</strong><small>${escapeHtml(currentTrack.artist)}</small></div>`:'<p class="queue-empty">Nothing is playing yet.</p>';
+  const upcoming=queue.slice(queueIndex+1);
+  el.innerHTML=`<div class="queue-heading"><div><span class="modal-kicker">YOUR SESSION</span><h3>Playback queue</h3></div><button type="button" class="queue-close" aria-label="Close queue">×</button></div>${current}<div class="queue-subhead"><strong>Up next</strong><button type="button" class="queue-clear" data-clear-queue>Clear queue</button></div><div class="queue-items">${upcoming.map((t,i)=>`<button class="queue-item" type="button" data-queue-track="${escapeHtml(t.id)}"><img src="${imageUrl(t.image,90)}" alt=""><span><strong>${escapeHtml(t.title)}</strong><small>${escapeHtml(t.artist)}</small></span><span class="queue-item-number">${i+1}</span></button>`).join('')||'<p class="queue-empty">You’re all caught up.</p>'}</div>`;
+  el.querySelector('.queue-close').addEventListener('click',()=>el.remove());
+  el.querySelector('[data-clear-queue]').addEventListener('click',()=>{queue=currentTrack?[currentTrack]:[];queueIndex=0;el.remove();toast('Up next has been cleared.');});
+  el.querySelectorAll('[data-queue-track]').forEach(row=>row.addEventListener('click',()=>{const index=queue.findIndex(t=>t.id===row.dataset.queueTrack);if(index>=0){queueIndex=index;playTrack(queue[index],{keepQueue:true});el.remove();}}));
   document.body.append(el);
 }
 function bindViewEvents() {
+  viewContainer.querySelectorAll('[data-clear-recent]').forEach(button=>button.addEventListener('click',()=>{recentlyPlayed=[];try{localStorage.removeItem('maviyo-recently-played')}catch{}renderView();toast('Listening history cleared.');}));
   viewContainer.querySelectorAll('[data-curated-details]').forEach(el=>{const open=()=>openCuratedDetails(el.dataset.curatedDetails,Number(el.dataset.curatedIndex));el.addEventListener('click',open);el.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open();}});});
   viewContainer.querySelectorAll('[data-phonk-details]').forEach(el=>{const open=()=>openPhonkDetails(Number(el.dataset.phonkDetails));el.addEventListener('click',open);el.addEventListener('keydown',event=>{if(event.key==='Enter'||event.key===' '){event.preventDefault();open();}});});
   viewContainer.querySelectorAll('[data-admin-delete]').forEach(el=>el.addEventListener('click',async event=>{event.preventDefault();event.stopPropagation();await deleteCloudTrack(el.dataset.adminDelete);}));
@@ -455,7 +466,7 @@ document.getElementById('add-track-form').addEventListener('submit',async(event)
 });
 document.getElementById('search-input').addEventListener('input',()=>{if(currentView!=='search')navigate('search');else renderView()});
 document.getElementById('search-input').addEventListener('keydown',(event)=>{if(event.key==='Escape'){event.target.value='';navigate('home')}});
-document.addEventListener('keydown',(event)=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){event.preventDefault();navigate('search')}if(event.code==='Space'&&!['INPUT','TEXTAREA','BUTTON'].includes(document.activeElement.tagName)){event.preventDefault();togglePlay()}if(event.key==='ArrowRight'&&currentTrack&&audio.duration){audio.currentTime=Math.min(audio.duration,audio.currentTime+5)}if(event.key==='ArrowLeft'&&currentTrack){audio.currentTime=Math.max(0,audio.currentTime-5)}});
+document.addEventListener('keydown',(event)=>{if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){event.preventDefault();navigate('search')}if(event.code==='Space'&&!['INPUT','TEXTAREA','BUTTON','SELECT'].includes(document.activeElement.tagName)){event.preventDefault();togglePlay()}if(event.key==='ArrowRight'&&currentTrack&&audio.duration&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){audio.currentTime=Math.min(audio.duration,audio.currentTime+5)}if(event.key==='ArrowLeft'&&currentTrack&&!['INPUT','TEXTAREA'].includes(document.activeElement.tagName)){audio.currentTime=Math.max(0,audio.currentTime-5)}});
 document.getElementById('play-button').addEventListener('click',togglePlay);
 document.getElementById('next-button').addEventListener('click',nextTrack);
 document.getElementById('previous-button').addEventListener('click',previousTrack);
@@ -482,7 +493,8 @@ uploadInput?.addEventListener('change',async event=>{
     const id=`local-${crypto.randomUUID?crypto.randomUUID():Date.now()+'-'+Math.random().toString(36).slice(2)}`;
     const cleanName=file.name.split(/[\\/]/).pop();
     const title=cleanName.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim()||'Untitled track';
-    const track={id,title,artist:'Your uploads',album:file.webkitRelativePath?.split('/').slice(-2,-1)[0]||'Local music',duration:'0:00',isVideo:file.type==='video/mp4'||/\.mp4$/i.test(file.name),audio:URL.createObjectURL(file),image:'local-art'};
+    const duration=await readMediaDuration(file);
+    const track={id,title,artist:'Your uploads',album:file.webkitRelativePath?.split('/').slice(-2,-1)[0]||'Local music',duration,isVideo:file.type==='video/mp4'||/\.mp4$/i.test(file.name),audio:URL.createObjectURL(file),image:'local-art'};
     try{await saveImportedTrack(track,file);importedTracks.push(track);added++;}catch(error){console.error(error);}
   }
   queue=allTracks();renderView();toast(`Imported ${added} of ${files.length} tracks. Your library is saved in this browser.`);event.target.value='';
