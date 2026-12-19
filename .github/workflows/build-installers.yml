@@ -16,6 +16,11 @@ jobs:
   android-apk:
     name: Build Android APK
     runs-on: ubuntu-latest
+    env:
+      ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+      ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+      ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+      ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
     steps:
       - name: Check out repository
         uses: actions/checkout@v4
@@ -79,19 +84,59 @@ jobs:
           text = text.replace("</application>", service + "\n    </application>", 1)
           manifest.write_text(text)
           PY
-      - name: Sync and build debug APK
+      - name: Sync and build Android APK
         shell: bash
         run: |
           npx cap sync android
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk ../MaviyoMusic.apk
+
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_ALIAS" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
+            echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > app/maviyo-release-key.jks
+            export ANDROID_KEYSTORE_FILE="$PWD/app/maviyo-release-key.jks"
+            python - <<'PY'
+          import os
+          from pathlib import Path
+          gradle = Path("app/build.gradle")
+          source = gradle.read_text()
+          signing = """
+              signingConfigs {
+                  release {
+                      storeFile file(System.getenv("ANDROID_KEYSTORE_FILE"))
+                      storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                      keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                      keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+                  }
+              }
+          """
+          source = source.replace("android {", "android {\n" + signing, 1)
+          marker = "buildTypes {"
+          if marker not in source:
+              raise SystemExit("Could not find Android buildTypes block; refusing to make an unsigned release.")
+          source = source.replace(marker, marker + """
+                  release {
+                      signingConfig signingConfigs.release
+                  }
+          """, 1)
+          gradle.write_text(source)
+          PY
+            ./gradlew assembleRelease --no-daemon
+            cp app/build/outputs/apk/release/app-release.apk ../MaviyoMusic.apk
+            echo "release-signed" > ../android-signing-status.txt
+            rm -f app/maviyo-release-key.jks
+          else
+            echo "::warning::Android release-signing secrets are not configured. Building a debug-signed preview APK."
+            ./gradlew assembleDebug --no-daemon
+            cp app/build/outputs/apk/debug/app-debug.apk ../MaviyoMusic.apk
+            echo "debug-signed preview (release key not configured)" > ../android-signing-status.txt
+          fi
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: maviyo-android-apk
-          path: MaviyoMusic.apk
+          path: |
+            MaviyoMusic.apk
+            android-signing-status.txt
           if-no-files-found: error
           retention-days: 14
 
@@ -131,6 +176,14 @@ jobs:
         with:
           name: maviyo-android-apk
           path: dist
+      - name: Set Android signing status
+        shell: bash
+        run: |
+          if [ -f dist/android-signing-status.txt ]; then
+            echo "ANDROID_SIGNING_STATUS=$(cat dist/android-signing-status.txt)" >> "$GITHUB_ENV"
+          else
+            echo "ANDROID_SIGNING_STATUS=unknown" >> "$GITHUB_ENV"
+          fi
       - name: Download Windows installer
         uses: actions/download-artifact@v4
         with:
@@ -150,7 +203,7 @@ jobs:
           body: |
             Latest Android APK and Windows installer for Maviyo Music.
 
-            Android package: debug-signed APK preview.
+            Android package: ${{ env.ANDROID_SIGNING_STATUS }}.
             Windows publisher metadata: RijulLabs.
             If a valid Windows code-signing certificate is configured in repository secrets, the installer is signed; otherwise it remains unsigned.
             SHA-256 checksums are included in SHA256SUMS.txt to verify downloaded files.
