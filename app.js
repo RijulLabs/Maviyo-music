@@ -138,12 +138,15 @@ const cloudAlbums = [];
 const DB_NAME='maviyo-audio-library';
 function openAudioDB(){return new Promise((resolve,reject)=>{const request=indexedDB.open(DB_NAME,2);request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains('tracks'))db.createObjectStore('tracks',{keyPath:'id'});if(!db.objectStoreNames.contains('downloads'))db.createObjectStore('downloads',{keyPath:'id'});};request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);});}
 const offlineTracks=[];
-async function saveOfflineDownload(track,file){const db=await openAudioDB();return new Promise((resolve,reject)=>{const tx=db.transaction('downloads','readwrite');tx.objectStore('downloads').put({id:track.id,title:track.title,artist:track.artist,album:track.album,duration:track.duration,image:track.image,audio_path:track.audio_path,rightsConfirmed:true,file});tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error);};});}
-async function loadOfflineDownloads(){try{const db=await openAudioDB();const rows=await new Promise((resolve,reject)=>{const req=db.transaction('downloads').objectStore('downloads').getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});db.close();for(const row of rows){if(!row.file)continue;const u=URL.createObjectURL(row.file);offlineTracks.push({...row,audio:u,offlineAudio:u,offline:true,downloadAllowed:row.rightsConfirmed===true});}}catch(error){console.warn('Could not restore offline downloads:',error);}}
+async function saveOfflineDownload(track,file){if(!(file instanceof Blob)||!file.size)throw new Error('The audio file is empty or invalid.');const db=await openAudioDB();return new Promise((resolve,reject)=>{const tx=db.transaction('downloads','readwrite');tx.objectStore('downloads').put({id:track.id,title:track.title,artist:track.artist,album:track.album,duration:track.duration,image:track.image,audio_path:track.audio_path,rightsConfirmed:true,file,fileSize:file.size,downloadedAt:new Date().toISOString(),downloadStatus:'complete',metadataVersion:2});tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error||new Error('Could not save the download.'));};tx.onabort=()=>{db.close();reject(tx.error||new Error('Download storage transaction was cancelled.'));};});}
+async function loadOfflineDownloads(){try{const db=await openAudioDB();const rows=await new Promise((resolve,reject)=>{const req=db.transaction('downloads').objectStore('downloads').getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});db.close();for(const row of rows){if(!row?.id||!(row.file instanceof Blob)||!row.file.size)continue;const existing=offlineTracks.findIndex(item=>item.id===row.id);if(existing>=0&&offlineTracks[existing].audio)URL.revokeObjectURL(offlineTracks[existing].audio);const u=URL.createObjectURL(row.file);const restored={...row,audio:u,offlineAudio:u,offline:true,downloadAllowed:row.rightsConfirmed===true};if(existing>=0)offlineTracks.splice(existing,1,restored);else offlineTracks.push(restored);}}catch(error){console.warn('Could not restore offline downloads:',error);}}
 function readMediaDuration(file){return new Promise(resolve=>{const isVideo=file.type==='video/mp4'||/\.mp4$/i.test(file.name||'');const probe=document.createElement(isVideo?'video':'audio'),url=URL.createObjectURL(file);let finished=false;const done=value=>{if(finished)return;finished=true;probe.removeAttribute('src');probe.load?.();URL.revokeObjectURL(url);resolve(Number.isFinite(value)&&value>0?formatTime(value):'0:00');};probe.preload='metadata';probe.onloadedmetadata=()=>done(probe.duration);probe.onerror=()=>done(0);probe.src=url;setTimeout(()=>done(0),7000);});}
 async function saveImportedTrack(track,file){const db=await openAudioDB();return new Promise((resolve,reject)=>{const tx=db.transaction('tracks','readwrite');tx.objectStore('tracks').put({id:track.id,title:track.title,artist:track.artist,album:track.album,duration:track.duration,file});tx.oncomplete=()=>{db.close();resolve();};tx.onerror=()=>{db.close();reject(tx.error);};});}
 async function loadImportedTracks(){try{const db=await openAudioDB();const rows=await new Promise((resolve,reject)=>{const req=db.transaction('tracks').objectStore('tracks').getAll();req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});db.close();for(const row of rows){const duration=row.duration||await readMediaDuration(row.file);importedTracks.push({...row,isVideo:row.file?.type?.startsWith('video/')||/\.mp4$/i.test(row.file?.name||''),duration,audio:URL.createObjectURL(row.file),image:'local-art'});}}catch(error){console.warn('Could not restore local music library',error);}}
 async function deleteImportedTrack(id){const track=importedTracks.find(item=>item.id===id);if(!track)return;if(!await confirmInApp('Remove from your library?',`“${track.title}” will be removed from this browser and its saved playlists.`,'Remove track'))return;try{const db=await openAudioDB();await new Promise((resolve,reject)=>{const tx=db.transaction('tracks','readwrite');tx.objectStore('tracks').delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();}catch(error){toast('Could not remove this local track.');return;}if(track.audio)URL.revokeObjectURL(track.audio);importedTracks.splice(importedTracks.findIndex(item=>item.id===id),1);liked.delete(id);playlists.forEach(p=>p.tracks=p.tracks.filter(trackId=>trackId!==id));if(currentTrack?.id===id){audio.pause();audio.controls=false;audio.classList.remove('video-active');document.body.classList.remove('video-playing');audio.removeAttribute('src');audio.load();currentTrack=null;document.getElementById('now-title').textContent='Choose a track';document.getElementById('now-artist').textContent='Your next favorite is waiting';document.getElementById('now-cover').innerHTML=icon('music');}queue=allTracks();save();renderView();updateLikeButton();toast('Track removed from your local library.');}
+const CATALOG_CACHE_KEY='maviyo-public-catalog-v2';
+function restoreCachedCatalog(){try{const cached=JSON.parse(localStorage.getItem(CATALOG_CACHE_KEY)||'[]');if(!Array.isArray(cached)||!cached.length)return;cloudTracks.splice(0,cloudTracks.length,...cached.filter(item=>item&&item.id&&item.title&&item.audio).map(item=>{const saved=offlineTracks.find(row=>row.id===item.id);return {...item,offlineAudio:saved?.offlineAudio||null};}));}catch(error){console.warn('Could not restore cached catalog metadata:',error);}}
+function cachePublicCatalog(){try{localStorage.setItem(CATALOG_CACHE_KEY,JSON.stringify(cloudTracks.map(({id,title,artist,album,albumId,duration,credits,audio_path,cover_path,downloadAllowed,audio,isVideo,image})=>({id,title,artist,album,albumId,duration,credits,audio_path,cover_path,downloadAllowed,audio,isVideo,image}))));}catch(error){console.warn('Catalog cache could not be updated:',error);}}
 const allTracks = () => [...cloudTracks, ...importedTracks, ...offlineTracks.filter(saved=>!cloudTracks.some(track=>track.id===saved.id))];
 function makeMoodCover(seed) {
   const key=String(seed||"music").toLowerCase();
@@ -859,14 +862,23 @@ document.getElementById('publish-form')?.addEventListener('submit',async event=>
  }finally{submit.disabled=false;submit.textContent='Publish music';}
 });
 
+const activeOfflineDownloads=new Set();
 async function downloadTrackForOffline(id,button){
  const track=cloudTracks.find(item=>item.id===id)||offlineTracks.find(item=>item.id===id);
  if(!track||track.downloadAllowed!==true){toast('This recording is not marked as approved for offline distribution.');return;}
- if(track.offlineAudio){toast('This song is already saved for offline listening.');return;}
+ if(track.offlineAudio||offlineTracks.some(item=>item.id===id)){toast('This song is already saved for offline listening.');return;}
+ if(activeOfflineDownloads.has(id))return;
  if(!navigator.onLine){toast('Connect to the internet to download this song first.');return;}
- if(button){button.disabled=true;button.title='Downloading…';button.textContent='…';}
- try{const response=await fetch(track.audio,{mode:'cors',cache:'no-store'});if(!response.ok)throw new Error('Download request failed ('+response.status+').');const file=await response.blob();if(!file.size)throw new Error('The downloaded audio file was empty.');await saveOfflineDownload(track,file);const u=URL.createObjectURL(file);const saved={id:track.id,title:track.title,artist:track.artist,album:track.album,duration:track.duration,image:track.image,audio_path:track.audio_path,rightsConfirmed:true,file,audio:u,offlineAudio:u,offline:true,downloadAllowed:true};offlineTracks.push(saved);track.offlineAudio=u;toast('Saved “'+track.title+'” for offline listening.');renderView();}
- catch(error){console.warn('Offline download failed:',error);toast('Could not save this song: '+(error.message||'check connection and storage permissions.'));if(button){button.disabled=false;button.title='Download for offline listening';button.innerHTML=icon('download');}}
+ activeOfflineDownloads.add(id);if(button){button.disabled=true;button.title='Downloading…';button.textContent='0%';}
+ try{
+  const response=await fetch(track.audio,{mode:'cors',cache:'no-store'});if(!response.ok)throw new Error('Download request failed ('+response.status+').');
+  let file;if(response.body?.getReader){const reader=response.body.getReader(),chunks=[];let received=0;const total=Number(response.headers.get('content-length'))||0;while(true){const part=await reader.read();if(part.done)break;chunks.push(part.value);received+=part.value.byteLength;if(button&&total)button.textContent=Math.min(99,Math.floor(received/total*100))+'%';}file=new Blob(chunks,{type:response.headers.get('content-type')||'audio/mpeg'});}else file=await response.blob();
+  if(!file.size)throw new Error('The downloaded audio file was empty.');
+  await saveOfflineDownload(track,file);
+  const db=await openAudioDB();const verified=await new Promise((resolve,reject)=>{const req=db.transaction('downloads').objectStore('downloads').get(id);req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error);});db.close();if(!verified?.file||verified.file.size!==file.size)throw new Error('Saved audio verification failed.');
+  const u=URL.createObjectURL(file);const saved={...track,rightsConfirmed:true,file,fileSize:file.size,downloadedAt:new Date().toISOString(),audio:u,offlineAudio:u,offline:true,downloadAllowed:true};offlineTracks.push(saved);track.offlineAudio=u;toast('Saved “'+track.title+'” for offline listening.');renderView();
+ }catch(error){console.warn('Offline download failed:',error);toast('Could not save this song: '+(error.message||'check connection and storage permissions.'));if(button){button.disabled=false;button.title='Download for offline listening';button.innerHTML=icon('download');}}
+ finally{activeOfflineDownloads.delete(id);}
 }
 async function removeOfflineDownload(id){
  const index=offlineTracks.findIndex(item=>item.id===id),saved=offlineTracks[index],cloud=cloudTracks.find(item=>item.id===id);if(!saved){toast('Offline copy not found on this device.');return;}
@@ -874,26 +886,34 @@ async function removeOfflineDownload(id){
  try{const db=await openAudioDB();await new Promise((resolve,reject)=>{const tx=db.transaction('downloads','readwrite');tx.objectStore('downloads').delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();}catch(error){toast('Could not remove offline copy.');return;}
  if(cloud)cloud.offlineAudio=null;if(saved.audio)URL.revokeObjectURL(saved.audio);offlineTracks.splice(index,1);queue=allTracks();renderView();updateLikeButton();toast('Offline copy removed from this device.');
 }
+let publicCatalogRequest=0;
 async function loadPublicCatalog(){
   if(!maviyoSupabase)return;
+  const requestId=++publicCatalogRequest;
   const [{data,error},{data:artistRows,error:artistError},{data:albumRows,error:albumError}]=await Promise.all([
     maviyoSupabase.from('songs').select('id,title,artist_name,description,genre,album_id,audio_path,cover_path,duration_seconds,credits,rights_confirmed,created_at').eq('published',true).order('created_at',{ascending:false}),
     maviyoSupabase.from('artists').select('id,artist_name,bio,avatar_url').order('created_at',{ascending:false}),
     maviyoSupabase.from('albums').select('id,title,description,cover_path,artist_id,created_at').eq('published',true).order('created_at',{ascending:false})
   ]);
-  if(error){console.warn('Public catalog unavailable:',error.message);return;}
-  if(artistError)console.warn('Artist profiles unavailable:',artistError.message);
-  if(albumError)console.warn('Album catalog unavailable:',albumError.message);
-  cloudArtists.splice(0,cloudArtists.length,...(artistRows||[]));
-  cloudAlbums.splice(0,cloudAlbums.length,...(albumRows||[]).map(album=>{
+  if(requestId!==publicCatalogRequest)return;
+  if(error){console.warn('Public catalog unavailable; keeping the last successful catalog:',error.message);return;}
+  if(!Array.isArray(data)){console.warn('Public catalog returned an invalid response; keeping the previous catalog.');return;}
+  if(data.length===0&&cloudTracks.length){console.warn('Public catalog returned zero songs; preserving the last known catalog instead of clearing it.');return;}
+  if(!artistError&&Array.isArray(artistRows))cloudArtists.splice(0,cloudArtists.length,...artistRows);
+  else if(artistError)console.warn('Artist profiles unavailable; keeping previous artist data:',artistError.message);
+  if(!albumError&&Array.isArray(albumRows))cloudAlbums.splice(0,cloudAlbums.length,...albumRows.map(album=>{
     const artist=cloudArtists.find(item=>item.id===album.artist_id);
     const cover=album.cover_path?maviyoSupabase.storage.from('maviyo-covers').getPublicUrl(album.cover_path).data.publicUrl:'cloud-art';
-    return {id:album.id,title:album.title,description:album.description,artist:artist?.artist_name||'Unknown artist',image:cover,trackCount:(data||[]).filter(song=>song.album_id===album.id).length};
+    return {id:album.id,title:album.title,description:album.description,artist:artist?.artist_name||'Unknown artist',image:cover,trackCount:data.filter(song=>song.album_id===album.id).length};
   }));
-  cloudTracks.splice(0,cloudTracks.length,...(data||[]).map(song=>{
+  else if(albumError)console.warn('Album catalog unavailable; keeping previous album data:',albumError.message);
+  const nextTracks=data.map(song=>{
     const album=cloudAlbums.find(item=>item.id===song.album_id);
-    const saved=offlineTracks.find(item=>item.id===song.id);return {id:song.id,title:song.title,artist:song.artist_name,album:album?.title||song.genre||'Single',albumId:song.album_id||null,duration:formatTime(song.duration_seconds||0),credits:song.credits||'',audio_path:song.audio_path,cover_path:song.cover_path,downloadAllowed:song.rights_confirmed===true,offlineAudio:saved?.offlineAudio||null,audio:maviyoSupabase.storage.from('maviyo-audio').getPublicUrl(song.audio_path).data.publicUrl,isVideo:/\.mp4$/i.test(song.audio_path||''),image:song.cover_path?maviyoSupabase.storage.from('maviyo-covers').getPublicUrl(song.cover_path).data.publicUrl:(album?.image||'cloud-art')};
-  }));
+    const saved=offlineTracks.find(item=>item.id===song.id);
+    return {id:song.id,title:song.title,artist:song.artist_name,album:album?.title||song.genre||'Single',albumId:song.album_id||null,duration:formatTime(song.duration_seconds||0),credits:song.credits||'',audio_path:song.audio_path,cover_path:song.cover_path,downloadAllowed:song.rights_confirmed===true,offlineAudio:saved?.offlineAudio||null,audio:maviyoSupabase.storage.from('maviyo-audio').getPublicUrl(song.audio_path).data.publicUrl,isVideo:/\.mp4$/i.test(song.audio_path||''),image:song.cover_path?maviyoSupabase.storage.from('maviyo-covers').getPublicUrl(song.cover_path).data.publicUrl:(album?.image||'cloud-art')};
+  });
+  const unique=new Map(nextTracks.filter(track=>track.id&&track.audio).map(track=>[track.id,track]));
+  if(unique.size||!cloudTracks.length){cloudTracks.splice(0,cloudTracks.length,...unique.values());cachePublicCatalog();}
 }
 function isMaviyoAdmin(user=window.maviyoCurrentUser){return (user?.email||'').toLowerCase()==='bimalirijul@gmail.com';}
 async function deleteCloudTrack(id){
@@ -982,7 +1002,7 @@ async function loadCloudLikes(){
   const likedPlaylist=playlists.find(p=>p.id==='liked');if(likedPlaylist)likedPlaylist.tracks=[...new Set([...likedPlaylist.tracks,...liked])];
   save();updateLikeButton();if(currentView==='library'||currentView==='playlist:liked')renderView();
 }
-loadOfflineDownloads().then(()=>Promise.allSettled([loadImportedTracks(),loadPublicCatalog(),loadCloudLikes(),loadCloudPlaylists()])).then(async()=>{await removeLegacyPlaylist();const validIds=new Set(allTracks().map(track=>track.id));liked=new Set([...liked].filter(id=>validIds.has(id)));const likedPlaylist=playlists.find(item=>item.id==='liked');if(likedPlaylist)likedPlaylist.tracks=[...liked];queue=allTracks();save();renderView();updateLikeButton();refreshAccount();const sharedId=new URLSearchParams(location.search).get('playlist');if(sharedId)loadSharedPlaylist(sharedId);});
+loadOfflineDownloads().then(()=>{restoreCachedCatalog();queue=allTracks();renderView();return Promise.allSettled([loadImportedTracks(),loadPublicCatalog(),loadCloudLikes(),loadCloudPlaylists()]);}).then(async()=>{await removeLegacyPlaylist();const likedPlaylist=playlists.find(item=>item.id==='liked');if(likedPlaylist)likedPlaylist.tracks=[...new Set([...likedPlaylist.tracks,...liked])];queue=allTracks();save();renderView();updateLikeButton();refreshAccount();const sharedId=new URLSearchParams(location.search).get('playlist');if(sharedId)loadSharedPlaylist(sharedId);});
 function openTrackCredits(track){const dialog=document.getElementById('track-credits-dialog');if(!dialog)return;document.getElementById('track-credits-title').textContent=track.title+' · Credits';document.getElementById('track-credits-artist').textContent=track.artist+(track.album?' · '+track.album:'');document.getElementById('track-credits-body').textContent=track.credits||'No detailed credits were provided for this release.';dialog.showModal();}
 document.getElementById('track-credits-close')?.addEventListener('click',()=>document.getElementById('track-credits-dialog').close());
 
