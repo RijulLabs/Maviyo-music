@@ -10,6 +10,10 @@ The latest Android APK and Windows setup installer are published in the [Maviyo 
 - **Windows:** download `Maviyo-Music-Setup.exe` and follow the setup prompts. The current x64 installer is unsigned.
 - **Browser install:** on supported browsers, use **Install app** or the browser's install / Add to Home Screen option.
 
+## Offline and installable web app
+
+The site includes a web app manifest and service worker. The app shell is cached so the interface can reopen offline; sign-in, cloud catalog data, and remote music streaming still need an internet connection. Cache versions are bumped when the app shell changes.
+
 ## Background playback
 
 - The Android app registers a native media playback foreground service and media session. It provides a playback notification with previous, play/pause, and next controls while the app is playing music.
