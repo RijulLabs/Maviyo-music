@@ -578,7 +578,7 @@ function publishRelease(){
  if(!maviyoSupabase){toast('Supabase is not connected.');return;}
  maviyoSupabase.auth.getSession().then(({data:{session}})=>{
   if(!session){toast('Sign in to publish your music.');openAuthDialog();return;}
-  const form=document.getElementById('publish-form');form.reset();
+  const form=document.getElementById('publish-form');if(!form){toast('Publishing form is missing. Please refresh the page.');return;}form.reset();
   document.getElementById('cover-preview').innerHTML='<span>♪</span>';
   document.getElementById('audio-file-name').textContent='Select one track or multiple tracks for an album · max 50 MB each';
   document.getElementById('cover-file-name').textContent='Optional · JPG, PNG or WebP';
@@ -661,7 +661,7 @@ document.getElementById('publish-form')?.addEventListener('submit',async event=>
    const inserted=await maviyoSupabase.from('songs').insert({id:songId,uploader_id:session.user.id,artist_id:artistId,album_id:albumId,title,artist_name:artist,description,genre,audio_path:audioPath,cover_path:coverPath,duration_seconds:durationSeconds,credits,rights_confirmed:true,published:true});
    if(inserted.error)throw inserted.error;createdSongIds.push(songId);
   }
-  document.getElementById('publish-dialog').close();publishForm.reset();document.getElementById('cover-preview').innerHTML='<span>♪</span>';
+  document.getElementById('publish-dialog').close();publishForm?.reset();document.getElementById('cover-preview').innerHTML='<span>♪</span>';
   publishStage='refreshing music catalog';
   await loadPublicCatalog();queue=allTracks();renderView();toast(albumTitle?`“${albumTitle}” published with ${files.length} ${files.length===1?'track':'tracks'}!`:`“${singleTitle}” is live on Maviyo Music!`);
  }catch(error){
