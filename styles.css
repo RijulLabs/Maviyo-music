@@ -733,3 +733,7 @@ input,select,textarea{color-scheme:dark}
 
 /* The admin panel must respect the HTML hidden state. */
 .admin-access-note[hidden]{display:none!important}
+
+/* App Installation is a dedicated item at the bottom of the sidebar navigation. */
+.app-installation-nav{margin-top:14px;border-top:1px solid rgba(255,255,255,.07);padding-top:13px!important;color:#c8f169!important}
+.app-installation-nav .nav-icon{color:#c8f169}
