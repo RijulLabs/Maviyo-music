@@ -1,0 +1,141 @@
+name: Build Maviyo installers
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  android-apk:
+    name: Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+      - name: Install Android SDK platform
+        run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
+      - name: Install JavaScript dependencies
+        run: npm install --no-audit --no-fund --ignore-scripts
+      - name: Prepare Capacitor web bundle
+        shell: bash
+        run: |
+          mkdir -p www
+          cp index.html app.js styles.css supabase-config.js manifest.webmanifest sw.js maviyo-icon.svg www/
+      - name: Create Android project
+        run: npx cap add android
+      - name: Add native background playback service
+        shell: bash
+        run: |
+          JAVA_DIR="android/app/src/main/java/com/rijullabs/maviyo"
+          mkdir -p "$JAVA_DIR"
+          cp android-native/MainActivity.java "$JAVA_DIR/MainActivity.java"
+          cp android-native/MaviyoPlaybackPlugin.java "$JAVA_DIR/MaviyoPlaybackPlugin.java"
+          cp android-native/MaviyoPlaybackService.java "$JAVA_DIR/MaviyoPlaybackService.java"
+          python - <<'PY'
+          from pathlib import Path
+          manifest = Path("android/app/src/main/AndroidManifest.xml")
+          text = manifest.read_text()
+          permissions = """
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+              <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
+              <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+              <uses-permission android:name="android.permission.WAKE_LOCK" />
+          """
+          text = text.replace("<application", permissions + "\n    <application", 1)
+          service = """
+              <service
+                  android:name="com.rijullabs.maviyo.MaviyoPlaybackService"
+                  android:exported="false"
+                  android:foregroundServiceType="mediaPlayback" />
+          """
+          text = text.replace("</application>", service + "\n    </application>", 1)
+          manifest.write_text(text)
+          PY
+      - name: Sync and build debug APK
+        shell: bash
+        run: |
+          npx cap sync android
+          cd android
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../MaviyoMusic.apk
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: maviyo-android-apk
+          path: MaviyoMusic.apk
+          if-no-files-found: error
+          retention-days: 14
+
+  windows-installer:
+    name: Build Windows installer
+    runs-on: windows-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Set up Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Install desktop dependencies
+        run: npm install --no-audit --no-fund
+      - name: Build Windows setup
+        run: npm run dist:win
+      - name: Upload Windows installer artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: maviyo-windows-installer
+          path: release/Maviyo-Music-Setup.exe
+          if-no-files-found: error
+          retention-days: 14
+
+  publish-downloads:
+    name: Publish latest downloads
+    runs-on: ubuntu-latest
+    needs: [android-apk, windows-installer]
+    if: github.ref == 'refs/heads/main'
+    steps:
+      - name: Download Android APK
+        uses: actions/download-artifact@v4
+        with:
+          name: maviyo-android-apk
+          path: dist
+      - name: Download Windows installer
+        uses: actions/download-artifact@v4
+        with:
+          name: maviyo-windows-installer
+          path: dist
+      - name: Publish installers to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: android-latest
+          target_commitish: main
+          name: Maviyo Music — Latest installers
+          body: |
+            Latest Android APK and Windows installer for Maviyo Music.
+
+            Android package: debug-signed APK preview.
+            Windows package: unsigned x64 setup installer.
+            Build source: main branch.
+          prerelease: true
+          make_latest: false
+          overwrite_files: true
+          files: |
+            dist/MaviyoMusic.apk
+            dist/Maviyo-Music-Setup.exe
+        env:
+          GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}
