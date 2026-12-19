@@ -18,3 +18,42 @@ using (
   bucket_id in ('maviyo-audio', 'maviyo-covers')
   and lower(coalesce(auth.jwt() ->> 'email', '')) = 'bimalirijul@gmail.com'
 );
+
+-- Restrict moderation report data at the database layer as well.
+-- Authenticated listeners may submit reports about songs, but only the
+-- RijulLabs admin account may read or update reports.
+alter table public.content_reports enable row level security;
+
+-- Remove any existing policies on this table so no permissive public-read
+-- policy can accidentally expose reports.
+do $$
+declare policy_row record;
+begin
+  for policy_row in
+    select policyname
+    from pg_policies
+    where schemaname = 'public' and tablename = 'content_reports'
+  loop
+    execute format('drop policy if exists %I on public.content_reports', policy_row.policyname);
+  end loop;
+end
+$$;
+
+create policy "content_reports_submit"
+on public.content_reports
+for insert
+to authenticated
+with check (reporter_id = auth.uid());
+
+create policy "content_reports_admin_read"
+on public.content_reports
+for select
+to authenticated
+using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'bimalirijul@gmail.com');
+
+create policy "content_reports_admin_update"
+on public.content_reports
+for update
+to authenticated
+using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'bimalirijul@gmail.com')
+with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'bimalirijul@gmail.com');
