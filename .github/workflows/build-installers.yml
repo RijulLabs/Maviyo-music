@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: maviyo-installers-main
+  cancel-in-progress: true
+
 jobs:
   android-apk:
     name: Build Android APK
