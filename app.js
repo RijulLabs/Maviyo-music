@@ -846,12 +846,20 @@ document.getElementById('publish-form')?.addEventListener('submit',async event=>
    const inferredTitle=file.name.split(/[\\/]/).pop().replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim();
    const title=files.length===1?(singleTitle||inferredTitle):inferredTitle;
    publishStage='saving track '+(index+1)+' of '+files.length;
-   const inserted=await maviyoSupabase.from('songs').insert({id:songId,uploader_id:session.user.id,artist_id:artistId,album_id:albumId,title,artist_name:artist,description,genre,audio_path:audioPath,cover_path:coverPath,duration_seconds:durationSeconds,credits,rights_confirmed:true,published:true});
-   if(inserted.error)throw inserted.error;createdSongIds.push(songId);
+    const inserted=await maviyoSupabase.from('songs').insert({id:songId,uploader_id:session.user.id,artist_id:artistId,album_id:albumId,title,artist_name:artist,description,genre,audio_path:audioPath,cover_path:coverPath,duration_seconds:durationSeconds,credits,rights_confirmed:true,published:true}).select('id,title,artist_name,description,genre,album_id,audio_path,cover_path,duration_seconds,credits,rights_confirmed,created_at').single();
+    if(inserted.error)throw inserted.error;if(!inserted.data?.id)throw new Error('Supabase did not confirm the new song record.');createdSongIds.push(songId);
+    const publicAudio=maviyoSupabase.storage.from('maviyo-audio').getPublicUrl(audioPath).data.publicUrl;
+    const publicCover=coverPath?maviyoSupabase.storage.from('maviyo-covers').getPublicUrl(coverPath).data.publicUrl:(albumCoverPath?maviyoSupabase.storage.from('maviyo-covers').getPublicUrl(albumCoverPath).data.publicUrl:(cloudAlbums.find(item=>item.id===albumId)?.image||'cloud-art'));
+    const verifiedTrack={id:songId,title,artist,album:albumTitle||genre||'Single',albumId:albumId||null,duration:formatTime(durationSeconds||0),credits,audio_path:audioPath,cover_path:coverPath,downloadAllowed:true,audio:publicAudio,isVideo,image:publicCover};
+    const existingIndex=cloudTracks.findIndex(item=>item.id===songId);if(existingIndex>=0)cloudTracks.splice(existingIndex,1,verifiedTrack);else cloudTracks.unshift(verifiedTrack);
   }
   document.getElementById('publish-dialog').close();publishForm?.reset();document.getElementById('cover-preview').innerHTML='<span>♪</span>';
-  publishStage='refreshing music catalog';
-  await loadPublicCatalog();queue=allTracks();renderView();toast(albumTitle?`“${albumTitle}” published with ${files.length} ${files.length===1?'track':'tracks'}!`:`“${singleTitle}” is live on Maviyo Music!`);
+   publishStage='verifying published releases';
+   await loadPublicCatalog();
+   // Supabase confirmed these inserts; retain them even if a catalog refresh is stale or temporarily filtered.
+   for(const id of createdSongIds){const saved=cloudTracks.find(item=>item.id===id);if(saved){const idx=cloudTracks.findIndex(item=>item.id===id);if(idx>=0)cloudTracks.splice(idx,1);cloudTracks.unshift(saved);}}
+   cachePublicCatalog();queue=allTracks();renderView();
+   toast(albumTitle?`“${albumTitle}” published and added to the catalog (${files.length} ${files.length===1?'track':'tracks'}).`:`“${singleTitle||files[0].name}” published and added to the catalog.`);
  }catch(error){
   console.error(error);
   if(createdSongIds.length)await maviyoSupabase.from('songs').delete().in('id',createdSongIds);
