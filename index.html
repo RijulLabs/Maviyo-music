@@ -5,10 +5,16 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#090b0f" />
     <meta name="description" content="Maviyo Music — your sound, your space." />
+    <meta name="application-name" content="Maviyo Music" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-title" content="Maviyo Music" />
+    <link rel="manifest" href="./manifest.webmanifest" />
     <meta name="author" content="Rijul Bimali" />
-    <link rel="icon" href="data:," />
+    <link rel="icon" type="image/svg+xml" href="./maviyo-icon.svg" />
+    <link rel="apple-touch-icon" href="./maviyo-icon.svg" />
     <title>Maviyo Music — Your sound, your space</title>
-    <link rel="stylesheet" href="styles.css?v=20261219-11" />
+    <link rel="stylesheet" href="styles.css?v=20261219-12" />
   </head>
   <body>
     <div class="app-shell">
@@ -41,7 +47,7 @@
             <input id="search-input" type="search" placeholder="What do you want to play?" autocomplete="off" />
             <kbd>⌘ K</kbd>
           </label>
-          <div class="topbar-actions"><button class="upload-top" id="upload-trigger"><span data-icon="plus"></span> Add music</button><button class="upload-top publish-top" id="publish-trigger"><span data-icon="music"></span> Publish release</button><input id="audio-upload" type="file" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.ogg,.flac,.aac,.mp4" multiple hidden><span class="topbar-divider"></span><button class="account-chip"><span class="avatar small">M</span><span>Account</span><span data-icon="chevron-down"></span></button></div>
+          <div class="topbar-actions"><button class="upload-top" id="upload-trigger"><span data-icon="plus"></span> Add music</button><button class="upload-top publish-top" id="publish-trigger"><span data-icon="music"></span> Publish release</button><button class="upload-top install-app-top" type="button" data-install-app hidden><span data-icon="download"></span> Install app</button><input id="audio-upload" type="file" accept="audio/*,video/mp4,.mp3,.m4a,.wav,.ogg,.flac,.aac,.mp4" multiple hidden><span class="topbar-divider"></span><button class="account-chip"><span class="avatar small">M</span><span>Account</span><span data-icon="chevron-down"></span></button></div>
         </header>
         <div id="view-container" class="view-container"></div>
         <section class="site-info" aria-label="About and contact Maviyo Music">
@@ -142,6 +148,6 @@
     </form></dialog>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
     <script src="supabase-config.js"></script>
-    <script src="app.js?v=20261219-11"></script>
+    <script src="app.js?v=20261219-12"></script>
   </body>
 </html>
