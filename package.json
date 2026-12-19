@@ -45,7 +45,10 @@
           ]
         }
       ],
-      "artifactName": "Maviyo-Music-Setup.${ext}"
+      "artifactName": "Maviyo-Music-Setup.${ext}",
+      "publisherName": [
+        "RijulLabs"
+      ]
     },
     "nsis": {
       "oneClick": false,
@@ -54,5 +57,9 @@
       "createStartMenuShortcut": true,
       "shortcutName": "Maviyo Music"
     }
+  },
+  "author": {
+    "name": "RijulLabs",
+    "email": "bimalirijul@gmail.com"
   }
 }

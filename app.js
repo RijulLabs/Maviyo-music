@@ -903,6 +903,21 @@ document.getElementById('track-credits-close')?.addEventListener('click',()=>doc
 
 connectMediaControls();
 
+function updatePlatformInstallControls() {
+  const nativeApp = Boolean(window.Capacitor?.isNativePlatform?.()) || location.protocol === 'file:';
+  if (!nativeApp) return;
+  document.querySelectorAll('.app-choice-trigger, .install-app-top').forEach(button => {
+    button.hidden = true;
+    button.setAttribute('aria-hidden', 'true');
+    button.style.display = 'none';
+  });
+  document.querySelectorAll('#download-center').forEach(section => {
+    section.hidden = true;
+    section.setAttribute('aria-hidden', 'true');
+  });
+}
+updatePlatformInstallControls();
+
 const MAVIYO_ENTRY_CHOICE_KEY = 'maviyo-entry-choice-v1';
 function isInstalledMaviyoApp() {
   return Boolean(window.Capacitor?.isNativePlatform?.()) || location.protocol === 'file:';

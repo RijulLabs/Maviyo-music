@@ -108,6 +108,9 @@ jobs:
       - name: Install desktop dependencies
         run: npm install --no-audit --no-fund
       - name: Build Windows setup
+        env:
+          CSC_LINK: ${{ secrets.WINDOWS_CERTIFICATE_BASE64 }}
+          CSC_KEY_PASSWORD: ${{ secrets.WINDOWS_CERTIFICATE_PASSWORD }}
         run: npm run dist:win
       - name: Upload Windows installer artifact
         uses: actions/upload-artifact@v4
@@ -143,7 +146,8 @@ jobs:
             Latest Android APK and Windows installer for Maviyo Music.
 
             Android package: debug-signed APK preview.
-            Windows package: unsigned x64 setup installer.
+            Windows publisher metadata: RijulLabs.
+            If a valid Windows code-signing certificate is configured in repository secrets, the installer is signed; otherwise it remains unsigned.
             Build source: main branch.
           prerelease: true
           make_latest: false
