@@ -552,7 +552,7 @@ document.getElementById('auth-form')?.addEventListener('submit',async event=>{
   document.getElementById('auth-success-copy').textContent='We sent a verification email to '+email+'. Confirm it to finish creating your account.';
  }else{
   window.maviyoCurrentUser=result.data.user||result.data.session?.user||null;updateAccountLabel(window.maviyoCurrentUser);
-  document.getElementById('auth-dialog').close();toast(signup?'Welcome to Maviyo!':'Welcome back!');
+  document.getElementById('auth-dialog').close();renderView();toast(signup?'Welcome to Maviyo!':'Welcome back!');
  }
 });
 document.getElementById('report-form')?.addEventListener('submit',async event=>{
@@ -568,7 +568,7 @@ document.getElementById('report-form')?.addEventListener('submit',async event=>{
 });
 document.getElementById('auth-signout')?.addEventListener('click',async()=>{
  const result=await maviyoSupabase.auth.signOut();if(result.error){toast(result.error.message);return;}
- window.maviyoCurrentUser=null;updateAccountLabel(null);document.getElementById('auth-dialog').close();toast('You have logged out.');
+ window.maviyoCurrentUser=null;updateAccountLabel(null);document.getElementById('auth-dialog').close();renderView();toast('You have logged out.');
 });
 document.getElementById('auth-close')?.addEventListener('click',()=>document.getElementById('auth-dialog').close());
 document.getElementById('auth-success-close')?.addEventListener('click',()=>document.getElementById('auth-dialog').close());
@@ -662,7 +662,7 @@ document.getElementById('publish-form')?.addEventListener('submit',async event=>
    let coverPath=albumCoverPath;
    if(coverFile&&!albumId){coverPath=session.user.id+'/'+songId+'-'+safeName(coverFile.name);const coverUpload=await maviyoSupabase.storage.from('maviyo-covers').upload(coverPath,coverFile,{contentType:coverFile.type});if(coverUpload.error)throw coverUpload.error;uploadedCovers.push(coverPath);}
    let durationSeconds=null;
-   try{const url=URL.createObjectURL(file),probe=document.createElement(isVideo?'video':'audio');probe.preload='metadata';probe.src=url;await new Promise(resolve=>{probe.onloadedmetadata=resolve;probe.onerror=resolve;});if(Number.isFinite(probe.duration))durationSeconds=Math.round(probe.duration);URL.revokeObjectURL(url);}catch{}
+   try{const url=URL.createObjectURL(file),probe=document.createElement(isVideo?'video':'audio');probe.preload='metadata';probe.src=url;await Promise.race([new Promise(resolve=>{probe.onloadedmetadata=resolve;probe.onerror=resolve;}),new Promise(resolve=>setTimeout(resolve,10000))]);if(Number.isFinite(probe.duration))durationSeconds=Math.round(probe.duration);probe.removeAttribute('src');URL.revokeObjectURL(url);}catch{}
    const inferredTitle=file.name.split(/[\\/]/).pop().replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim();
    const title=files.length===1?(singleTitle||inferredTitle):inferredTitle;
    publishStage='saving track '+(index+1)+' of '+files.length;
@@ -780,7 +780,7 @@ async function loadSharedPlaylist(id){
   save();navigate('playlist:'+data.id);
 }
 async function refreshAccount(){if(!maviyoSupabase)return;const {data}=await maviyoSupabase.auth.getSession();updateAccountLabel(data.session?.user||null);}
-if(maviyoSupabase)maviyoSupabase.auth.onAuthStateChange((event,session)=>{updateAccountLabel(session?.user||null);if(event==='PASSWORD_RECOVERY'){openAuthDialog();setAuthMode('recovery');}if(session)setTimeout(()=>{loadCloudLikes();loadCloudPlaylists();if(isMaviyoAdmin(session.user))loadAdminReportCount();},0);});
+if(maviyoSupabase)maviyoSupabase.auth.onAuthStateChange((event,session)=>{updateAccountLabel(session?.user||null);if(event==='PASSWORD_RECOVERY'){openAuthDialog();setAuthMode('recovery');}setTimeout(()=>{renderView();if(session){loadCloudLikes();loadCloudPlaylists();if(isMaviyoAdmin(session.user))loadAdminReportCount();}},0);});
 async function loadCloudLikes(){
   if(!maviyoSupabase)return;
   const {data:{session}}=await maviyoSupabase.auth.getSession();if(!session)return;
