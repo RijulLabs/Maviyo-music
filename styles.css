@@ -391,3 +391,21 @@ input,select,textarea{color-scheme:dark}
 .account-summary>div span{font-size:10px;color:#c5ced0}
 .auth-signout{color:#f4d7d3;background:#342629;border-color:#704b4c;font-weight:700;cursor:pointer}
 .auth-signout:hover{background:#4a3032}
+
+/* Add-song and expanded credit UI */
+.add-song-modal{width:min(560px,calc(100vw - 28px));max-height:min(88vh,850px);overflow:auto}
+.add-song-source-tabs{display:flex;gap:8px;margin:18px 0 22px;padding:4px;background:#191c22;border-radius:10px}
+.add-song-source-tabs>*{flex:1;border:0;border-radius:7px;padding:10px;background:transparent;color:#a6abb4;font-size:12px;font-weight:700;text-align:center}
+.add-song-source-tabs .active{background:#2a3038;color:var(--lime)}
+.add-song-source-tabs button{cursor:pointer}
+.add-song-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.add-song-grid>div{min-width:0}
+.add-song-modal input,.add-song-modal textarea{width:100%;min-width:0}
+.add-song-note{font-size:11px;line-height:1.55;color:#9298a5;background:#171b20;border:1px solid var(--line);padding:11px 12px;border-radius:8px}
+.publish-credit-details{margin:14px 0;padding:12px;border:1px solid var(--line);border-radius:9px;background:#14171c}
+.publish-credit-details summary{cursor:pointer;color:#e6e8eb;font-size:12px;font-weight:700}
+.publish-credit-details summary span{float:right;color:#8d949e;font-size:10px;font-weight:400}
+.publish-credit-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}
+.publish-credit-grid label{display:grid;gap:6px;color:#9298a5;font-size:9px;font-weight:700;letter-spacing:.7px}
+.publish-credit-grid input{width:100%;min-width:0;background:#1b1f25;border:1px solid var(--line);border-radius:7px;padding:10px;color:var(--text);font-size:12px;letter-spacing:0}
+@media(max-width:560px){.add-song-grid,.publish-credit-grid{grid-template-columns:1fr}.add-song-modal{padding:22px 18px}}
