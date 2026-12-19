@@ -56,3 +56,8 @@ The downloadable APK is currently a sideloaded preview build. Play Protect may w
 ## Account sign-in
 
 Maviyo supports email/password sign-in and an email sign-in link for existing accounts. Email confirmation and magic links depend on Supabase Auth email delivery and the project's configured redirect URL. The magic-link option opens the GitHub Pages site in a browser; password sign-in remains the direct route inside the installed Android app. If a confirmation or sign-in email does not arrive, check Supabase Auth email/SMTP settings and the spam folder.
+
+
+## Offline listening
+
+Tracks published to Maviyo with the uploader's explicit rights confirmation can be saved on the current device using the download icon. Saved audio is stored in IndexedDB and can be played from Library → Downloads without an internet connection. Downloads are device-local and do not sync to another phone or computer. Imported local files are already available offline. Third-party YouTube/Spotify embeds and curated links are not downloadable through Maviyo; use the official service's own offline feature where available. Removing a download deletes only the local copy, not the public release.
