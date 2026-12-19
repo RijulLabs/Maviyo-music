@@ -803,7 +803,7 @@ document.getElementById('publish-form')?.addEventListener('submit',async event=>
  if(coverFile&&(!coverFile.type.startsWith('image/')||coverFile.size>5*1024*1024)){toast('Cover images must be JPG, PNG or WebP and 5 MB or smaller.');return;}
  if(!document.getElementById('release-rights').checked){toast('Confirm you have permission to publish these recordings.');return;}
  const submit=document.getElementById('publish-submit');submit.disabled=true;submit.textContent='Publishing…';
- const uploadedAudio=[],uploadedCovers=[],createdSongIds=[];let createdAlbumId=null;
+ const uploadedAudio=[],uploadedCovers=[],createdSongIds=[],verifiedPublishedTracks=[];let createdAlbumId=null;
  try{
   let publishStage='checking artist profile';
   let found=await maviyoSupabase.from('artists').select('id').eq('owner_id',session.user.id).eq('artist_name',artist).maybeSingle();
@@ -851,13 +851,13 @@ document.getElementById('publish-form')?.addEventListener('submit',async event=>
     const publicAudio=maviyoSupabase.storage.from('maviyo-audio').getPublicUrl(audioPath).data.publicUrl;
     const publicCover=coverPath?maviyoSupabase.storage.from('maviyo-covers').getPublicUrl(coverPath).data.publicUrl:(albumCoverPath?maviyoSupabase.storage.from('maviyo-covers').getPublicUrl(albumCoverPath).data.publicUrl:(cloudAlbums.find(item=>item.id===albumId)?.image||'cloud-art'));
     const verifiedTrack={id:songId,title,artist,album:albumTitle||genre||'Single',albumId:albumId||null,duration:formatTime(durationSeconds||0),credits,audio_path:audioPath,cover_path:coverPath,downloadAllowed:true,audio:publicAudio,isVideo,image:publicCover};
-    const existingIndex=cloudTracks.findIndex(item=>item.id===songId);if(existingIndex>=0)cloudTracks.splice(existingIndex,1,verifiedTrack);else cloudTracks.unshift(verifiedTrack);
+    verifiedPublishedTracks.push(verifiedTrack);const existingIndex=cloudTracks.findIndex(item=>item.id===songId);if(existingIndex>=0)cloudTracks.splice(existingIndex,1,verifiedTrack);else cloudTracks.unshift(verifiedTrack);
   }
   document.getElementById('publish-dialog').close();publishForm?.reset();document.getElementById('cover-preview').innerHTML='<span>♪</span>';
    publishStage='verifying published releases';
    await loadPublicCatalog();
    // Supabase confirmed these inserts; retain them even if a catalog refresh is stale or temporarily filtered.
-   for(const id of createdSongIds){const saved=cloudTracks.find(item=>item.id===id);if(saved){const idx=cloudTracks.findIndex(item=>item.id===id);if(idx>=0)cloudTracks.splice(idx,1);cloudTracks.unshift(saved);}}
+   for(const saved of verifiedPublishedTracks){const idx=cloudTracks.findIndex(item=>item.id===saved.id);if(idx>=0)cloudTracks.splice(idx,1);cloudTracks.unshift(saved);}
    cachePublicCatalog();queue=allTracks();renderView();
    toast(albumTitle?`“${albumTitle}” published and added to the catalog (${files.length} ${files.length===1?'track':'tracks'}).`:`“${singleTitle||files[0].name}” published and added to the catalog.`);
  }catch(error){
