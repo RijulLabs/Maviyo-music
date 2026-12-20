@@ -1,4 +1,4 @@
-const CACHE_NAME = "maviyo-shell-v6";
+const CACHE_NAME = "maviyo-shell-v7";
 const APP_SHELL = [
   "./",
   "./index.html",
@@ -31,13 +31,18 @@ self.addEventListener("fetch", event => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  if (request.mode === "navigate") {
+  // Always prefer fresh app code so catalogue fixes reach browsers with older caches.
+  const isAppAsset = /\/(?:index\.html|app\.js|styles\.css|supabase-config\.js)$/.test(url.pathname);
+  if (request.mode === "navigate" || isAppAsset) {
     event.respondWith(
       fetch(request).then(response => {
-        const copy = response.clone();
-        caches.open(CACHE_NAME).then(cache => cache.put("./index.html", copy));
+        if (response && response.ok) {
+          const copy = response.clone();
+          const cacheKey = request.mode === "navigate" ? "./index.html" : request;
+          caches.open(CACHE_NAME).then(cache => cache.put(cacheKey, copy));
+        }
         return response;
-      }).catch(() => caches.match("./index.html"))
+      }).catch(() => caches.match(request).then(cached => cached || caches.match("./index.html")))
     );
     return;
   }
