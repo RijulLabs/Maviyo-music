@@ -1083,16 +1083,32 @@ async function deleteCloudTrack(id){
  if(currentTrack?.id===id){audio.pause();audio.controls=false;audio.classList.remove('video-active');document.body.classList.remove('video-playing');audio.removeAttribute('src');audio.load();currentTrack=null;document.getElementById('now-title').textContent='Choose a track';document.getElementById('now-artist').textContent='Your next favorite is waiting';document.getElementById('now-cover').innerHTML=icon('music');}
  queue=allTracks();save();renderView();updateLikeButton();toast(cleanupError?'Release removed; media cleanup needs checking.':'Release permanently removed.');
 }
+
+async function unpublishReportedRelease(songId,reportId){
+ if(!isMaviyoAdmin()){toast('Admin access required.');return;}
+ const song=cloudTracks.find(item=>item.id===songId);
+ if(!await confirmInApp('Unpublish this release?','The release will disappear from the public catalog, but its media and report will be kept for review.','Unpublish release'))return;
+ const {data:{session}}=await maviyoSupabase.auth.getSession();
+ if(!session||!isMaviyoAdmin(session.user)){toast('Sign in with the RijulLabs admin account.');return;}
+ const result=await maviyoSupabase.from('songs').update({published:false}).eq('id',songId).select('id').maybeSingle();
+ if(result.error||!result.data){toast('Could not unpublish this release. Run the updated supabase/admin-permissions.sql migration and retry.');return;}
+ const reportUpdate=await maviyoSupabase.from('content_reports').update({status:'resolved'}).eq('id',reportId);
+ if(reportUpdate.error)toast('Release unpublished, but the report status still needs updating: '+reportUpdate.error.message);
+ if(song){const index=cloudTracks.findIndex(item=>item.id===songId);if(index>=0)cloudTracks.splice(index,1);cachePublicCatalog();}
+ queue=allTracks();renderView();await loadPublicCatalog();loadAdminReports();
+ toast('Release unpublished. Its audio and cover were kept for review.');
+}
 async function loadAdminReports(){
  if(!maviyoSupabase||!isMaviyoAdmin())return;
  const list=document.getElementById('admin-report-list');if(!list)return;
  list.innerHTML='<p class="report-loading">Loading reports…</p>';
- const {data,error}=await maviyoSupabase.from('content_reports').select('id,reason,details,status,created_at,song_id,reporter_id,songs(title,artist_name)').order('created_at',{ascending:false}).limit(100);
+ const {data,error}=await maviyoSupabase.from('content_reports').select('id,reason,details,status,created_at,song_id,reporter_id,songs(id,title,artist_name,published)').order('created_at',{ascending:false}).limit(100);
  if(error){list.textContent='Could not load reports: '+error.message;return;}
  const rows=data||[],pending=rows.filter(r=>r.status==='pending').length;document.getElementById('admin-report-count').textContent=String(pending);
  if(!rows.length){list.innerHTML='<div class="report-empty">No reports yet. New reports will appear here.</div>';return;}
- list.innerHTML=rows.map(r=>{const song=Array.isArray(r.songs)?r.songs[0]:r.songs;return '<article class="admin-report-card"><div class="admin-report-top"><span class="report-reason">'+escapeHtml(r.reason)+'</span><span class="report-status status-'+escapeHtml(r.status)+'">'+escapeHtml(r.status)+'</span></div><h3>'+escapeHtml(song?.title||'Unavailable release')+'</h3><p class="report-meta">'+escapeHtml(song?.artist_name||'Unknown artist')+' · '+new Date(r.created_at).toLocaleString()+'</p><p class="report-details">'+escapeHtml(r.details||'No extra details provided.')+'</p><div class="report-actions"><button type="button" data-report-status="'+r.id+'" data-status="reviewing">Mark reviewing</button><button type="button" data-report-status="'+r.id+'" data-status="resolved">Resolve</button><button type="button" data-report-status="'+r.id+'" data-status="dismissed">Dismiss</button></div></article>';}).join('');
+ list.innerHTML=rows.map(r=>{const song=Array.isArray(r.songs)?r.songs[0]:r.songs;return '<article class="admin-report-card"><div class="admin-report-top"><span class="report-reason">'+escapeHtml(r.reason)+'</span><span class="report-status status-'+escapeHtml(r.status)+'">'+escapeHtml(r.status)+'</span></div><h3>'+escapeHtml(song?.title||'Unavailable release')+'</h3><p class="report-meta">'+escapeHtml(song?.artist_name||'Unknown artist')+' · '+new Date(r.created_at).toLocaleString()+'</p><p class="report-details">'+escapeHtml(r.details||'No extra details provided.')+'</p><div class="report-actions">'+(song?.id?'<button type="button" data-report-unpublish="'+song.id+'" data-report-id="'+r.id+'" '+(song.published===false?'disabled':'')+'>'+(song.published===false?'Already unpublished':'Unpublish release')+'</button>':'')+'<button type="button" data-report-status="'+r.id+'" data-status="reviewing">Mark reviewing</button><button type="button" data-report-status="'+r.id+'" data-status="resolved">Resolve</button><button type="button" data-report-status="'+r.id+'" data-status="dismissed">Dismiss</button></div></article>';}).join('');
  list.querySelectorAll('[data-report-status]').forEach(button=>button.addEventListener('click',async()=>{const result=await maviyoSupabase.from('content_reports').update({status:button.dataset.status}).eq('id',button.dataset.reportStatus);if(result.error){toast('Could not update report: '+result.error.message);return;}toast('Report status updated.');loadAdminReports();}));
+ list.querySelectorAll('[data-report-unpublish]').forEach(button=>button.addEventListener('click',()=>unpublishReportedRelease(button.dataset.reportUnpublish,button.dataset.reportId)));
 }
 async function loadAdminReportCount(){if(!maviyoSupabase||!isMaviyoAdmin())return;const {count,error}=await maviyoSupabase.from('content_reports').select('id',{count:'exact',head:true}).eq('status','pending');if(!error)document.getElementById('admin-report-count').textContent=String(count||0);}
 document.getElementById('open-admin-reports')?.addEventListener('click',()=>{if(!isMaviyoAdmin()){toast('Admin access required.');return;}const dialog=document.getElementById('admin-reports-dialog');if(dialog)dialog.showModal();loadAdminReports();});
