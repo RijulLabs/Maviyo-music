@@ -29,6 +29,8 @@ public class MaviyoPlaybackService extends Service {
     private String title = "Maviyo Music";
     private String artist = "";
     private boolean playing = false;
+    private long positionMs = 0L;
+    private long durationMs = 0L;
 
     @Override
     public void onCreate() {
@@ -41,6 +43,7 @@ public class MaviyoPlaybackService extends Service {
             @Override public void onPause() { playing = false; sendMediaAction("pause"); refreshNotification(); }
             @Override public void onSkipToNext() { sendMediaAction("next"); }
             @Override public void onSkipToPrevious() { sendMediaAction("previous"); }
+            @Override public void onSeekTo(long position) { positionMs = Math.max(0L, position); sendMediaAction("seek", positionMs); refreshNotification(); }
         });
         mediaSession.setActive(true);
     }
@@ -58,6 +61,8 @@ public class MaviyoPlaybackService extends Service {
             if (intent.hasExtra("title")) title = intent.getStringExtra("title");
             if (intent.hasExtra("artist")) artist = intent.getStringExtra("artist");
             if (intent.hasExtra("playing")) playing = intent.getBooleanExtra("playing", false);
+            if (intent.hasExtra("position")) positionMs = Math.max(0L, intent.getLongExtra("position", 0L));
+            if (intent.hasExtra("duration")) durationMs = Math.max(0L, intent.getLongExtra("duration", 0L));
         }
 
         if (ACTION_PLAY.equals(action)) {
@@ -83,13 +88,14 @@ public class MaviyoPlaybackService extends Service {
             .putString(MediaMetadata.METADATA_KEY_TITLE, title)
             .putString(MediaMetadata.METADATA_KEY_ARTIST, artist)
             .putString(MediaMetadata.METADATA_KEY_ALBUM, "Maviyo Music")
+            .putLong(MediaMetadata.METADATA_KEY_DURATION, durationMs)
             .build());
         long transportActions = PlaybackState.ACTION_PLAY | PlaybackState.ACTION_PAUSE |
             PlaybackState.ACTION_PLAY_PAUSE | PlaybackState.ACTION_SKIP_TO_NEXT |
-            PlaybackState.ACTION_SKIP_TO_PREVIOUS;
+            PlaybackState.ACTION_SKIP_TO_PREVIOUS | PlaybackState.ACTION_SEEK_TO;
         mediaSession.setPlaybackState(new PlaybackState.Builder()
             .setActions(transportActions)
-            .setState(playing ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED, 0,
+            .setState(playing ? PlaybackState.STATE_PLAYING : PlaybackState.STATE_PAUSED, positionMs,
                 playing ? 1.0f : 0.0f)
             .build());
 
@@ -160,6 +166,14 @@ public class MaviyoPlaybackService extends Service {
         Intent event = new Intent(MaviyoPlaybackPlugin.ACTION_MEDIA_EVENT);
         event.setPackage(getPackageName());
         event.putExtra("action", action);
+        sendBroadcast(event);
+    }
+
+    private void sendMediaAction(String action, long position) {
+        Intent event = new Intent(MaviyoPlaybackPlugin.ACTION_MEDIA_EVENT);
+        event.setPackage(getPackageName());
+        event.putExtra("action", action);
+        event.putExtra("position", position);
         sendBroadcast(event);
     }
 
