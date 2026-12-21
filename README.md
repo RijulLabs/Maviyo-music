@@ -105,3 +105,16 @@ When selecting multiple tracks for a Single, EP or Album release, the publishing
 ## Persistent album track order
 
 Maviyo stores the order of tracks in an album or EP in `songs.track_number`. Run `supabase/track-order.sql` once in the Supabase SQL Editor before publishing ordered multi-track releases. Existing album tracks are backfilled by their original creation order.
+
+
+## Supabase migration order
+
+For a fresh Supabase project, run these files in order in the SQL Editor:
+
+1. `supabase/schema.sql`
+2. `supabase/next-setup.sql`
+3. `supabase/artist-profiles.sql`
+4. `supabase/track-order.sql`
+5. `supabase/admin-permissions.sql`
+
+If the original schema and next-setup migrations were already run, apply the remaining files. Re-run the latest `artist-profiles.sql` and `admin-permissions.sql` versions when upgrading from earlier versions so follower privacy and moderation audit policies are updated. Never put Supabase service-role keys or signing secrets in the repository.
