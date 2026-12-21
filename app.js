@@ -1109,7 +1109,7 @@ async function loadCloudPlaylists(){
     const ids=(row.playlist_songs||[]).sort((a,b)=>a.position-b.position).map(item=>item.song_id);
     const cover=row.cover_path?maviyoSupabase.storage.from('maviyo-covers').getPublicUrl(row.cover_path).data.publicUrl:'photo-1493225457124-a3eb161ffa5f';
     const existing=playlists.find(item=>item.id===row.id);
-    if(existing){existing.name=row.name;existing.tracks=ids;existing.isPublic=row.is_public;existing.cover=cover;existing.coverPath=row.cover_path||null;existing.cloudSynced=true;existing.ownerId=row.owner_id;}
+    if(existing){const localOnly=existing.tracks.filter(id=>!cloudTracks.some(track=>track.id===id));existing.name=row.name;existing.tracks=[...ids,...localOnly];existing.isPublic=row.is_public;existing.cover=cover;existing.coverPath=row.cover_path||null;existing.cloudSynced=true;existing.ownerId=row.owner_id;}
     else playlists.push({id:row.id,name:row.name,tracks:ids,isPublic:row.is_public,cover,coverPath:row.cover_path||null,cloudSynced:true,ownerId:row.owner_id});
   }
   save();renderPlaylistNav();if(currentView==='library')renderView();
