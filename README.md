@@ -61,3 +61,8 @@ Maviyo supports email/password sign-in and an email sign-in link for existing ac
 ## Offline listening
 
 Tracks published to Maviyo with the uploader's explicit rights confirmation can be saved on the current device using the download icon. Saved audio is stored in IndexedDB and can be played from Library → Downloads without an internet connection. Downloads are device-local and do not sync to another phone or computer. Imported local files are already available offline. Third-party YouTube/Spotify embeds and curated links are not downloadable through Maviyo; use the official service's own offline feature where available. Removing a download deletes only the local copy, not the public release.
+
+
+## Artist profiles and follows
+
+Artist profile editing and artist follow features require the one-time SQL migration in `supabase/artist-profiles.sql`. Run it in the Supabase SQL Editor after the existing schema and setup migrations. Profile edits are restricted by the existing artist-owner row-level security policy; follow rows are protected by their own RLS policies.
