@@ -69,3 +69,24 @@ create policy "songs_admin_update"
 on public.songs for update to authenticated
 using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'bimalirijul@gmail.com')
 with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'bimalirijul@gmail.com');
+
+-- Private audit trail for successful moderation actions.
+create table if not exists public.moderation_actions (
+  id uuid primary key default gen_random_uuid(),
+  admin_id uuid not null references auth.users(id) on delete cascade,
+  report_id uuid references public.content_reports(id) on delete set null,
+  song_id uuid references public.songs(id) on delete set null,
+  action text not null check (action in ('status_changed','unpublished','deleted')),
+  from_status text,
+  to_status text,
+  notes text,
+  created_at timestamptz not null default now()
+);
+create index if not exists moderation_actions_report_created_idx on public.moderation_actions (report_id, created_at desc);
+alter table public.moderation_actions enable row level security;
+drop policy if exists "moderation_actions_admin_read" on public.moderation_actions;
+create policy "moderation_actions_admin_read" on public.moderation_actions for select to authenticated
+using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'bimalirijul@gmail.com');
+drop policy if exists "moderation_actions_admin_insert" on public.moderation_actions;
+create policy "moderation_actions_admin_insert" on public.moderation_actions for insert to authenticated
+with check (admin_id = auth.uid() and lower(coalesce(auth.jwt() ->> 'email', '')) = 'bimalirijul@gmail.com');
