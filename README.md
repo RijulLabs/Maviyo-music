@@ -118,3 +118,8 @@ For a fresh Supabase project, run these files in order in the SQL Editor:
 5. `supabase/admin-permissions.sql`
 
 If the original schema and next-setup migrations were already run, apply the remaining files. Re-run the latest `artist-profiles.sql` and `admin-permissions.sql` versions when upgrading from earlier versions so follower privacy and moderation audit policies are updated. Never put Supabase service-role keys or signing secrets in the repository.
+
+
+## Updating album and EP artwork
+
+Artist owners can replace album or EP cover art from the release page. New artwork is uploaded to the existing `maviyo-covers` bucket and the previous uploaded cover is removed only after the new cover is saved successfully.
