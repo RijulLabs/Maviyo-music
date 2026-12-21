@@ -372,7 +372,7 @@ async function uploadAlbumCover(albumId,file){
  const path=session.user.id+'/album-'+album.id+'-'+crypto.randomUUID()+'-'+safeName;
  const upload=await maviyoSupabase.storage.from('maviyo-covers').upload(path,file,{contentType:file.type});
  if(upload.error){toast('Album cover upload failed: '+upload.error.message);return;}
- const update=await maviyoSupabase.from('albums').update({cover_path:path}).eq('id',album.id).eq('owner_id',session.user.id).select('id').maybeSingle();
+ const update=await maviyoSupabase.from('albums').update({cover_path:path}).eq('id',album.id).eq('artist_id',album.artistId).select('id').maybeSingle();
  if(update.error||!update.data){await maviyoSupabase.storage.from('maviyo-covers').remove([path]);toast('Could not save album artwork.');return;}
  const oldPath=album.coverPath;album.coverPath=path;album.image=maviyoSupabase.storage.from('maviyo-covers').getPublicUrl(path).data.publicUrl;
  if(oldPath&&oldPath.startsWith(session.user.id+'/'))await maviyoSupabase.storage.from('maviyo-covers').remove([oldPath]);
@@ -1092,7 +1092,7 @@ async function loadPublicCatalog(){
   const [{data,error},{data:artistRows,error:artistError},{data:albumRows,error:albumError},{data:followRows,error:followError},{data:followCountRows,error:followCountError}]=await Promise.all([
     fetchPublishedSongs(),
     maviyoSupabase.from('artists').select('id,owner_id,artist_name,bio,avatar_url').order('created_at',{ascending:false}),
-    maviyoSupabase.from('albums').select('id,title,description,cover_path,artist_id,owner_id,release_type,created_at').eq('published',true).order('created_at',{ascending:false}),
+    maviyoSupabase.from('albums').select('id,title,description,cover_path,artist_id,release_type,created_at').eq('published',true).order('created_at',{ascending:false}),
     maviyoSupabase.from('artist_follows').select('artist_id,follower_id'),
     maviyoSupabase.from('artist_follow_counts').select('artist_id,follower_count')
   ]);
@@ -1109,7 +1109,7 @@ async function loadPublicCatalog(){
   if(!albumError&&Array.isArray(albumRows))cloudAlbums.splice(0,cloudAlbums.length,...albumRows.map(album=>{
     const artist=cloudArtists.find(item=>item.id===album.artist_id);
     const cover=album.cover_path?maviyoSupabase.storage.from('maviyo-covers').getPublicUrl(album.cover_path).data.publicUrl:'cloud-art';
-    return {id:album.id,title:album.title,description:album.description,artist:artist?.artist_name||'Unknown artist',releaseType:album.release_type||'album',image:cover,coverPath:album.cover_path||null,ownerId:album.owner_id,trackCount:data.filter(song=>song.album_id===album.id).length};
+    return {id:album.id,title:album.title,description:album.description,artist:artist?.artist_name||'Unknown artist',releaseType:album.release_type||'album',image:cover,coverPath:album.cover_path||null,artistId:album.artist_id,ownerId:artist?.owner_id,trackCount:data.filter(song=>song.album_id===album.id).length};
   }));
   else if(albumError)console.warn('Album catalog unavailable; keeping previous album data:',albumError.message);
   const nextTracks=data.map(song=>{
