@@ -24,6 +24,8 @@ Run these SQL files in the Supabase SQL Editor in order when setting up a fresh 
 
 ## Recent 2.0 additions in progress
 
+- Added Android MediaSession progress and seek-to synchronization, with throttled position updates and web-player seek handling.
+
 - Added a Library → Artists section showing the signed-in listener's followed artists with profile images and follower counts.
 
 - Added owner-only album and EP artwork replacement. Failed uploads keep the previous cover unchanged.
