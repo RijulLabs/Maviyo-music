@@ -51,6 +51,8 @@ jobs:
         run: sdkmanager "platforms;android-36" "build-tools;36.0.0"
       - name: Install JavaScript dependencies
         run: npm install --no-audit --no-fund --ignore-scripts
+      - name: Check JavaScript and configuration
+        run: npm run check
       - name: Prepare Capacitor web bundle
         shell: bash
         run: |
@@ -153,6 +155,8 @@ jobs:
           node-version: 24
       - name: Install desktop dependencies
         run: npm install --no-audit --no-fund
+      - name: Check JavaScript and configuration
+        run: npm run check
       - name: Build Windows setup
         env:
           CSC_LINK: ${{ secrets.WINDOWS_CERTIFICATE_BASE64 }}

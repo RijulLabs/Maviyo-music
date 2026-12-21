@@ -57,3 +57,15 @@ for update
 to authenticated
 using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'bimalirijul@gmail.com')
 with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'bimalirijul@gmail.com');
+
+-- Allow the configured admin to inspect and unpublish releases during moderation.
+drop policy if exists "songs_admin_read" on public.songs;
+create policy "songs_admin_read"
+on public.songs for select to authenticated
+using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'bimalirijul@gmail.com');
+
+drop policy if exists "songs_admin_update" on public.songs;
+create policy "songs_admin_update"
+on public.songs for update to authenticated
+using (lower(coalesce(auth.jwt() ->> 'email', '')) = 'bimalirijul@gmail.com')
+with check (lower(coalesce(auth.jwt() ->> 'email', '')) = 'bimalirijul@gmail.com');

@@ -71,3 +71,17 @@ Artist profile editing and artist follow features require the one-time SQL migra
 ## Playlist artwork and local playlist sync
 
 Signed-in playlist owners can upload or replace playlist cover artwork. Playlists created while signed out remain local until the owner chooses Settings → Playlist sync → Review and sync. The migration copies playlist metadata and references only tracks already published in Maviyo; it does not upload private audio files. Playlist cover uploads use the existing `maviyo-covers` bucket and are protected by playlist-owner row-level security.
+
+
+## Moderation and release unpublishing
+
+The admin report panel supports reviewing, resolving and dismissing reports. The configured RijulLabs admin can also unpublish a reported release without deleting its audio or cover. Run the updated `supabase/admin-permissions.sql` in the Supabase SQL Editor to grant the admin-only song read/update policies as well as the existing delete and report-management permissions. The admin account is identified by the configured email in that SQL file and the application.
+
+## Release types
+
+The publishing form supports Singles (exactly one track), EPs (2–6 tracks) and Albums (2 or more tracks). EP and Album releases require an album title. Track order follows the order in which the files are selected. The selected type is stored in `albums.release_type`.
+
+
+## Development checks
+
+Run `npm run check` before submitting changes. It uses Node.js built-ins to syntax-check the browser app, Electron entry point and Supabase config, then parses the package, Capacitor and web manifest JSON files. The same check runs in the Android and Windows CI jobs.

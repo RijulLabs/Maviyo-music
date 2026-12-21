@@ -7,7 +7,9 @@
   "scripts": {
     "desktop": "electron .",
     "dist:win": "electron-builder --win nsis --x64 --publish never",
-    "cap:sync": "cap sync android"
+    "cap:sync": "cap sync android",
+    "check": "node --check app.js && node --check electron-main.cjs && node --check supabase-config.js && npm run check:config",
+    "check:config": "node -e \"for (const file of ['package.json','capacitor.config.json','manifest.webmanifest']) JSON.parse(require('node:fs').readFileSync(file, 'utf8'))\""
   },
   "dependencies": {
     "@capacitor/core": "9.2.0"
