@@ -182,6 +182,7 @@ let searchGenre='All';
 let searchReleaseType='All';
 let publishTrackItems=[];
 let trackOrderAvailable=false;
+let trackOrderChecked=false;
 const audio = document.getElementById('audio');
 const viewContainer = document.getElementById('view-container');
 const toastEl = document.getElementById('toast');
@@ -954,6 +955,7 @@ document.getElementById('publish-form')?.addEventListener('submit',async event=>
  if(releaseType==='single'&&files.length!==1){toast('A single release must contain exactly one track.');return;}
  if(releaseType==='ep'&&(files.length<2||files.length>6)){toast('An EP must contain 2 to 6 tracks.');return;}
  if(releaseType==='album'&&files.length<2){toast('An album must contain at least 2 tracks.');return;}
+ if(releaseType!=='single'&&!trackOrderChecked){toast('Maviyo is still checking the publishing database. Try again in a moment.');return;}
  if(releaseType!=='single'&&!trackOrderAvailable){toast('Run supabase/track-order.sql first to publish an EP or album with saved track order.');return;}
  if(releaseType!=='single'&&!albumTitle){toast('Enter an album title for an EP or album.');return;}
  if(releaseType==='single'&&!singleTitle&&!publishTrackItems[0]?.title&&!albumTitle){toast('Enter a track title.');return;}
@@ -1058,9 +1060,9 @@ async function fetchPublishedSongs(){
   const fields='id,title,artist_id,artist_name,description,genre,album_id,track_number,audio_path,cover_path,duration_seconds,credits,rights_confirmed,created_at';
   let result=await maviyoSupabase.from('songs').select(fields).eq('published',true).order('created_at',{ascending:false});
   if(result.error&&/track_number|column/i.test(result.error.message||'')){
-    trackOrderAvailable=false;
+    trackOrderAvailable=false;trackOrderChecked=true;
     result=await maviyoSupabase.from('songs').select('id,title,artist_id,artist_name,description,genre,album_id,audio_path,cover_path,duration_seconds,credits,rights_confirmed,created_at').eq('published',true).order('created_at',{ascending:false});
-  }else if(!result.error)trackOrderAvailable=true;
+  }else{trackOrderAvailable=!result.error;trackOrderChecked=true;}
   return result;
 }
 let publicCatalogRequest=0;
