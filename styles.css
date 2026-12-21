@@ -773,3 +773,5 @@ input,select,textarea{color-scheme:dark}
 .publish-track-item input:focus{outline:2px solid rgba(200,241,105,.45);outline-offset:1px}
 
 .followed-artist-card{cursor:pointer}.followed-artist-card:focus-visible{outline:2px solid rgba(200,241,105,.65);outline-offset:3px}
+
+.clear-history-btn{margin-top:16px;border:1px solid rgba(255,255,255,.12);border-radius:8px;padding:9px 13px;background:transparent;color:#aeb9b1;font-size:12px;cursor:pointer}.clear-history-btn:hover{color:#f1f4f0;border-color:rgba(255,255,255,.25)}
