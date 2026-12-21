@@ -27,3 +27,7 @@ where album_id is null
 
 create index if not exists songs_album_track_number_idx
   on public.songs (album_id, track_number);
+
+create unique index if not exists songs_album_track_number_unique_idx
+  on public.songs (album_id, track_number)
+  where album_id is not null;
