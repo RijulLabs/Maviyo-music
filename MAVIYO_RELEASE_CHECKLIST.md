@@ -21,7 +21,8 @@ For each feature changed in the release, verify the same behavior in a current d
 - [ ] Public catalog loading and empty/error states.
 - [ ] Playback, pause, seek, next/previous, shuffle, and repeat.
 - [ ] Queue and now-playing information.
-- [ ] Likes and playlists.
+- [ ] Likes, playlist covers, and playlist sharing.
+- [ ] Explicit local-playlist migration preserves track order and does not upload private audio.
 - [ ] Artist profile editing, avatar display, follow/unfollow, and follower counts.
 - [ ] Publishing and rights-confirmation flow.
 - [ ] Offline downloads and removal of saved copies.
