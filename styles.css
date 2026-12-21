@@ -760,3 +760,14 @@ input,select,textarea{color-scheme:dark}
 .playlist-cover-drop{margin:12px 0 16px}.playlist-cover-drop .file-drop-action{white-space:nowrap}
 
 .report-history-item{margin:5px 0;color:#9aa7a0;font-size:11px;text-transform:capitalize}
+
+
+.publish-track-list{display:grid;gap:8px;margin:12px 0 18px}
+.publish-track-item{display:grid;grid-template-columns:28px minmax(0,1fr) 64px;align-items:center;gap:8px;padding:8px;border:1px solid rgba(255,255,255,.09);border-radius:10px;background:rgba(255,255,255,.025)}
+.publish-track-number{color:#91a096;font-size:11px;font-variant-numeric:tabular-nums}
+.publish-track-item input{min-width:0;margin:0;padding:8px 10px;border:1px solid rgba(255,255,255,.12);border-radius:7px;background:#11161a;color:#f4f6f2;font:inherit;font-size:12px}
+.publish-track-order{display:flex;gap:4px}
+.publish-track-order button{width:30px;height:30px;border:1px solid rgba(255,255,255,.1);border-radius:7px;background:#1a2225;color:#d9e1db;cursor:pointer}
+.publish-track-order button:disabled{opacity:.25;cursor:default}
+
+.publish-track-item input:focus{outline:2px solid rgba(200,241,105,.45);outline-offset:1px}
