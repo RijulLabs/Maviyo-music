@@ -76,14 +76,14 @@ jobs:
               <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
               <uses-permission android:name="android.permission.WAKE_LOCK" />
           """
-          text = text.replace("<application", permissions + "\\n    <application", 1)
+          text = text.replace("<application", permissions + chr(10) + "    <application", 1)
           service = """
               <service
                   android:name="com.rijullabs.maviyo.MaviyoPlaybackService"
                   android:exported="false"
                   android:foregroundServiceType="mediaPlayback" />
           """
-          text = text.replace("</application>", service + "\\n    </application>", 1)
+          text = text.replace("</application>", service + chr(10) + "    </application>", 1)
           manifest.write_text(text)
           PY
       - name: Sync and build Android APK
@@ -97,7 +97,6 @@ jobs:
             echo "$ANDROID_KEYSTORE_BASE64" | base64 --decode > app/maviyo-release-key.jks
             export ANDROID_KEYSTORE_FILE="$PWD/app/maviyo-release-key.jks"
             python - <<'PY'
-          import os
           from pathlib import Path
           gradle = Path("app/build.gradle")
           source = gradle.read_text()
@@ -111,7 +110,7 @@ jobs:
                   }
               }
           """
-          source = source.replace("android {", "android {\\n" + signing, 1)
+          source = source.replace("android {", "android {" + chr(10) + signing, 1)
           marker = "buildTypes {"
           if marker not in source:
               raise SystemExit("Could not find Android buildTypes block; refusing to make an unsigned release.")
