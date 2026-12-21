@@ -2,7 +2,7 @@
   "id": "./",
   "name": "Maviyo Music",
   "short_name": "Maviyo",
-  "description": "Your sound, your space.",
+  "description": "Music streaming and discovery platform by RijulLabs.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
