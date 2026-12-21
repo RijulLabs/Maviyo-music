@@ -290,6 +290,74 @@ function artistView(name){
   const avatar=artist?.avatar_url?`<img class="artist-profile-avatar" src="${escapeHtml(artist.avatar_url)}" alt="${escapeHtml(name)} profile image">`:`<div class="playlist-cover artist-avatar-art">${icon('music')}</div>`;
   return `<section class="playlist-hero artist-hero">${avatar}<div class="playlist-hero-copy"><p class="eyebrow">MAVIYO ARTIST</p><h1>${escapeHtml(artist?.artist_name||name)}</h1><p>${songs.length} ${songs.length===1?'release':'releases'} · ${followerCount} ${followerCount===1?'follower':'followers'}</p>${artist?.bio?`<p>${escapeHtml(artist.bio)}</p>`:''}<div class="artist-profile-actions">${artist?`<button type="button" class="hero-cta" data-artist-follow="${artist.id}" aria-pressed="${following}">${following?'Following':'Follow artist'}</button>`:''}${owner?`<button type="button" class="text-link" data-artist-edit="${artist.id}">Edit profile</button>`:''}</div></div></section><div class="section-heading"><h2>Music by ${escapeHtml(artist?.artist_name||name)}</h2></div>${songs.length?`<div class="track-list">${songs.map((track,index)=>trackRow(track,index)).join('')}</div>`:`<div class="content-empty"><h3>No releases yet</h3></div>`}`;
 }
+
+function openArtistEditor(artistId){
+  const artist=cloudArtists.find(item=>item.id===artistId);
+  if(!artist||artist.owner_id!==window.maviyoCurrentUser?.id){toast('Only the artist profile owner can edit this profile.');return;}
+  document.getElementById('artist-profile-form').dataset.artistId=artist.id;
+  document.getElementById('artist-profile-name').value=artist.artist_name||'';
+  document.getElementById('artist-profile-bio').value=artist.bio||'';
+  document.getElementById('artist-profile-avatar').value='';
+  document.getElementById('artist-profile-avatar-name').textContent='Optional · JPG, PNG or WebP · max 5 MB';
+  document.getElementById('artist-profile-dialog').showModal();
+}
+async function saveArtistProfile(event){
+  event.preventDefault();
+  const form=document.getElementById('artist-profile-form');
+  const artist=cloudArtists.find(item=>item.id===form.dataset.artistId);
+  if(!artist)return;
+  const {data:{session}}=await maviyoSupabase.auth.getSession();
+  if(!session||artist.owner_id!==session.user.id){toast('Sign in with the artist account to edit this profile.');return;}
+  const artistName=document.getElementById('artist-profile-name').value.trim();
+  const bio=document.getElementById('artist-profile-bio').value.trim();
+  const file=document.getElementById('artist-profile-avatar').files?.[0]||null;
+  if(!artistName){toast('Enter an artist name.');return;}
+  if(file&&(!['image/jpeg','image/png','image/webp'].includes(file.type)||file.size>5*1024*1024)){toast('Choose a JPG, PNG or WebP image up to 5 MB.');return;}
+  const button=document.getElementById('artist-profile-save');
+  button.disabled=true;button.textContent='Saving…';
+  let uploadedPath=null;
+  try{
+    let avatarUrl=artist.avatar_url||null;
+    if(file){
+      const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+      uploadedPath=session.user.id+'/artist-'+artist.id+'-'+crypto.randomUUID()+'-'+safeName;
+      const upload=await maviyoSupabase.storage.from('maviyo-covers').upload(uploadedPath,file,{contentType:file.type});
+      if(upload.error)throw upload.error;
+      avatarUrl=maviyoSupabase.storage.from('maviyo-covers').getPublicUrl(uploadedPath).data.publicUrl;
+    }
+    const result=await maviyoSupabase.from('artists').update({artist_name:artistName,bio,avatar_url:avatarUrl}).eq('id',artist.id).eq('owner_id',session.user.id).select('id').single();
+    if(result.error)throw result.error;
+    artist.artist_name=artistName;artist.bio=bio;artist.avatar_url=avatarUrl;
+    document.getElementById('artist-profile-dialog').close();
+    await loadPublicCatalog();
+    navigate('artist:'+encodeURIComponent(artistName));
+    toast('Artist profile updated.');
+  }catch(error){
+    if(uploadedPath)await maviyoSupabase.storage.from('maviyo-covers').remove([uploadedPath]);
+    console.warn('Artist profile update failed:',error);
+    toast('Could not save artist profile: '+(error.message||'check the Supabase migration and permissions.'));
+  }finally{
+    button.disabled=false;button.textContent='Save profile';
+  }
+}
+async function toggleArtistFollow(artistId){
+  const artist=cloudArtists.find(item=>item.id===artistId);
+  if(!artist)return;
+  if(!maviyoSupabase){toast('Connect to Maviyo to follow artists.');return;}
+  const {data:{session}}=await maviyoSupabase.auth.getSession();
+  if(!session){toast('Sign in to follow artists.');openAuthDialog();return;}
+  if(artist.owner_id===session.user.id){toast('You already own this artist profile.');return;}
+  const key=artist.id+':'+session.user.id;
+  const following=artistFollows.has(key);
+  const result=following
+    ? await maviyoSupabase.from('artist_follows').delete().eq('artist_id',artist.id).eq('follower_id',session.user.id)
+    : await maviyoSupabase.from('artist_follows').insert({artist_id:artist.id,follower_id:session.user.id});
+  if(result.error){toast('Could not update follow: run supabase/artist-profiles.sql and try again.');return;}
+  if(following){artistFollows.delete(key);artistFollowerCounts.set(artist.id,Math.max(0,(artistFollowerCounts.get(artist.id)||1)-1));}
+  else{artistFollows.add(key);artistFollowerCounts.set(artist.id,(artistFollowerCounts.get(artist.id)||0)+1);}
+  renderView();
+}
+
 function albumView(id){
   const album=cloudAlbums.find(item=>item.id===id);if(!album)return searchView('');
   const songs=allTracks().filter(track=>track.albumId===id);
@@ -538,6 +606,8 @@ function bindViewEvents() {
   viewContainer.querySelector('[data-search-release-type]')?.addEventListener('change',el=>{searchReleaseType=el.target.value;renderView()});
   viewContainer.querySelector('[data-search-filter-reset]')?.addEventListener('click',()=>{searchGenre='All';searchReleaseType='All';renderView()});
   viewContainer.querySelectorAll('[data-artist]').forEach(el=>el.addEventListener('click',()=>navigate(`artist:${encodeURIComponent(el.dataset.artist)}`)));
+  viewContainer.querySelectorAll('[data-artist-follow]').forEach(el=>el.addEventListener('click',event=>{event.stopPropagation();toggleArtistFollow(el.dataset.artistFollow)}));
+  viewContainer.querySelectorAll('[data-artist-edit]').forEach(el=>el.addEventListener('click',event=>{event.stopPropagation();openArtistEditor(el.dataset.artistEdit)}));
   viewContainer.querySelectorAll('[data-action]').forEach(el=>el.addEventListener('click',()=>navigate(el.dataset.action==='library'?'library':'search')));
   viewContainer.querySelector('#play-playlist')?.addEventListener('click',()=>playPlaylist(currentView.split(':')[1]));
   viewContainer.querySelector('#share-playlist')?.addEventListener('click',async()=>{
@@ -1030,6 +1100,9 @@ async function loadCloudLikes(){
 loadOfflineDownloads().then(()=>{restoreCachedCatalog();queue=allTracks();renderView();return Promise.allSettled([loadImportedTracks(),loadPublicCatalog(),loadCloudLikes(),loadCloudPlaylists()]);}).then(async()=>{await removeLegacyPlaylist();const likedPlaylist=playlists.find(item=>item.id==='liked');if(likedPlaylist)likedPlaylist.tracks=[...new Set([...likedPlaylist.tracks,...liked])];queue=allTracks();save();renderView();updateLikeButton();refreshAccount();const sharedId=new URLSearchParams(location.search).get('playlist');if(sharedId)loadSharedPlaylist(sharedId);});
 function openTrackCredits(track){const dialog=document.getElementById('track-credits-dialog');if(!dialog)return;document.getElementById('track-credits-title').textContent=track.title+' · Credits';document.getElementById('track-credits-artist').textContent=track.artist+(track.album?' · '+track.album:'');document.getElementById('track-credits-body').textContent=track.credits||'No detailed credits were provided for this release.';dialog.showModal();}
 document.getElementById('track-credits-close')?.addEventListener('click',()=>document.getElementById('track-credits-dialog').close());
+document.getElementById('artist-profile-form')?.addEventListener('submit',saveArtistProfile);
+document.getElementById('artist-profile-close')?.addEventListener('click',()=>document.getElementById('artist-profile-dialog').close());
+document.getElementById('artist-profile-avatar')?.addEventListener('change',event=>{const file=event.target.files?.[0];document.getElementById('artist-profile-avatar-name').textContent=file?file.name:'Optional · JPG, PNG or WebP · max 5 MB';});
 
 connectMediaControls();
 
