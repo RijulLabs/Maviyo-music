@@ -532,6 +532,21 @@ function nextTrack(fromEnded=false) {
   if(shuffled && queue.length>1){let next=queueIndex;while(next===queueIndex)next=Math.floor(Math.random()*queue.length);queueIndex=next;}
   else if(queueIndex<queue.length-1)queueIndex++;
   else if(repeatMode===1)queueIndex=0;
+  else if(fromEnded && maviyoSettings.autoplay){
+    // Autoplay may only recommend tracks that actually exist in the listener's catalogue.
+    // Prefer another track by the current artist, then fall back to the remaining catalogue.
+    const queuedIds=new Set(queue.map(track=>track.id));
+    const candidates=allTracks().filter(track=>track&&track.id&&!queuedIds.has(track.id));
+    if(candidates.length){
+      const related=currentTrack?.artist?candidates.filter(track=>track.artist===currentTrack.artist):[];
+      const pool=related.length?related:candidates;
+      const recommendation=pool[Math.floor(Math.random()*pool.length)];
+      queue.push(recommendation);
+      queueIndex=queue.length-1;
+    }else{
+      audio.pause();audio.currentTime=0;updatePlayer();return;
+    }
+  }
   else{audio.pause();audio.currentTime=0;updatePlayer();return;}
   playTrack(queue[queueIndex],{keepQueue:true});
 }
@@ -646,11 +661,41 @@ function showQueue() {
   document.querySelector('.queue-popover')?.remove();
   const el=document.createElement('section');el.className='queue-popover';el.setAttribute('aria-label','Playback queue');
   const current=currentTrack?`<div class="queue-current"><span class="queue-current-label">NOW PLAYING</span><strong>${escapeHtml(currentTrack.title)}</strong><small>${escapeHtml(currentTrack.artist)}</small></div>`:'<p class="queue-empty">Nothing is playing yet.</p>';
-  const upcoming=queue.slice(queueIndex+1);
-  el.innerHTML=`<div class="queue-heading"><div><span class="modal-kicker">YOUR SESSION</span><h3>Playback queue</h3></div><button type="button" class="queue-close" aria-label="Close queue">×</button></div>${current}<div class="queue-subhead"><strong>Up next</strong><button type="button" class="queue-clear" data-clear-queue>Clear queue</button></div><div class="queue-items">${upcoming.map((t,i)=>`<button class="queue-item" type="button" data-queue-track="${escapeHtml(t.id)}"><img src="${imageUrl(t.image,90)}" alt=""><span><strong>${escapeHtml(t.title)}</strong><small>${escapeHtml(t.artist)}</small></span><span class="queue-item-number">${i+1}</span></button>`).join('')||'<p class="queue-empty">You’re all caught up.</p>'}</div>`;
+  const upcoming=queue.slice(queueIndex+1).map((track,offset)=>{
+    const index=queueIndex+1+offset;
+    return `<div class="queue-entry">
+      <button class="queue-item" type="button" data-queue-track="${index}" aria-label="Play ${escapeHtml(track.title)}">
+        <img src="${imageUrl(track.image,90)}" alt="">
+        <span><strong>${escapeHtml(track.title)}</strong><small>${escapeHtml(track.artist)}</small></span>
+        <span class="queue-item-number">${offset+1}</span>
+      </button>
+      <div class="queue-item-actions">
+        <button type="button" data-queue-move="${index}" data-direction="-1" aria-label="Move ${escapeHtml(track.title)} up" title="Move up" ${index===queueIndex+1?'disabled':''}>↑</button>
+        <button type="button" data-queue-move="${index}" data-direction="1" aria-label="Move ${escapeHtml(track.title)} down" title="Move down" ${index===queue.length-1?'disabled':''}>↓</button>
+        <button type="button" data-queue-remove="${index}" aria-label="Remove ${escapeHtml(track.title)} from queue" title="Remove">×</button>
+      </div>
+    </div>`;
+  }).join('');
+  el.innerHTML=`<div class="queue-heading"><div><span class="modal-kicker">YOUR SESSION</span><h3>Playback queue</h3></div><button type="button" class="queue-close" aria-label="Close queue">×</button></div>${current}<div class="queue-subhead"><strong>Up next</strong><button type="button" class="queue-clear" data-clear-queue>Clear queue</button></div><div class="queue-items">${upcoming||'<p class="queue-empty">You’re all caught up.</p>'}</div>`;
   el.querySelector('.queue-close').addEventListener('click',()=>el.remove());
   el.querySelector('[data-clear-queue]').addEventListener('click',()=>{queue=currentTrack?[currentTrack]:[];queueIndex=0;el.remove();toast('Up next has been cleared.');});
-  el.querySelectorAll('[data-queue-track]').forEach(row=>row.addEventListener('click',()=>{const index=queue.findIndex(t=>t.id===row.dataset.queueTrack);if(index>=0){queueIndex=index;playTrack(queue[index],{keepQueue:true});el.remove();}}));
+  el.querySelectorAll('[data-queue-track]').forEach(row=>row.addEventListener('click',()=>{
+    const index=Number(row.dataset.queueTrack);
+    if(Number.isInteger(index)&&index>queueIndex&&queue[index]){queueIndex=index;playTrack(queue[index],{keepQueue:true});el.remove();}
+  }));
+  el.querySelectorAll('[data-queue-move]').forEach(button=>button.addEventListener('click',()=>{
+    const from=Number(button.dataset.queueMove),to=from+Number(button.dataset.direction);
+    if(!Number.isInteger(from)||to<=queueIndex||from<=queueIndex||to<0||to>=queue.length)return;
+    [queue[from],queue[to]]=[queue[to],queue[from]];
+    showQueue();
+  }));
+  el.querySelectorAll('[data-queue-remove]').forEach(button=>button.addEventListener('click',()=>{
+    const index=Number(button.dataset.queueRemove);
+    if(!Number.isInteger(index)||index<=queueIndex||index>=queue.length)return;
+    queue.splice(index,1);
+    showQueue();
+    toast('Track removed from queue.');
+  }));
   document.body.append(el);
 }
 function bindViewEvents() {
