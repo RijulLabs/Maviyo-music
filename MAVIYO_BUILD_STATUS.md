@@ -22,6 +22,12 @@ Updated: 18 December 2026
 
 The original supabase/schema.sql has already been run. Run supabase/next-setup.sql once in the Supabase SQL Editor. It applies publishing security rules, accepted audio MIME types, and the content-reporting table. You do not need to run the two component migration files separately.
 
+## Recent 2.0 additions in progress
+
+- Added public artist profile editing for profile owners, including name, bio and profile image updates.
+- Added artist follow/unfollow controls and follower counts. Run `supabase/artist-profiles.sql` once before enabling this feature in production.
+- Added a cross-platform release checklist and pull-request installer builds.
+
 ## Not finished yet
 
 - Playlist cover uploads and reliable migration of older local-only playlists are not yet implemented. Local-only playlists still remain in browser localStorage.
