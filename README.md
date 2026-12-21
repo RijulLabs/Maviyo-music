@@ -95,3 +95,26 @@ Successful admin report status changes and release unpublishing are recorded in 
 ## Artist follower privacy
 
 Public artist pages display follower counts through the aggregate `artist_follow_counts` view. Individual `artist_follows` rows are restricted to the authenticated follower. Re-run `supabase/artist-profiles.sql` after this update so the public read policy is replaced by the owner-only policy and aggregate view.
+
+
+## Track titles and order before publishing
+
+When selecting multiple tracks for a Single, EP or Album release, the publishing form shows an editable track list. Rename each track and use the up/down controls to set its order before upload. The published release keeps that order.
+
+
+## Persistent album track order
+
+Maviyo stores the order of tracks in an album or EP in `songs.track_number`. Run `supabase/track-order.sql` once in the Supabase SQL Editor before publishing ordered multi-track releases. Existing album tracks are backfilled by their original creation order.
+
+
+## Supabase migration order
+
+For a fresh Supabase project, run these files in order in the SQL Editor:
+
+1. `supabase/schema.sql`
+2. `supabase/next-setup.sql`
+3. `supabase/artist-profiles.sql`
+4. `supabase/track-order.sql`
+5. `supabase/admin-permissions.sql`
+
+If the original schema and next-setup migrations were already run, apply the remaining files. Re-run the latest `artist-profiles.sql` and `admin-permissions.sql` versions when upgrading from earlier versions so follower privacy and moderation audit policies are updated. Never put Supabase service-role keys or signing secrets in the repository.

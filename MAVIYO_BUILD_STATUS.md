@@ -20,9 +20,13 @@ Updated: 21 December 2026
 
 ## One-time Supabase step still required
 
-The original supabase/schema.sql and supabase/next-setup.sql migrations should be run in the Supabase SQL Editor. Run supabase/artist-profiles.sql once to enable artist follows. Keep migration execution documented and verify RLS policies before enabling new features in production.
+Run these SQL files in the Supabase SQL Editor in order when setting up a fresh project: `supabase/schema.sql`, `supabase/next-setup.sql`, `supabase/artist-profiles.sql`, `supabase/track-order.sql`, then `supabase/admin-permissions.sql`. If the first two were already run, apply the remaining migrations. Re-run the latest `artist-profiles.sql` and `admin-permissions.sql` versions when upgrading from earlier versions so follower privacy and moderation audit policies are updated.
 
 ## Recent 2.0 additions in progress
+
+- Added persistent album/EP track positions using `songs.track_number`. Run `supabase/track-order.sql` once so custom ordering survives reloads and is consistent across web and Android.
+
+- Added a pre-publish track editor with custom track titles and up/down ordering. The database track order follows the visible list.
 
 - Hardened artist follow privacy: public visitors receive aggregate follower counts only, while individual follow rows are readable only by their own authenticated user.
 

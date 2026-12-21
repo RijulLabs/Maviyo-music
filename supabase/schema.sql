@@ -37,6 +37,7 @@ create table if not exists public.songs (
   uploader_id uuid not null references auth.users(id) on delete cascade,
   artist_id uuid references public.artists(id) on delete set null,
   album_id uuid references public.albums(id) on delete set null,
+  track_number integer,
   title text not null,
   artist_name text not null,
   description text,
