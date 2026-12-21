@@ -1060,9 +1060,10 @@ async function fetchPublishedSongs(){
   const fields='id,title,artist_id,artist_name,description,genre,album_id,track_number,audio_path,cover_path,duration_seconds,credits,rights_confirmed,created_at';
   let result=await maviyoSupabase.from('songs').select(fields).eq('published',true).order('created_at',{ascending:false});
   if(result.error&&/track_number|column/i.test(result.error.message||'')){
-    trackOrderAvailable=false;trackOrderChecked=true;
+    trackOrderAvailable=false;
     result=await maviyoSupabase.from('songs').select('id,title,artist_id,artist_name,description,genre,album_id,audio_path,cover_path,duration_seconds,credits,rights_confirmed,created_at').eq('published',true).order('created_at',{ascending:false});
-  }else{trackOrderAvailable=!result.error;trackOrderChecked=true;}
+    trackOrderChecked=!result.error;
+  }else{trackOrderAvailable=!result.error;trackOrderChecked=!result.error;}
   return result;
 }
 let publicCatalogRequest=0;
