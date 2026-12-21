@@ -17,9 +17,20 @@ create index if not exists artist_follows_artist_idx
 alter table public.artist_follows enable row level security;
 
 drop policy if exists "artist_follows_public_read" on public.artist_follows;
-create policy "artist_follows_public_read"
-  on public.artist_follows for select
-  using (true);
+drop policy if exists "artist_follows_self_read" on public.artist_follows;
+create policy "artist_follows_self_read"
+  on public.artist_follows for select to authenticated
+  using (follower_id = auth.uid());
+
+-- Expose aggregate counts only; never expose the identities of followers publicly.
+create or replace view public.artist_follow_counts
+with (security_invoker = false)
+as
+select artist_id, count(*)::integer as follower_count
+from public.artist_follows
+group by artist_id;
+
+grant select on public.artist_follow_counts to anon, authenticated;
 
 drop policy if exists "artist_follows_owner_insert" on public.artist_follows;
 create policy "artist_follows_owner_insert"
