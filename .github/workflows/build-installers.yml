@@ -3,13 +3,15 @@ name: Build Maviyo installers
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: write
 
 concurrency:
-  group: maviyo-installers-main
+  group: maviyo-installers-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -74,14 +76,14 @@ jobs:
               <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
               <uses-permission android:name="android.permission.WAKE_LOCK" />
           """
-          text = text.replace("<application", permissions + "\n    <application", 1)
+          text = text.replace("<application", permissions + "\\n    <application", 1)
           service = """
               <service
                   android:name="com.rijullabs.maviyo.MaviyoPlaybackService"
                   android:exported="false"
                   android:foregroundServiceType="mediaPlayback" />
           """
-          text = text.replace("</application>", service + "\n    </application>", 1)
+          text = text.replace("</application>", service + "\\n    </application>", 1)
           manifest.write_text(text)
           PY
       - name: Sync and build Android APK
@@ -109,7 +111,7 @@ jobs:
                   }
               }
           """
-          source = source.replace("android {", "android {\n" + signing, 1)
+          source = source.replace("android {", "android {\\n" + signing, 1)
           marker = "buildTypes {"
           if marker not in source:
               raise SystemExit("Could not find Android buildTypes block; refusing to make an unsigned release.")
@@ -169,7 +171,7 @@ jobs:
     name: Publish latest downloads
     runs-on: ubuntu-latest
     needs: [android-apk, windows-installer]
-    if: github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     steps:
       - name: Download Android APK
         uses: actions/download-artifact@v4
