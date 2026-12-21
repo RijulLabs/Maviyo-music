@@ -85,3 +85,8 @@ The publishing form supports Singles (exactly one track), EPs (2–6 tracks) and
 ## Development checks
 
 Run `npm run check` before submitting changes. It uses Node.js built-ins to syntax-check the browser app, Electron entry point and Supabase config, then parses the package, Capacitor and web manifest JSON files. The same check runs in the Android and Windows CI jobs.
+
+
+## Moderation audit log
+
+Successful admin report status changes and release unpublishing are recorded in `public.moderation_actions`. The table is private to the configured admin through row-level security. Run the latest `supabase/admin-permissions.sql` migration to create the table and its policies before using the report history panel.
