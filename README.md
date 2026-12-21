@@ -100,3 +100,8 @@ Public artist pages display follower counts through the aggregate `artist_follow
 ## Track titles and order before publishing
 
 When selecting multiple tracks for a Single, EP or Album release, the publishing form shows an editable track list. Rename each track and use the up/down controls to set its order before upload. The published release keeps that order.
+
+
+## Persistent album track order
+
+Maviyo stores the order of tracks in an album or EP in `songs.track_number`. Run `supabase/track-order.sql` once in the Supabase SQL Editor before publishing ordered multi-track releases. Existing album tracks are backfilled by their original creation order.
