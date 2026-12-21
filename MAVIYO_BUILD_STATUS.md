@@ -24,6 +24,8 @@ Run these SQL files in the Supabase SQL Editor in order when setting up a fresh 
 
 ## Recent 2.0 additions in progress
 
+- Added a Library → Artists section showing the signed-in listener's followed artists with profile images and follower counts.
+
 - Added owner-only album and EP artwork replacement. Failed uploads keep the previous cover unchanged.
 
 - Added persistent album/EP track positions using `songs.track_number`. Run `supabase/track-order.sql` once so custom ordering survives reloads and is consistent across web and Android.

@@ -771,3 +771,5 @@ input,select,textarea{color-scheme:dark}
 .publish-track-order button:disabled{opacity:.25;cursor:default}
 
 .publish-track-item input:focus{outline:2px solid rgba(200,241,105,.45);outline-offset:1px}
+
+.followed-artist-card{cursor:pointer}.followed-artist-card:focus-visible{outline:2px solid rgba(200,241,105,.65);outline-offset:3px}
