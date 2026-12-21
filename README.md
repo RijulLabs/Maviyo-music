@@ -123,3 +123,8 @@ If the original schema and next-setup migrations were already run, apply the rem
 ## Updating album and EP artwork
 
 Artist owners can replace album or EP cover art from the release page. New artwork is uploaded to the existing `maviyo-covers` bucket and the previous uploaded cover is removed only after the new cover is saved successfully.
+
+
+## Followed artists
+
+The Library → Artists view lists the artists followed by the signed-in listener, with profile artwork and follower counts. Open an artist card to visit the artist page. Follow rows are private to the signed-in follower; the public count is provided by the aggregate view.
