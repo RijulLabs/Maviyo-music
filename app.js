@@ -1041,11 +1041,12 @@ let publicCatalogRequest=0;
 async function loadPublicCatalog(){
   if(!maviyoSupabase)return;
   const requestId=++publicCatalogRequest;
-  const [{data,error},{data:artistRows,error:artistError},{data:albumRows,error:albumError},{data:followRows,error:followError}]=await Promise.all([
+  const [{data,error},{data:artistRows,error:artistError},{data:albumRows,error:albumError},{data:followRows,error:followError},{data:followCountRows,error:followCountError}]=await Promise.all([
     maviyoSupabase.from('songs').select('id,title,artist_id,artist_name,description,genre,album_id,audio_path,cover_path,duration_seconds,credits,rights_confirmed,created_at').eq('published',true).order('created_at',{ascending:false}),
     maviyoSupabase.from('artists').select('id,owner_id,artist_name,bio,avatar_url').order('created_at',{ascending:false}),
     maviyoSupabase.from('albums').select('id,title,description,cover_path,artist_id,release_type,created_at').eq('published',true).order('created_at',{ascending:false}),
-    maviyoSupabase.from('artist_follows').select('artist_id,follower_id')
+    maviyoSupabase.from('artist_follows').select('artist_id,follower_id'),
+    maviyoSupabase.from('artist_follow_counts').select('artist_id,follower_count')
   ]);
   if(requestId!==publicCatalogRequest)return;
   if(error){console.warn('Public catalog unavailable; keeping the last successful catalog:',error.message);return;}
@@ -1053,8 +1054,10 @@ async function loadPublicCatalog(){
   if(data.length===0&&cloudTracks.length){console.warn('Public catalog returned zero songs; preserving the last known catalog instead of clearing it.');return;}
   if(!artistError&&Array.isArray(artistRows))cloudArtists.splice(0,cloudArtists.length,...artistRows);
   else if(artistError)console.warn('Artist profiles unavailable; keeping previous artist data:',artistError.message);
-  if(!followError&&Array.isArray(followRows)){artistFollows.clear();artistFollowerCounts.clear();for(const row of followRows){artistFollowerCounts.set(row.artist_id,(artistFollowerCounts.get(row.artist_id)||0)+1);artistFollows.add(row.artist_id+':'+row.follower_id);}}
-  else if(followError)console.warn('Artist follows unavailable; profile pages will show cached counts:',followError.message);
+  if(!followError&&Array.isArray(followRows)){artistFollows.clear();for(const row of followRows)artistFollows.add(row.artist_id+':'+row.follower_id);}
+  else if(followError)console.warn('Your artist follows could not be loaded:',followError.message);
+  if(!followCountError&&Array.isArray(followCountRows)){artistFollowerCounts.clear();for(const row of followCountRows)artistFollowerCounts.set(row.artist_id,Number(row.follower_count)||0);}
+  else if(followCountError)console.warn('Public artist follower counts unavailable:',followCountError.message);
   if(!albumError&&Array.isArray(albumRows))cloudAlbums.splice(0,cloudAlbums.length,...albumRows.map(album=>{
     const artist=cloudArtists.find(item=>item.id===album.artist_id);
     const cover=album.cover_path?maviyoSupabase.storage.from('maviyo-covers').getPublicUrl(album.cover_path).data.publicUrl:'cloud-art';
@@ -1086,6 +1089,7 @@ async function deleteCloudTrack(id){
  if(currentTrack?.id===id){audio.pause();audio.controls=false;audio.classList.remove('video-active');document.body.classList.remove('video-playing');audio.removeAttribute('src');audio.load();currentTrack=null;document.getElementById('now-title').textContent='Choose a track';document.getElementById('now-artist').textContent='Your next favorite is waiting';document.getElementById('now-cover').innerHTML=icon('music');}
  queue=allTracks();save();renderView();updateLikeButton();toast(cleanupError?'Release removed; media cleanup needs checking.':'Release permanently removed.');
 }
+async function logModerationAction({adminId,reportId=null,songId=null,action,fromStatus=null,toStatus=null,notes=null}){const result=await maviyoSupabase.from('moderation_actions').insert({admin_id:adminId,report_id:reportId,song_id:songId,action,from_status:fromStatus,to_status:toStatus,notes});if(result.error){console.warn('Moderation action audit failed:',result.error.message);return false;}return true;}
 async function unpublishReportedRelease(songId,reportId){
  if(!isMaviyoAdmin()){toast('Admin access required.');return;}
  const song=cloudTracks.find(item=>item.id===songId);
@@ -1096,6 +1100,8 @@ async function unpublishReportedRelease(songId,reportId){
  if(result.error||!result.data){toast('Could not unpublish this release. Run the updated supabase/admin-permissions.sql migration and retry.');return;}
  const reportUpdate=await maviyoSupabase.from('content_reports').update({status:'resolved'}).eq('id',reportId);
  if(reportUpdate.error)toast('Release unpublished, but the report status still needs updating: '+reportUpdate.error.message);
+ const auditSaved=await logModerationAction({adminId:session.user.id,reportId,songId,action:'unpublished',toStatus:reportUpdate.error?null:'resolved',notes:'Release hidden from public catalog; media retained.'});
+ if(!auditSaved)toast('Release unpublished, but its audit entry could not be saved.');
  if(song){const index=cloudTracks.findIndex(item=>item.id===songId);if(index>=0)cloudTracks.splice(index,1);cachePublicCatalog();}
  queue=allTracks();renderView();await loadPublicCatalog();loadAdminReports();
  toast('Release unpublished. Its audio and cover were kept for review.');
@@ -1104,12 +1110,12 @@ async function loadAdminReports(){
  if(!maviyoSupabase||!isMaviyoAdmin())return;
  const list=document.getElementById('admin-report-list');if(!list)return;
  list.innerHTML='<p class="report-loading">Loading reports…</p>';
- const {data,error}=await maviyoSupabase.from('content_reports').select('id,reason,details,status,created_at,song_id,reporter_id,songs(id,title,artist_name,published)').order('created_at',{ascending:false}).limit(100);
+ const {data,error}=await maviyoSupabase.from('content_reports').select('id,reason,details,status,created_at,song_id,reporter_id,songs(id,title,artist_name,published),moderation_actions(id,action,from_status,to_status,created_at)').order('created_at',{ascending:false}).limit(100);
  if(error){list.textContent='Could not load reports: '+error.message;return;}
  const rows=data||[],pending=rows.filter(r=>r.status==='pending').length;document.getElementById('admin-report-count').textContent=String(pending);
  if(!rows.length){list.innerHTML='<div class="report-empty">No reports yet. New reports will appear here.</div>';return;}
- list.innerHTML=rows.map(r=>{const song=Array.isArray(r.songs)?r.songs[0]:r.songs;return '<article class="admin-report-card"><div class="admin-report-top"><span class="report-reason">'+escapeHtml(r.reason)+'</span><span class="report-status status-'+escapeHtml(r.status)+'">'+escapeHtml(r.status)+'</span></div><h3>'+escapeHtml(song?.title||'Unavailable release')+'</h3><p class="report-meta">'+escapeHtml(song?.artist_name||'Unknown artist')+' · '+new Date(r.created_at).toLocaleString()+'</p><p class="report-details">'+escapeHtml(r.details||'No extra details provided.')+'</p><div class="report-actions">'+(song?.id?'<button type="button" data-report-unpublish="'+song.id+'" data-report-id="'+r.id+'" '+(song.published===false?'disabled':'')+'>'+(song.published===false?'Already unpublished':'Unpublish release')+'</button>':'')+'<button type="button" data-report-status="'+r.id+'" data-status="reviewing">Mark reviewing</button><button type="button" data-report-status="'+r.id+'" data-status="resolved">Resolve</button><button type="button" data-report-status="'+r.id+'" data-status="dismissed">Dismiss</button></div></article>';}).join('');
- list.querySelectorAll('[data-report-status]').forEach(button=>button.addEventListener('click',async()=>{const result=await maviyoSupabase.from('content_reports').update({status:button.dataset.status}).eq('id',button.dataset.reportStatus);if(result.error){toast('Could not update report: '+result.error.message);return;}toast('Report status updated.');loadAdminReports();}));
+ list.innerHTML=rows.map(r=>{const song=Array.isArray(r.songs)?r.songs[0]:r.songs;const history=(r.moderation_actions||[]).sort((a,b)=>new Date(b.created_at)-new Date(a.created_at)).map(action=>'<p class="report-history-item">'+escapeHtml(action.action.replace(/_/g,' '))+' · '+new Date(action.created_at).toLocaleString()+'</p>').join('');return '<article class="admin-report-card"><div class="admin-report-top"><span class="report-reason">'+escapeHtml(r.reason)+'</span><span class="report-status status-'+escapeHtml(r.status)+'">'+escapeHtml(r.status)+'</span></div><h3>'+escapeHtml(song?.title||'Unavailable release')+'</h3><p class="report-meta">'+escapeHtml(song?.artist_name||'Unknown artist')+' · '+new Date(r.created_at).toLocaleString()+'</p><p class="report-details">'+escapeHtml(r.details||'No extra details provided.')+'</p>'+history+'<div class="report-actions">'+(song?.id?'<button type="button" data-report-unpublish="'+song.id+'" data-report-id="'+r.id+'" '+(song.published===false?'disabled':'')+'>'+(song.published===false?'Already unpublished':'Unpublish release')+'</button>':'')+'<button type="button" data-report-status="'+r.id+'" data-from-status="'+r.status+'" data-status="reviewing">Mark reviewing</button><button type="button" data-report-status="'+r.id+'" data-from-status="'+r.status+'" data-status="resolved">Resolve</button><button type="button" data-report-status="'+r.id+'" data-from-status="'+r.status+'" data-status="dismissed">Dismiss</button></div></article>';}).join('');
+ list.querySelectorAll('[data-report-status]').forEach(button=>button.addEventListener('click',async()=>{const result=await maviyoSupabase.from('content_reports').update({status:button.dataset.status}).eq('id',button.dataset.reportStatus);if(result.error){toast('Could not update report: '+result.error.message);return;}const {data:{session}}=await maviyoSupabase.auth.getSession();const logged=await logModerationAction({adminId:session.user.id,reportId:button.dataset.reportStatus,action:'status_changed',fromStatus:button.dataset.fromStatus,toStatus:button.dataset.status});toast(logged?'Report status updated.':'Report status updated, but audit logging failed.');loadAdminReports();}));
  list.querySelectorAll('[data-report-unpublish]').forEach(button=>button.addEventListener('click',()=>unpublishReportedRelease(button.dataset.reportUnpublish,button.dataset.reportId)));
 }
 async function loadAdminReportCount(){if(!maviyoSupabase||!isMaviyoAdmin())return;const {count,error}=await maviyoSupabase.from('content_reports').select('id',{count:'exact',head:true}).eq('status','pending');if(!error)document.getElementById('admin-report-count').textContent=String(count||0);}
