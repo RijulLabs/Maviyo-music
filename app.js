@@ -905,7 +905,7 @@ document.querySelector('.expand-button')?.addEventListener('click',()=>{
 
 
 function renderPublishTrackList(files){
-  if(Array.isArray(files))publishTrackItems=files.map(file=>({file,title:file.name.split(/[\\/]/).pop().replace(/\\.[^.]+$/,'').replace(/[_-]+/g,' ').trim()}));
+  if(Array.isArray(files))publishTrackItems=files.map(file=>({file,title:file.name.split(/[\\/]/).pop().replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim()}));
   const list=document.getElementById('publish-track-list');if(!list)return;
   list.hidden=!publishTrackItems.length;
   list.innerHTML=publishTrackItems.map((item,index)=>'<div class="publish-track-item"><span class="publish-track-number">'+String(index+1).padStart(2,'0')+'</span><input type="text" maxlength="120" data-publish-track-title="'+index+'" value="'+escapeHtml(item.title)+'" aria-label="Track '+(index+1)+' title"><div class="publish-track-order"><button type="button" data-track-up="'+index+'" '+(index===0?'disabled':'')+' aria-label="Move track up">↑</button><button type="button" data-track-down="'+index+'" '+(index===publishTrackItems.length-1?'disabled':'')+' aria-label="Move track down">↓</button></div></div>').join('');
