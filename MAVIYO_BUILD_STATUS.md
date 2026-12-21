@@ -24,6 +24,8 @@ The original supabase/schema.sql and supabase/next-setup.sql migrations should b
 
 ## Recent 2.0 additions in progress
 
+- Added an explicit Single / EP / Album selector with track-count validation and selected-file track ordering.
+
 - Added genre and release-type search filters, with responsive styling and reset controls.
 - Added public artist profile editing for profile owners, including name, bio and profile image updates.
 - Added artist follow/unfollow controls and follower counts. Run `supabase/artist-profiles.sql` once before enabling this feature in production.
@@ -38,7 +40,7 @@ The original supabase/schema.sql and supabase/next-setup.sql migrations should b
 
 - Playlist cover uploads and explicit local playlist migration are implemented; real-account testing is still required before calling them production-verified.
 - Artist verification and verified-artist review workflows are not yet built.
-- Multi-track album publishing is supported; richer EP-specific metadata and track-level credits remain future improvements.
+- Single, EP and album release types are supported with track-count validation; richer EP metadata and per-track credits remain future improvements.
 - Brevo custom SMTP still needs to be configured in the Supabase dashboard; see supabase/BREVO_SETUP.md. No SMTP secret belongs in the repository.
 - The user report submission flow and reports table are added, but copyright takedown automation, moderation review dashboard, and admin tools are not yet implemented.
 - Search supports song, artist and album views, plus genre and release-type filters.
