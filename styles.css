@@ -748,3 +748,5 @@ input,select,textarea{color-scheme:dark}
 @media(max-width:520px){.search-refiners{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:9px;padding:10px}.search-refiners label{min-width:0}.search-refiners select{width:100%;min-width:0}.search-filter-reset{grid-column:1/-1}}
 
 .search-refiners-hidden{display:none!important}
+
+.playlist-cover-drop{margin:12px 0 16px}.playlist-cover-drop .file-drop-action{white-space:nowrap}
