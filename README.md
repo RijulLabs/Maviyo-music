@@ -133,3 +133,8 @@ The Library → Artists view lists the artists followed by the signed-in listene
 ## Android lock-screen progress and seeking
 
 The Android media session receives the current playback position and duration from the shared web player. Supported Android media controls can seek back into the web audio element, and progress updates are throttled to avoid repeatedly refreshing the native service.
+
+
+## Recently played
+
+Library → Recent shows up to 20 recently played tracks, newest first. The history is stored locally on the current browser or Android app installation and is not uploaded to Supabase.
