@@ -904,12 +904,12 @@ document.querySelector('.expand-button')?.addEventListener('click',()=>{
 
 
 function renderPublishTrackList(files){
-  publishTrackItems=files.map(file=>({file,title:file.name.split(/[\\/]/).pop().replace(/\\.[^.]+$/,'').replace(/[_-]+/g,' ').trim()}));
+  if(Array.isArray(files))publishTrackItems=files.map(file=>({file,title:file.name.split(/[\\/]/).pop().replace(/\\.[^.]+$/,'').replace(/[_-]+/g,' ').trim()}));
   const list=document.getElementById('publish-track-list');if(!list)return;
   list.hidden=!publishTrackItems.length;
   list.innerHTML=publishTrackItems.map((item,index)=>'<div class="publish-track-item"><span class="publish-track-number">'+String(index+1).padStart(2,'0')+'</span><input type="text" maxlength="120" data-publish-track-title="'+index+'" value="'+escapeHtml(item.title)+'" aria-label="Track '+(index+1)+' title"><div class="publish-track-order"><button type="button" data-track-up="'+index+'" '+(index===0?'disabled':'')+' aria-label="Move track up">↑</button><button type="button" data-track-down="'+index+'" '+(index===publishTrackItems.length-1?'disabled':'')+' aria-label="Move track down">↓</button></div></div>').join('');
   list.querySelectorAll('[data-publish-track-title]').forEach(input=>input.addEventListener('input',()=>{publishTrackItems[Number(input.dataset.publishTrackTitle)].title=input.value;}));
-  list.querySelectorAll('[data-track-up]').forEach(button=>button.addEventListener('click',()=>{const index=Number(button.dataset.trackUp);if(index<1)return;[publishTrackItems[index-1],publishTrackItems[index]]=[publishTrackItems[index],publishTrackItems[index-1]];renderPublishTrackList(publishTrackItems.map(item=>item.file));}));
+  list.querySelectorAll('[data-track-up]').forEach(button=>button.addEventListener('click',()=>{const index=Number(button.dataset.trackUp);if(index<1)return;[publishTrackItems[index-1],publishTrackItems[index]]=[publishTrackItems[index],publishTrackItems[index-1]];renderPublishTrackList();}));
   list.querySelectorAll('[data-track-down]').forEach(button=>button.addEventListener('click',()=>{const index=Number(button.dataset.trackDown);if(index>=publishTrackItems.length-1)return;[publishTrackItems[index+1],publishTrackItems[index]]=[publishTrackItems[index],publishTrackItems[index+1]];renderPublishTrackList(publishTrackItems.map(item=>item.file));}));
 }
 
