@@ -44,8 +44,8 @@ public class MaviyoPlaybackPlugin extends Plugin {
         intent.putExtra("title", call.getString("title", "Maviyo Music"));
         intent.putExtra("artist", call.getString("artist", ""));
         intent.putExtra("playing", call.getBoolean("playing", true));
-        intent.putExtra("position", call.getLong("position", 0L));
-        intent.putExtra("duration", call.getLong("duration", 0L));
+        intent.putExtra("position", call.getData().optLong("position", 0L));
+        intent.putExtra("duration", call.getData().optLong("duration", 0L));
         startService(intent, call);
     }
 
