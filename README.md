@@ -71,3 +71,8 @@ Artist profile editing and artist follow features require the one-time SQL migra
 ## Playlist artwork and local playlist sync
 
 Signed-in playlist owners can upload or replace playlist cover artwork. Playlists created while signed out remain local until the owner chooses Settings → Playlist sync → Review and sync. The migration copies playlist metadata and references only tracks already published in Maviyo; it does not upload private audio files. Playlist cover uploads use the existing `maviyo-covers` bucket and are protected by playlist-owner row-level security.
+
+
+## Release types
+
+The publishing form supports Singles (exactly one track), EPs (2–6 tracks) and Albums (2 or more tracks). EP and Album releases require an album title. Track order follows the order in which the files are selected. The selected type is stored in `albums.release_type`.
