@@ -24,6 +24,10 @@ The original supabase/schema.sql and supabase/next-setup.sql migrations should b
 
 ## Recent 2.0 additions in progress
 
+- Hardened artist follow privacy: public visitors receive aggregate follower counts only, while individual follow rows are readable only by their own authenticated user.
+
+- Added a private moderation audit trail for report status changes and release unpublishing. Only the configured admin can read or insert audit events.
+
 - Added genre and release-type search filters, with responsive styling and reset controls.
 - Added public artist profile editing for profile owners, including name, bio and profile image updates.
 - Added artist follow/unfollow controls and follower counts. Run `supabase/artist-profiles.sql` once before enabling this feature in production.
