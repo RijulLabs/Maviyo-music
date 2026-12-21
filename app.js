@@ -181,6 +181,7 @@ let searchType='All';
 let searchGenre='All';
 let searchReleaseType='All';
 let publishTrackItems=[];
+let trackOrderAvailable=false;
 const audio = document.getElementById('audio');
 const viewContainer = document.getElementById('view-container');
 const toastEl = document.getElementById('toast');
@@ -953,6 +954,7 @@ document.getElementById('publish-form')?.addEventListener('submit',async event=>
  if(releaseType==='single'&&files.length!==1){toast('A single release must contain exactly one track.');return;}
  if(releaseType==='ep'&&(files.length<2||files.length>6)){toast('An EP must contain 2 to 6 tracks.');return;}
  if(releaseType==='album'&&files.length<2){toast('An album must contain at least 2 tracks.');return;}
+ if(releaseType!=='single'&&!trackOrderAvailable){toast('Run supabase/track-order.sql first to publish an EP or album with saved track order.');return;}
  if(releaseType!=='single'&&!albumTitle){toast('Enter an album title for an EP or album.');return;}
  if(releaseType==='single'&&!singleTitle&&!publishTrackItems[0]?.title&&!albumTitle){toast('Enter a track title.');return;}
  for(const file of files){const video=file.type==='video/mp4'||/\.mp4$/i.test(file.name);if(!video&&!file.type.startsWith('audio/')){toast('One of the selected files is not a supported audio or MP4 file.');return;}if(file.size>50*1024*1024){toast('Each media file must be 50 MB or smaller.');return;}}
@@ -1003,7 +1005,7 @@ document.getElementById('publish-form')?.addEventListener('submit',async event=>
    const customTrackTitle=publishTrackItems[index]?.title?.trim();
    const title=files.length===1?(singleTitle||customTrackTitle||inferredTitle):(customTrackTitle||inferredTitle);
    publishStage='saving track '+(index+1)+' of '+files.length;
-    const inserted=await maviyoSupabase.from('songs').insert({id:songId,uploader_id:session.user.id,artist_id:artistId,album_id:albumId,track_number:index+1,title,artist_name:artist,description,genre,audio_path:audioPath,cover_path:coverPath,duration_seconds:durationSeconds,credits,rights_confirmed:true,published:true}).select('id,title,artist_name,description,genre,album_id,track_number,audio_path,cover_path,duration_seconds,credits,rights_confirmed,created_at').single();
+    const inserted=await maviyoSupabase.from('songs').insert({id:songId,uploader_id:session.user.id,artist_id:artistId,album_id:albumId,track_number:trackOrderAvailable?index+1:undefined,title,artist_name:artist,description,genre,audio_path:audioPath,cover_path:coverPath,duration_seconds:durationSeconds,credits,rights_confirmed:true,published:true}).select('id,title,artist_name,description,genre,album_id,track_number,audio_path,cover_path,duration_seconds,credits,rights_confirmed,created_at').single();
     if(inserted.error)throw inserted.error;if(!inserted.data?.id)throw new Error('Supabase did not confirm the new song record.');createdSongIds.push(songId);
     const publicAudio=maviyoSupabase.storage.from('maviyo-audio').getPublicUrl(audioPath).data.publicUrl;
     const publicCover=coverPath?maviyoSupabase.storage.from('maviyo-covers').getPublicUrl(coverPath).data.publicUrl:(albumCoverPath?maviyoSupabase.storage.from('maviyo-covers').getPublicUrl(albumCoverPath).data.publicUrl:(cloudAlbums.find(item=>item.id===albumId)?.image||'cloud-art'));
@@ -1051,12 +1053,21 @@ async function removeOfflineDownload(id){
  try{const db=await openAudioDB();await new Promise((resolve,reject)=>{const tx=db.transaction('downloads','readwrite');tx.objectStore('downloads').delete(id);tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);});db.close();}catch(error){toast('Could not remove offline copy.');return;}
  if(cloud)cloud.offlineAudio=null;if(saved.audio)URL.revokeObjectURL(saved.audio);offlineTracks.splice(index,1);queue=allTracks();renderView();updateLikeButton();toast('Offline copy removed from this device.');
 }
+async function fetchPublishedSongs(){
+  const fields='id,title,artist_id,artist_name,description,genre,album_id,track_number,audio_path,cover_path,duration_seconds,credits,rights_confirmed,created_at';
+  let result=await maviyoSupabase.from('songs').select(fields).eq('published',true).order('created_at',{ascending:false});
+  if(result.error&&/track_number|column/i.test(result.error.message||'')){
+    trackOrderAvailable=false;
+    result=await maviyoSupabase.from('songs').select('id,title,artist_id,artist_name,description,genre,album_id,audio_path,cover_path,duration_seconds,credits,rights_confirmed,created_at').eq('published',true).order('created_at',{ascending:false});
+  }else if(!result.error)trackOrderAvailable=true;
+  return result;
+}
 let publicCatalogRequest=0;
 async function loadPublicCatalog(){
   if(!maviyoSupabase)return;
   const requestId=++publicCatalogRequest;
   const [{data,error},{data:artistRows,error:artistError},{data:albumRows,error:albumError},{data:followRows,error:followError},{data:followCountRows,error:followCountError}]=await Promise.all([
-    maviyoSupabase.from('songs').select('id,title,artist_id,artist_name,description,genre,album_id,track_number,audio_path,cover_path,duration_seconds,credits,rights_confirmed,created_at').eq('published',true).order('created_at',{ascending:false}),
+    fetchPublishedSongs(),
     maviyoSupabase.from('artists').select('id,owner_id,artist_name,bio,avatar_url').order('created_at',{ascending:false}),
     maviyoSupabase.from('albums').select('id,title,description,cover_path,artist_id,release_type,created_at').eq('published',true).order('created_at',{ascending:false}),
     maviyoSupabase.from('artist_follows').select('artist_id,follower_id'),
