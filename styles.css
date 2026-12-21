@@ -773,3 +773,15 @@ input,select,textarea{color-scheme:dark}
 .publish-track-item input:focus{outline:2px solid rgba(200,241,105,.45);outline-offset:1px}
 
 .followed-artist-card{cursor:pointer}.followed-artist-card:focus-visible{outline:2px solid rgba(200,241,105,.65);outline-offset:3px}
+
+
+/* Compact per-track queue actions. The menu is an overlay, so it does not alter row columns. */
+.track-row{position:relative;padding-right:40px!important}
+.track-row:has(.admin-delete-track) .row-more,
+.track-row:has(.local-delete-track) .row-more{display:none}
+.track-row .row-more{position:absolute;right:7px;top:50%;transform:translateY(-50%);display:grid;place-items:center;width:27px;height:27px;padding:4px;border:0;border-radius:7px;background:transparent;color:#87918f;cursor:pointer;z-index:2}
+.track-row .row-more:hover,.track-row .row-more[aria-expanded="true"]{background:#ffffff12;color:var(--lime)}
+.track-queue-menu{position:absolute;right:8px;top:calc(100% - 3px);z-index:30;display:grid;gap:2px;min-width:145px;padding:5px;border:1px solid #ffffff18;border-radius:10px;background:#20262c;box-shadow:0 12px 30px #000b}
+.track-queue-menu[hidden]{display:none!important}
+.track-queue-menu button{width:100%;padding:9px 10px;border:0;border-radius:6px;background:transparent;color:var(--text);text-align:left;font:600 11px var(--body);cursor:pointer}
+.track-queue-menu button:hover{background:#ffffff10;color:var(--lime)}
