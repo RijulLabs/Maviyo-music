@@ -95,3 +95,8 @@ Successful admin report status changes and release unpublishing are recorded in 
 ## Artist follower privacy
 
 Public artist pages display follower counts through the aggregate `artist_follow_counts` view. Individual `artist_follows` rows are restricted to the authenticated follower. Re-run `supabase/artist-profiles.sql` after this update so the public read policy is replaced by the owner-only policy and aggregate view.
+
+
+## Track titles and order before publishing
+
+When selecting multiple tracks for a Single, EP or Album release, the publishing form shows an editable track list. Rename each track and use the up/down controls to set its order before upload. The published release keeps that order.
