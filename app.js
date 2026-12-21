@@ -447,11 +447,13 @@ function updateMediaSession(){
     }
   }catch(error){console.debug('Media Session update skipped:',error);}
 }
-let lastNativeProgressSync=0;
+let lastNativeProgressSync=0,lastNativeTrackId=null,lastNativePlayingState=null;
 function syncNativePlayback(playing){
   const plugin=window.Capacitor?.Plugins?.MaviyoPlayback;
   if(!plugin||!currentTrack)return;
-  const now=Date.now();if(playing&&now-lastNativeProgressSync<5000)return;lastNativeProgressSync=now;
+  const now=Date.now(),trackChanged=currentTrack.id!==lastNativeTrackId,stateChanged=!!playing!==lastNativePlayingState;
+  if(playing&&!trackChanged&&!stateChanged&&now-lastNativeProgressSync<5000)return;
+  lastNativeProgressSync=now;lastNativeTrackId=currentTrack.id;lastNativePlayingState=!!playing;
   plugin.update({title:currentTrack.title||'Maviyo Music',artist:currentTrack.artist||'',playing:!!playing,position:Math.round((audio.currentTime||0)*1000),duration:Number.isFinite(audio.duration)?Math.round(audio.duration*1000):0}).catch(error=>console.debug('Native playback notification unavailable:',error));
 }
 function connectMediaControls(){
