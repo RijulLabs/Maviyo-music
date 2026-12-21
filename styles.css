@@ -758,3 +758,5 @@ input,select,textarea{color-scheme:dark}
 @media(max-width:760px){.artist-profile-avatar{width:100%;max-width:220px;height:auto;aspect-ratio:1}.artist-profile-actions{gap:10px}}
 
 .playlist-cover-drop{margin:12px 0 16px}.playlist-cover-drop .file-drop-action{white-space:nowrap}
+
+.report-history-item{margin:5px 0;color:#9aa7a0;font-size:11px;text-transform:capitalize}
