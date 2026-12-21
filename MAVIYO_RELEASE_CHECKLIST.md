@@ -24,7 +24,7 @@ For each feature changed in the release, verify the same behavior in a current d
 - [ ] Likes, playlist covers, and playlist sharing.
 - [ ] Explicit local-playlist migration preserves track order and does not upload private audio.
 - [ ] Artist profile editing, avatar display, follow/unfollow, and follower counts.
-- [ ] Publishing and rights-confirmation flow.
+- [ ] Publishing and rights-confirmation flow, including Single / EP / Album validation and track order.
 - [ ] Offline downloads and removal of saved copies.
 - [ ] Responsive layout, touch targets, and keyboard accessibility.
 
