@@ -180,6 +180,7 @@ let recentlyPlayed=(()=>{try{return JSON.parse(localStorage.getItem('maviyo-rece
 let searchType='All';
 let searchGenre='All';
 let searchReleaseType='All';
+let publishTrackItems=[];
 const audio = document.getElementById('audio');
 const viewContainer = document.getElementById('view-container');
 const toastEl = document.getElementById('toast');
@@ -901,11 +902,23 @@ document.querySelector('.expand-button')?.addEventListener('click',()=>{
   document.body.append(overlay);
 });
 
+
+function renderPublishTrackList(files){
+  if(Array.isArray(files))publishTrackItems=files.map(file=>({file,title:file.name.split(/[\\/]/).pop().replace(/\\.[^.]+$/,'').replace(/[_-]+/g,' ').trim()}));
+  const list=document.getElementById('publish-track-list');if(!list)return;
+  list.hidden=!publishTrackItems.length;
+  list.innerHTML=publishTrackItems.map((item,index)=>'<div class="publish-track-item"><span class="publish-track-number">'+String(index+1).padStart(2,'0')+'</span><input type="text" maxlength="120" data-publish-track-title="'+index+'" value="'+escapeHtml(item.title)+'" aria-label="Track '+(index+1)+' title"><div class="publish-track-order"><button type="button" data-track-up="'+index+'" '+(index===0?'disabled':'')+' aria-label="Move track up">↑</button><button type="button" data-track-down="'+index+'" '+(index===publishTrackItems.length-1?'disabled':'')+' aria-label="Move track down">↓</button></div></div>').join('');
+  list.querySelectorAll('[data-publish-track-title]').forEach(input=>input.addEventListener('input',()=>{publishTrackItems[Number(input.dataset.publishTrackTitle)].title=input.value;}));
+  list.querySelectorAll('[data-track-up]').forEach(button=>button.addEventListener('click',()=>{const index=Number(button.dataset.trackUp);if(index<1)return;[publishTrackItems[index-1],publishTrackItems[index]]=[publishTrackItems[index],publishTrackItems[index-1]];renderPublishTrackList();}));
+  list.querySelectorAll('[data-track-down]').forEach(button=>button.addEventListener('click',()=>{const index=Number(button.dataset.trackDown);if(index>=publishTrackItems.length-1)return;[publishTrackItems[index+1],publishTrackItems[index]]=[publishTrackItems[index],publishTrackItems[index+1]];renderPublishTrackList();}));
+}
+
 function publishRelease(){
  if(!maviyoSupabase){toast('Supabase is not connected.');return;}
  maviyoSupabase.auth.getSession().then(({data:{session}})=>{
   if(!session){toast('Sign in to publish your music.');openAuthDialog();return;}
   const form=document.getElementById('publish-form');if(!form){toast('Publishing form is missing. Please refresh the page.');return;}form.reset();
+  publishTrackItems=[];renderPublishTrackList([]);
   document.getElementById('cover-preview').innerHTML='<span>♪</span>';
   document.getElementById('audio-file-name').textContent='Select one track or multiple tracks for an album · max 50 MB each';
   document.getElementById('cover-file-name').textContent='Optional · JPG, PNG or WebP';
@@ -915,9 +928,9 @@ function publishRelease(){
 document.getElementById('publish-close')?.addEventListener('click',()=>document.getElementById('publish-dialog').close());
 document.getElementById('publish-audio')?.addEventListener('change',event=>{
  const files=[...event.target.files||[]];
+ renderPublishTrackList(files);
  document.getElementById('audio-file-name').textContent=files.length?files.map(file=>file.name).join(' · ')+` · ${files.length} ${files.length===1?'track':'tracks'} selected`:'Select one track or multiple tracks for an album · max 50 MB each';
- const title=document.getElementById('release-title'),album=document.getElementById('release-album-title');
- if(files.length===1&&!album.value&&!title.value)title.value=files[0].name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim();
+ const album=document.getElementById('release-album-title');
  if(files.length>1&&!album.value)album.focus();
 });
 document.getElementById('publish-cover')?.addEventListener('change',event=>{
@@ -935,13 +948,13 @@ document.getElementById('publish-form')?.addEventListener('submit',async event=>
  const val=id=>document.getElementById(id).value.trim();
  const singleTitle=val('release-title'),albumTitle=val('release-album-title'),artist=val('release-artist'),genre=val('release-genre'),description=val('release-description'),releaseType=val('release-type')||'single';
  const credits=[['General credits',val('release-credits')],['Songwriters / composers',val('release-writers')],['Producers',val('release-producers')],['Vocalists / instrumentalists',val('release-performers')],['Mixer / engineer',val('release-engineer')],['Uploaded by / contributor',val('release-contributor')],['Rights / credit notes',val('release-rights-notes')]].filter(([,value])=>value).map(([label,value])=>label+': '+value).join('\n');
- const files=[...document.getElementById('publish-audio').files],coverFile=document.getElementById('publish-cover').files?.[0]||null;
+ const files=publishTrackItems.length?publishTrackItems.map(item=>item.file):[...document.getElementById('publish-audio').files],coverFile=document.getElementById('publish-cover').files?.[0]||null;
  if(!files.length){toast('Choose at least one audio file or MP4 video.');return;}
  if(releaseType==='single'&&files.length!==1){toast('A single release must contain exactly one track.');return;}
  if(releaseType==='ep'&&(files.length<2||files.length>6)){toast('An EP must contain 2 to 6 tracks.');return;}
  if(releaseType==='album'&&files.length<2){toast('An album must contain at least 2 tracks.');return;}
  if(releaseType!=='single'&&!albumTitle){toast('Enter an album title for an EP or album.');return;}
- if(releaseType==='single'&&!singleTitle&&!albumTitle){toast('Enter a track title.');return;}
+ if(releaseType==='single'&&!singleTitle&&!publishTrackItems[0]?.title&&!albumTitle){toast('Enter a track title.');return;}
  for(const file of files){const video=file.type==='video/mp4'||/\.mp4$/i.test(file.name);if(!video&&!file.type.startsWith('audio/')){toast('One of the selected files is not a supported audio or MP4 file.');return;}if(file.size>50*1024*1024){toast('Each media file must be 50 MB or smaller.');return;}}
  if(coverFile&&(!coverFile.type.startsWith('image/')||coverFile.size>5*1024*1024)){toast('Cover images must be JPG, PNG or WebP and 5 MB or smaller.');return;}
  if(!document.getElementById('release-rights').checked){toast('Confirm you have permission to publish these recordings.');return;}
@@ -987,7 +1000,8 @@ document.getElementById('publish-form')?.addEventListener('submit',async event=>
    let durationSeconds=null;
    try{const url=URL.createObjectURL(file),probe=document.createElement(isVideo?'video':'audio');probe.preload='metadata';probe.src=url;await Promise.race([new Promise(resolve=>{probe.onloadedmetadata=resolve;probe.onerror=resolve;}),new Promise(resolve=>setTimeout(resolve,10000))]);if(Number.isFinite(probe.duration))durationSeconds=Math.round(probe.duration);probe.removeAttribute('src');URL.revokeObjectURL(url);}catch{}
    const inferredTitle=file.name.split(/[\\/]/).pop().replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim();
-   const title=files.length===1?(singleTitle||inferredTitle):inferredTitle;
+   const customTrackTitle=publishTrackItems[index]?.title?.trim();
+   const title=files.length===1?(singleTitle||customTrackTitle||inferredTitle):(customTrackTitle||inferredTitle);
    publishStage='saving track '+(index+1)+' of '+files.length;
     const inserted=await maviyoSupabase.from('songs').insert({id:songId,uploader_id:session.user.id,artist_id:artistId,album_id:albumId,title,artist_name:artist,description,genre,audio_path:audioPath,cover_path:coverPath,duration_seconds:durationSeconds,credits,rights_confirmed:true,published:true}).select('id,title,artist_name,description,genre,album_id,audio_path,cover_path,duration_seconds,credits,rights_confirmed,created_at').single();
     if(inserted.error)throw inserted.error;if(!inserted.data?.id)throw new Error('Supabase did not confirm the new song record.');createdSongIds.push(songId);
@@ -996,7 +1010,7 @@ document.getElementById('publish-form')?.addEventListener('submit',async event=>
     const verifiedTrack={id:songId,title,artist,album:albumTitle||genre||'Single',albumId:albumId||null,duration:formatTime(durationSeconds||0),credits,audio_path:audioPath,cover_path:coverPath,downloadAllowed:true,audio:publicAudio,isVideo,image:publicCover};
     verifiedPublishedTracks.push(verifiedTrack);const existingIndex=cloudTracks.findIndex(item=>item.id===songId);if(existingIndex>=0)cloudTracks.splice(existingIndex,1,verifiedTrack);else cloudTracks.unshift(verifiedTrack);
   }
-  document.getElementById('publish-dialog').close();publishForm?.reset();document.getElementById('cover-preview').innerHTML='<span>♪</span>';
+  document.getElementById('publish-dialog').close();publishForm?.reset();publishTrackItems=[];renderPublishTrackList([]);document.getElementById('cover-preview').innerHTML='<span>♪</span>';
    publishStage='verifying published releases';
    await loadPublicCatalog();
    // Supabase confirmed these inserts; retain them even if a catalog refresh is stale or temporarily filtered.
