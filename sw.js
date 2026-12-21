@@ -1,4 +1,4 @@
-const CACHE_NAME = "maviyo-shell-v21";
+const CACHE_NAME = "maviyo-shell-v22";
 const APP_SHELL = [
   "./",
   "./index.html",
