@@ -14,7 +14,7 @@
     <link rel="icon" type="image/svg+xml" href="./maviyo-icon.svg" />
     <link rel="apple-touch-icon" href="./maviyo-icon.svg" />
     <title>Maviyo Music — Your sound, your space</title>
-    <link rel="stylesheet" href="styles.css?v=20261221-20" />
+    <link rel="stylesheet" href="styles.css?v=20261221-21" />
   </head>
   <body>
   <dialog id="entry-choice-dialog" class="entry-choice-dialog" aria-labelledby="entry-choice-title">
@@ -167,8 +167,17 @@
       <label class="rights-check"><input id="release-rights" type="checkbox" required><span>I own this recording or have permission from the rights holder to distribute it publicly.</span></label>
       <button class="modal-submit" id="publish-submit" type="submit">Publish release <span data-icon="arrow"></span></button>
     </form></dialog>
+    <dialog id="artist-profile-dialog" class="modal artist-profile-dialog"><form id="artist-profile-form">
+      <button class="modal-close" id="artist-profile-close" type="button" aria-label="Close">×</button>
+      <span class="modal-kicker">YOUR ARTIST SPACE</span><h2>Edit artist profile</h2><p>Update how listeners see your artist page.</p>
+      <label class="modal-input-label" for="artist-profile-name">ARTIST NAME</label><input id="artist-profile-name" maxlength="100" required>
+      <label class="modal-input-label" for="artist-profile-bio">BIO</label><textarea id="artist-profile-bio" maxlength="500" rows="4" placeholder="Tell listeners about your music…"></textarea>
+      <label class="file-drop" for="artist-profile-avatar"><span class="file-drop-icon">◎</span><span><strong>Choose profile image</strong><small id="artist-profile-avatar-name">Optional · JPG, PNG or WebP · max 5 MB</small></span><span class="file-drop-action">Browse</span></label>
+      <input id="artist-profile-avatar" type="file" accept="image/jpeg,image/png,image/webp" hidden>
+      <button class="modal-submit" id="artist-profile-save" type="submit">Save profile</button>
+    </form></dialog>
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" onerror="this.onerror=null;this.src='https://unpkg.com/@supabase/supabase-js@2'"></script>
     <script src="supabase-config.js"></script>
-    <script src="app.js?v=20261221-20"></script>
+    <script src="app.js?v=20261221-21"></script>
   </body>
 </html>
