@@ -25,6 +25,7 @@ public class MaviyoPlaybackPlugin extends Plugin {
             public void onReceive(Context context, Intent intent) {
                 JSObject data = new JSObject();
                 data.put("action", intent.getStringExtra("action"));
+                data.put("position", intent.getLongExtra("position", 0L));
                 notifyListeners("mediaAction", data);
             }
         };
@@ -43,6 +44,8 @@ public class MaviyoPlaybackPlugin extends Plugin {
         intent.putExtra("title", call.getString("title", "Maviyo Music"));
         intent.putExtra("artist", call.getString("artist", ""));
         intent.putExtra("playing", call.getBoolean("playing", true));
+        intent.putExtra("position", call.getLong("position", 0L));
+        intent.putExtra("duration", call.getLong("duration", 0L));
         startService(intent, call);
     }
 
