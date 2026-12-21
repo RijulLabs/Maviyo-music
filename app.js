@@ -361,7 +361,7 @@ async function toggleArtistFollow(artistId){
 function albumView(id){
   const album=cloudAlbums.find(item=>item.id===id);if(!album)return searchView('');
   const songs=allTracks().filter(track=>track.albumId===id);
-  return `<section class="playlist-hero"><img class="playlist-cover" src="${imageUrl(album.image,380)}" alt=""><div class="playlist-hero-copy"><p class="eyebrow">MAVIYO ALBUM</p><h1>${escapeHtml(album.title)}</h1><p>${escapeHtml(album.artist)} · ${songs.length} tracks</p>${album.description?`<p>${escapeHtml(album.description)}</p>`:''}<button class="playlist-play" id="play-album" aria-label="Play album">${icon('play')}</button></div></section><div class="section-heading"><h2>Tracks</h2></div>${songs.length?`<div class="track-list">${songs.map((track,index)=>trackRow(track,index)).join('')}</div>`:`<div class="content-empty"><h3>No tracks in this album yet</h3></div>`}`;
+  return `<section class="playlist-hero"><img class="playlist-cover" src="${imageUrl(album.image,380)}" alt=""><div class="playlist-hero-copy"><p class="eyebrow">MAVIYO ${escapeHtml(String(album.releaseType||\"album\").toUpperCase())}</p><h1>${escapeHtml(album.title)}</h1><p>${escapeHtml(album.artist)} · ${songs.length} tracks</p>${album.description?`<p>${escapeHtml(album.description)}</p>`:''}<button class="playlist-play" id="play-album" aria-label="Play album">${icon('play')}</button></div></section><div class="section-heading"><h2>Tracks</h2></div>${songs.length?`<div class="track-list">${songs.map((track,index)=>trackRow(track,index)).join('')}</div>`:`<div class="content-empty"><h3>No tracks in this album yet</h3></div>`}`;
 }
 function playlistView(id) {
   const curated=curatedPlaylists.find(item=>item.id===id);
@@ -1044,7 +1044,7 @@ async function loadPublicCatalog(){
   const [{data,error},{data:artistRows,error:artistError},{data:albumRows,error:albumError},{data:followRows,error:followError}]=await Promise.all([
     maviyoSupabase.from('songs').select('id,title,artist_id,artist_name,description,genre,album_id,audio_path,cover_path,duration_seconds,credits,rights_confirmed,created_at').eq('published',true).order('created_at',{ascending:false}),
     maviyoSupabase.from('artists').select('id,owner_id,artist_name,bio,avatar_url').order('created_at',{ascending:false}),
-    maviyoSupabase.from('albums').select('id,title,description,cover_path,artist_id,created_at').eq('published',true).order('created_at',{ascending:false}),
+    maviyoSupabase.from('albums').select('id,title,description,cover_path,artist_id,release_type,created_at').eq('published',true).order('created_at',{ascending:false}),
     maviyoSupabase.from('artist_follows').select('artist_id,follower_id')
   ]);
   if(requestId!==publicCatalogRequest)return;
@@ -1058,7 +1058,7 @@ async function loadPublicCatalog(){
   if(!albumError&&Array.isArray(albumRows))cloudAlbums.splice(0,cloudAlbums.length,...albumRows.map(album=>{
     const artist=cloudArtists.find(item=>item.id===album.artist_id);
     const cover=album.cover_path?maviyoSupabase.storage.from('maviyo-covers').getPublicUrl(album.cover_path).data.publicUrl:'cloud-art';
-    return {id:album.id,title:album.title,description:album.description,artist:artist?.artist_name||'Unknown artist',image:cover,trackCount:data.filter(song=>song.album_id===album.id).length};
+    return {id:album.id,title:album.title,description:album.description,artist:artist?.artist_name||'Unknown artist',releaseType:album.release_type||'album',image:cover,trackCount:data.filter(song=>song.album_id===album.id).length};
   }));
   else if(albumError)console.warn('Album catalog unavailable; keeping previous album data:',albumError.message);
   const nextTracks=data.map(song=>{
