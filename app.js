@@ -448,11 +448,11 @@ function updateMediaSession(){
   }catch(error){console.debug('Media Session update skipped:',error);}
 }
 let lastNativeProgressSync=0,lastNativeTrackId=null,lastNativePlayingState=null;
-function syncNativePlayback(playing){
+function syncNativePlayback(playing,force=false){
   const plugin=window.Capacitor?.Plugins?.MaviyoPlayback;
   if(!plugin||!currentTrack)return;
   const now=Date.now(),trackChanged=currentTrack.id!==lastNativeTrackId,stateChanged=!!playing!==lastNativePlayingState;
-  if(playing&&!trackChanged&&!stateChanged&&now-lastNativeProgressSync<5000)return;
+  if(playing&&!force&&!trackChanged&&!stateChanged&&now-lastNativeProgressSync<5000)return;
   lastNativeProgressSync=now;lastNativeTrackId=currentTrack.id;lastNativePlayingState=!!playing;
   plugin.update({title:currentTrack.title||'Maviyo Music',artist:currentTrack.artist||'',playing:!!playing,position:Math.round((audio.currentTime||0)*1000),duration:Number.isFinite(audio.duration)?Math.round(audio.duration*1000):0}).catch(error=>console.debug('Native playback notification unavailable:',error));
 }
@@ -476,7 +476,7 @@ function connectMediaControls(){
       else if(event.action==='pause'&&!audio.paused)togglePlay();
       else if(event.action==='next')nextTrack();
       else if(event.action==='previous')previousTrack();
-      else if(event.action==='seek'&&Number.isFinite(event.position)){audio.currentTime=Math.max(0,Math.min(Number.isFinite(audio.duration)?audio.duration:event.position/1000,event.position/1000));updateMediaSession();}
+      else if(event.action==='seek'&&Number.isFinite(event.position)){audio.currentTime=Math.max(0,Math.min(Number.isFinite(audio.duration)?audio.duration:event.position/1000,event.position/1000));updateMediaSession();syncNativePlayback(!audio.paused,true);}
     }).catch(error=>console.debug('Native media controls not connected:',error));
   }
 }
@@ -767,7 +767,8 @@ document.getElementById('queue-button').addEventListener('click',showQueue);
 document.getElementById('go-back').addEventListener('click',()=>navigate('home'));
 document.getElementById('go-forward').addEventListener('click',()=>navigate('library'));
 const savedVolume=Math.max(0,Math.min(100,Number(localStorage.getItem('maviyo-volume')??100)));audio.volume=savedVolume/100;applyMaviyoSettings();document.getElementById('volume-bar').value=savedVolume;document.getElementById('volume-bar').style.setProperty('--progress',`${savedVolume}%`);audio.addEventListener('timeupdate',updatePlayer);
-audio.addEventListener('timeupdate',()=>{if(!audio.paused)syncNativePlayback(true);});audio.addEventListener('loadedmetadata',()=>{updatePlayer();updateMediaSession()});audio.addEventListener('durationchange',updateMediaSession);audio.addEventListener('seeked',updateMediaSession);audio.addEventListener('play',()=>{updatePlayer();updateMediaSession();syncNativePlayback(true)});audio.addEventListener('pause',()=>{updatePlayer();updateMediaSession();if(currentTrack)syncNativePlayback(false)});audio.addEventListener('ended',()=>{if(sleepTimerEndsAt===-1){clearSleepTimer(false);audio.pause();toast('Sleep timer finished. Good night.');return;}nextTrack(true)});
+audio.addEventListener('timeupdate',()=>{if(!audio.paused)syncNativePlayback(true);});
+audio.addEventListener('seeked',()=>syncNativePlayback(!audio.paused,true));audio.addEventListener('loadedmetadata',()=>{updatePlayer();updateMediaSession()});audio.addEventListener('durationchange',updateMediaSession);audio.addEventListener('seeked',updateMediaSession);audio.addEventListener('play',()=>{updatePlayer();updateMediaSession();syncNativePlayback(true)});audio.addEventListener('pause',()=>{updatePlayer();updateMediaSession();if(currentTrack)syncNativePlayback(false)});audio.addEventListener('ended',()=>{if(sleepTimerEndsAt===-1){clearSleepTimer(false);audio.pause();toast('Sleep timer finished. Good night.');return;}nextTrack(true)});
 audio.addEventListener('error',()=>{if(currentTrack)toast('This audio file could not be loaded. Try another release.');});
 
 const uploadInput=document.getElementById('audio-upload');
