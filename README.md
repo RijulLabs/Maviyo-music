@@ -66,3 +66,8 @@ Tracks published to Maviyo with the uploader's explicit rights confirmation can 
 ## Artist profiles and follows
 
 Artist profile editing and artist follow features require the one-time SQL migration in `supabase/artist-profiles.sql`. Run it in the Supabase SQL Editor after the existing schema and setup migrations. Profile edits are restricted by the existing artist-owner row-level security policy; follow rows are protected by their own RLS policies.
+
+
+## Playlist artwork and local playlist sync
+
+Signed-in playlist owners can upload or replace playlist cover artwork. Playlists created while signed out remain local until the owner chooses Settings → Playlist sync → Review and sync. The migration copies playlist metadata and references only tracks already published in Maviyo; it does not upload private audio files. Playlist cover uploads use the existing `maviyo-covers` bucket and are protected by playlist-owner row-level security.

@@ -29,9 +29,14 @@ The original supabase/schema.sql and supabase/next-setup.sql migrations should b
 - Added artist follow/unfollow controls and follower counts. Run `supabase/artist-profiles.sql` once before enabling this feature in production.
 - Added a cross-platform release checklist and pull-request installer builds.
 
+## Recent 2.0 additions in progress
+
+- Added optional cloud playlist cover uploads and replacement, with owner-only updates.
+- Added an explicit, user-confirmed local playlist migration flow. It syncs playlist metadata and already-published Maviyo tracks only; local audio files are never uploaded.
+
 ## Not finished yet
 
-- Playlist cover uploads and reliable migration of older local-only playlists are not yet implemented. Local-only playlists still remain in browser localStorage.
+- Playlist cover uploads and explicit local playlist migration are implemented; real-account testing is still required before calling them production-verified.
 - Artist verification and verified-artist review workflows are not yet built.
 - Multi-track album publishing is supported; richer EP-specific metadata and track-level credits remain future improvements.
 - Brevo custom SMTP still needs to be configured in the Supabase dashboard; see supabase/BREVO_SETUP.md. No SMTP secret belongs in the repository.
