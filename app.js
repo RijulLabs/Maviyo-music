@@ -225,7 +225,7 @@ function trackCard(track, index) {
 }
 function quickCard(track) {return `<div class="quick-card-wrap"><button class="quick-card" data-play="${track.id}"><img src="${imageUrl(track.image,160)}" alt="" loading="lazy"><span class="quick-title">${escapeHtml(track.title)}</span><span class="quick-play">${icon('play')}</span></button>${isMaviyoAdmin()&&cloudTracks.some(item=>item.id===track.id)?`<button class="admin-delete-track compact" data-admin-delete="${track.id}" type="button">Remove</button>`:''}${track.id.startsWith('local-')?`<button class="local-delete-track compact" data-local-delete="${track.id}" type="button">Remove</button>`:''}</div>`}
 function trackRow(track,index,album=true) {
-  return `<div class="track-row ${currentTrack?.id===track.id&& !audio.paused?'is-playing':''}" data-play="${track.id}"><span class="row-number">${String(index+1).padStart(2,'0')}</span><img class="row-cover" src="${imageUrl(track.image,120)}" alt="" loading="lazy"><span><span class="row-title">${escapeHtml(track.title)}</span><span class="row-artist">${escapeHtml(track.artist)}</span></span>${album?`<span class="row-album">${escapeHtml(track.album)}</span>`:''}<span class="row-duration">${track.duration}</span>${track.downloadAllowed?(track.offlineAudio?'<button class="row-download is-downloaded" data-download-remove="'+track.id+'" type="button" title="Remove offline download">'+icon('download')+'</button>':'<button class="row-download" data-download="'+track.id+'" type="button" title="Download for offline listening">'+icon('download')+'</button>'):''}<button class="row-like ${liked.has(track.id)?'liked':''}" data-like="${track.id}" aria-label="${liked.has(track.id)?'Unlike':'Like'} ${escapeHtml(track.title)}">${icon('heart')}</button>${track.credits?`<button class="row-report" data-credits="${track.id}" type="button" title="View song credits">Credits</button>`:''}${cloudTracks.some(item=>item.id===track.id)?`<button class="row-report" data-report="${track.id}" aria-label="Report ${escapeHtml(track.title)}" title="Report track">${icon('flag')}</button>`:''}${isMaviyoAdmin()&&cloudTracks.some(item=>item.id===track.id)?`<button class="admin-delete-track" data-admin-delete="${track.id}" type="button" title="Remove this release">${icon('close')}<span>Remove</span></button>`:''}${track.id.startsWith('local-')?`<button class="local-delete-track" data-local-delete="${track.id}" type="button" title="Remove from this library">${icon('close')}<span>Remove</span></button>`:''}</div>`;
+  return `<div class="track-row ${currentTrack?.id===track.id&& !audio.paused?'is-playing':''}" data-play="${track.id}"><span class="row-number">${String(index+1).padStart(2,'0')}</span><img class="row-cover" src="${imageUrl(track.image,120)}" alt="" loading="lazy"><span><span class="row-title">${escapeHtml(track.title)}</span><span class="row-artist">${escapeHtml(track.artist)}</span></span>${album?`<span class="row-album">${escapeHtml(track.album)}</span>`:''}<span class="row-duration">${track.duration}</span>${track.downloadAllowed?(track.offlineAudio?'<button class="row-download is-downloaded" data-download-remove="'+track.id+'" type="button" title="Remove offline download">'+icon('download')+'</button>':'<button class="row-download" data-download="'+track.id+'" type="button" title="Download for offline listening">'+icon('download')+'</button>'):''}<button class="row-like ${liked.has(track.id)?'liked':''}" data-like="${track.id}" aria-label="${liked.has(track.id)?'Unlike':'Like'} ${escapeHtml(track.title)}">${icon('heart')}</button>${track.credits?`<button class="row-report" data-credits="${track.id}" type="button" title="View song credits">Credits</button>`:''}${cloudTracks.some(item=>item.id===track.id)?`<button class="row-report" data-report="${track.id}" aria-label="Report ${escapeHtml(track.title)}" title="Report track">${icon('flag')}</button>`:''}${isMaviyoAdmin()&&cloudTracks.some(item=>item.id===track.id)?`<button class="admin-delete-track" data-admin-delete="${track.id}" type="button" title="Remove this release">${icon('close')}<span>Remove</span></button>`:''}${track.id.startsWith('local-')?`<button class="local-delete-track" data-local-delete="${track.id}" type="button" title="Remove from this library">${icon('close')}<span>Remove</span></button>`:''}<button class="row-more" data-queue-menu="${track.id}" type="button" aria-label="Queue actions for ${escapeHtml(track.title)}" aria-expanded="false" title="Queue actions">${icon('more-horizontal')}</button><div class="track-queue-menu" hidden><button type="button" data-play-next="${track.id}">Play next</button><button type="button" data-queue-add="${track.id}">Add to queue</button></div></div>`;
 }
 function section(title, content, action='') {return `<section class="section"><div class="section-heading"><div><h2>${title}</h2></div>${action?`<button class="text-link" data-action="${action}">See all <span>→</span></button>`:''}</div>${content}</section>`}
 function homeView() {
@@ -532,6 +532,21 @@ function nextTrack(fromEnded=false) {
   if(shuffled && queue.length>1){let next=queueIndex;while(next===queueIndex)next=Math.floor(Math.random()*queue.length);queueIndex=next;}
   else if(queueIndex<queue.length-1)queueIndex++;
   else if(repeatMode===1)queueIndex=0;
+  else if(fromEnded && maviyoSettings.autoplay){
+    // Autoplay may only recommend tracks that actually exist in the listener's catalogue.
+    // Prefer another track by the current artist, then fall back to the remaining catalogue.
+    const queuedIds=new Set(queue.map(track=>track.id));
+    const candidates=allTracks().filter(track=>track&&track.id&&!queuedIds.has(track.id));
+    if(candidates.length){
+      const related=currentTrack?.artist?candidates.filter(track=>track.artist===currentTrack.artist):[];
+      const pool=related.length?related:candidates;
+      const recommendation=pool[Math.floor(Math.random()*pool.length)];
+      queue.push(recommendation);
+      queueIndex=queue.length-1;
+    }else{
+      audio.pause();audio.currentTime=0;updatePlayer();return;
+    }
+  }
   else{audio.pause();audio.currentTime=0;updatePlayer();return;}
   playTrack(queue[queueIndex],{keepQueue:true});
 }
@@ -646,12 +661,57 @@ function showQueue() {
   document.querySelector('.queue-popover')?.remove();
   const el=document.createElement('section');el.className='queue-popover';el.setAttribute('aria-label','Playback queue');
   const current=currentTrack?`<div class="queue-current"><span class="queue-current-label">NOW PLAYING</span><strong>${escapeHtml(currentTrack.title)}</strong><small>${escapeHtml(currentTrack.artist)}</small></div>`:'<p class="queue-empty">Nothing is playing yet.</p>';
-  const upcoming=queue.slice(queueIndex+1);
-  el.innerHTML=`<div class="queue-heading"><div><span class="modal-kicker">YOUR SESSION</span><h3>Playback queue</h3></div><button type="button" class="queue-close" aria-label="Close queue">×</button></div>${current}<div class="queue-subhead"><strong>Up next</strong><button type="button" class="queue-clear" data-clear-queue>Clear queue</button></div><div class="queue-items">${upcoming.map((t,i)=>`<button class="queue-item" type="button" data-queue-track="${escapeHtml(t.id)}"><img src="${imageUrl(t.image,90)}" alt=""><span><strong>${escapeHtml(t.title)}</strong><small>${escapeHtml(t.artist)}</small></span><span class="queue-item-number">${i+1}</span></button>`).join('')||'<p class="queue-empty">You’re all caught up.</p>'}</div>`;
+  const firstUpcoming=currentTrack?queueIndex+1:Math.max(0,queueIndex);
+  const upcoming=queue.slice(firstUpcoming).map((track,offset)=>{
+    const index=firstUpcoming+offset;
+    return `<div class="queue-entry">
+      <button class="queue-item" type="button" data-queue-track="${index}" aria-label="Play ${escapeHtml(track.title)}">
+        <img src="${imageUrl(track.image,90)}" alt="">
+        <span><strong>${escapeHtml(track.title)}</strong><small>${escapeHtml(track.artist)}</small></span>
+        <span class="queue-item-number">${offset+1}</span>
+      </button>
+      <div class="queue-item-actions">
+        <button type="button" data-queue-move="${index}" data-direction="-1" aria-label="Move ${escapeHtml(track.title)} up" title="Move up" ${index===firstUpcoming?'disabled':''}>↑</button>
+        <button type="button" data-queue-move="${index}" data-direction="1" aria-label="Move ${escapeHtml(track.title)} down" title="Move down" ${index===queue.length-1?'disabled':''}>↓</button>
+        <button type="button" data-queue-remove="${index}" aria-label="Remove ${escapeHtml(track.title)} from queue" title="Remove">×</button>
+      </div>
+    </div>`;
+  }).join('');
+  el.innerHTML=`<div class="queue-heading"><div><span class="modal-kicker">YOUR SESSION</span><h3>Playback queue</h3></div><button type="button" class="queue-close" aria-label="Close queue">×</button></div>${current}<div class="queue-subhead"><strong>Up next</strong><button type="button" class="queue-clear" data-clear-queue>Clear queue</button></div><div class="queue-items">${upcoming||'<p class="queue-empty">You’re all caught up.</p>'}</div>`;
   el.querySelector('.queue-close').addEventListener('click',()=>el.remove());
   el.querySelector('[data-clear-queue]').addEventListener('click',()=>{queue=currentTrack?[currentTrack]:[];queueIndex=0;el.remove();toast('Up next has been cleared.');});
-  el.querySelectorAll('[data-queue-track]').forEach(row=>row.addEventListener('click',()=>{const index=queue.findIndex(t=>t.id===row.dataset.queueTrack);if(index>=0){queueIndex=index;playTrack(queue[index],{keepQueue:true});el.remove();}}));
+  el.querySelectorAll('[data-queue-track]').forEach(row=>row.addEventListener('click',()=>{
+    const index=Number(row.dataset.queueTrack);
+    if(Number.isInteger(index)&&index>=firstUpcoming&&queue[index]){queueIndex=index;playTrack(queue[index],{keepQueue:true});el.remove();}
+  }));
+  el.querySelectorAll('[data-queue-move]').forEach(button=>button.addEventListener('click',()=>{
+    const from=Number(button.dataset.queueMove),to=from+Number(button.dataset.direction);
+    if(!Number.isInteger(from)||from<firstUpcoming||to<firstUpcoming||to<0||to>=queue.length)return;
+    [queue[from],queue[to]]=[queue[to],queue[from]];
+    showQueue();
+  }));
+  el.querySelectorAll('[data-queue-remove]').forEach(button=>button.addEventListener('click',()=>{
+    const index=Number(button.dataset.queueRemove);
+    if(!Number.isInteger(index)||index<firstUpcoming||index>=queue.length)return;
+    queue.splice(index,1);
+    showQueue();
+    toast('Track removed from queue.');
+  }));
   document.body.append(el);
+}
+function queueTrackAction(id,playNext=false) {
+  const track=allTracks().find(item=>item.id===id);
+  if(!track){toast('This track is no longer available.');return;}
+  if(currentTrack?.id===id){toast('This track is already playing.');return;}
+  const firstUpcoming=currentTrack?queueIndex+1:Math.max(0,queueIndex);
+  const existingIndex=queue.findIndex(item=>item.id===id);
+  if(existingIndex>=firstUpcoming){
+    if(!playNext){toast('This track is already in your queue.');return;}
+    if(existingIndex===firstUpcoming){toast('This track is already next.');return;}
+    queue.splice(existingIndex,1);
+  }
+  if(playNext){queue.splice(currentTrack?queueIndex+1:Math.max(0,queueIndex),0,track);toast('Added to play next.');}
+  else{queue.push(track);toast('Added to your queue.');}
 }
 function bindViewEvents() {
   viewContainer.querySelectorAll('[data-setting]').forEach(control=>control.addEventListener('change',()=>{const key=control.dataset.setting;maviyoSettings[key]=control.type==='checkbox'?control.checked:Number(control.value);saveMaviyoSettings();applyMaviyoSettings();toast('Settings saved.');}));
@@ -665,7 +725,25 @@ function bindViewEvents() {
   viewContainer.querySelectorAll('[data-local-delete]').forEach(el=>el.addEventListener('click',async event=>{event.preventDefault();event.stopPropagation();await deleteImportedTrack(el.dataset.localDelete);}));
    viewContainer.querySelectorAll('[data-download]').forEach(el=>el.addEventListener('click',async event=>{event.preventDefault();event.stopPropagation();await downloadTrackForOffline(el.dataset.download,el);}));
    viewContainer.querySelectorAll('[data-download-remove]').forEach(el=>el.addEventListener('click',async event=>{event.preventDefault();event.stopPropagation();await removeOfflineDownload(el.dataset.downloadRemove);}));
-  viewContainer.querySelectorAll('[data-play]').forEach(el=>el.addEventListener('click',(event)=>{if(event.target.closest('[data-like]'))return;event.stopPropagation();const item=allTracks().find(t=>t.id===el.dataset.play);if(!item)return;const list=currentView.startsWith('playlist:')?allTracks().filter(t=>playlists.find(p=>p.id===currentView.split(':')[1])?.tracks.includes(t.id)):allTracks();setQueue(list,item);playTrack(item,{keepQueue:true})}));
+  viewContainer.querySelectorAll('[data-play]').forEach(el=>el.addEventListener('click',(event)=>{if(event.target.closest('[data-like],[data-queue-menu],[data-play-next],[data-queue-add]'))return;event.stopPropagation();const item=allTracks().find(t=>t.id===el.dataset.play);if(!item)return;const list=currentView.startsWith('playlist:')?allTracks().filter(t=>playlists.find(p=>p.id===currentView.split(':')[1])?.tracks.includes(t.id)):allTracks();setQueue(list,item);playTrack(item,{keepQueue:true})}));
+  viewContainer.querySelectorAll('[data-queue-menu]').forEach(button=>button.addEventListener('click',event=>{
+    event.preventDefault();event.stopPropagation();
+    const menu=button.parentElement.querySelector('.track-queue-menu');
+    const open=!!menu&&menu.hidden;
+    viewContainer.querySelectorAll('.track-queue-menu').forEach(item=>item.hidden=true);
+    viewContainer.querySelectorAll('[data-queue-menu]').forEach(item=>item.setAttribute('aria-expanded','false'));
+    if(menu){menu.hidden=!open;button.setAttribute('aria-expanded',String(open));}
+  }));
+  viewContainer.querySelectorAll('[data-play-next]').forEach(button=>button.addEventListener('click',event=>{
+    event.preventDefault();event.stopPropagation();queueTrackAction(button.dataset.playNext,true);
+    button.closest('.track-queue-menu').hidden=true;
+    button.closest('.track-row').querySelector('[data-queue-menu]')?.setAttribute('aria-expanded','false');
+  }));
+  viewContainer.querySelectorAll('[data-queue-add]').forEach(button=>button.addEventListener('click',event=>{
+    event.preventDefault();event.stopPropagation();queueTrackAction(button.dataset.queueAdd,false);
+    button.closest('.track-queue-menu').hidden=true;
+    button.closest('.track-row').querySelector('[data-queue-menu]')?.setAttribute('aria-expanded','false');
+  }));
   viewContainer.querySelectorAll('[data-like]').forEach(el=>el.addEventListener('click',(event)=>{event.stopPropagation();toggleLike(el.dataset.like)}));
   viewContainer.querySelectorAll('[data-credits]').forEach(el=>el.addEventListener('click',event=>{event.preventDefault();event.stopPropagation();const track=allTracks().find(item=>item.id===el.dataset.credits);if(track)openTrackCredits(track);}));
   viewContainer.querySelectorAll('[data-report]').forEach(el=>el.addEventListener('click',async(event)=>{
