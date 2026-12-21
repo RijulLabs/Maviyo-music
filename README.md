@@ -61,3 +61,8 @@ Maviyo supports email/password sign-in and an email sign-in link for existing ac
 ## Offline listening
 
 Tracks published to Maviyo with the uploader's explicit rights confirmation can be saved on the current device using the download icon. Saved audio is stored in IndexedDB and can be played from Library → Downloads without an internet connection. Downloads are device-local and do not sync to another phone or computer. Imported local files are already available offline. Third-party YouTube/Spotify embeds and curated links are not downloadable through Maviyo; use the official service's own offline feature where available. Removing a download deletes only the local copy, not the public release.
+
+
+## Playlist artwork and local playlist sync
+
+Signed-in playlist owners can upload or replace playlist cover artwork. Playlists created while signed out remain local until the owner chooses Settings → Playlist sync → Review and sync. The migration copies playlist metadata and references only tracks already published in Maviyo; it does not upload private audio files. Playlist cover uploads use the existing `maviyo-covers` bucket and are protected by playlist-owner row-level security.
