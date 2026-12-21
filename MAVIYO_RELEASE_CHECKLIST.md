@@ -32,7 +32,7 @@ For each feature changed in the release, verify the same behavior in a current d
 
 ## Android-specific checks
 
-- [ ] Notification and lock-screen playback controls work.
+- [ ] Notification and lock-screen playback controls work, including progress position and seeking.
 - [ ] Playback continues appropriately when the screen is locked.
 - [ ] Back navigation and app resume work.
 - [ ] APK update does not change the signing identity unexpectedly.
