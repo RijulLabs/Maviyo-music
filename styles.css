@@ -769,3 +769,5 @@ input,select,textarea{color-scheme:dark}
 .publish-track-order{display:flex;gap:4px}
 .publish-track-order button{width:30px;height:30px;border:1px solid rgba(255,255,255,.1);border-radius:7px;background:#1a2225;color:#d9e1db;cursor:pointer}
 .publish-track-order button:disabled{opacity:.25;cursor:default}
+
+.publish-track-item input:focus{outline:2px solid rgba(200,241,105,.45);outline-offset:1px}
