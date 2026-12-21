@@ -24,6 +24,8 @@ Run these SQL files in the Supabase SQL Editor in order when setting up a fresh 
 
 ## Recent 2.0 additions in progress
 
+- Added a confirmation-protected Clear history action for the device-local Recently Played list.
+
 - Added a device-local Recently Played library view, capped at 20 tracks and ordered by most recent playback.
 
 - Added Android MediaSession progress and seek-to synchronization, with throttled position updates and web-player seek handling.
