@@ -138,3 +138,6 @@ The Android media session receives the current playback position and duration fr
 ## Recently played
 
 Library → Recent shows up to 20 recently played tracks, newest first. The history is stored locally on the current browser or Android app installation and is not uploaded to Supabase.
+
+
+The Recently Played view also includes a Clear history action. It removes only the device-local listening history and does not affect likes, playlists, downloads or cloud data.
