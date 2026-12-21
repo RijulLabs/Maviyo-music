@@ -275,7 +275,7 @@ function libraryView(filter='All') {
   const visible=filter==='Artists'?[]:[likedPlaylist];
   const contents=filter==='Artists'
     ?`<div class="content-empty">${icon('music')}<h3>Your artists live here</h3><p>Play and like tracks to find more of your favorite artists.</p><button data-view="search">Explore music</button></div>`
-    :`<div class="album-grid library-grid">${visible.map((p)=>`<article class="album-card" data-playlist="${p.id}"><div class="cover-wrap">${p.id==='liked'?'<div class="liked-cover-art library-liked-cover">'+icon('heart')+'</div>':`<img src="${imageUrl(p.id==='viral-phonk'?p.cover:(p.id==='liked'?'cover-liked':(p.cover?.startsWith('cover-')?p.cover:'playlist-'+p.name)),420)}" alt="" loading="lazy">`}<button class="cover-play" data-playlist="${p.id}" aria-label="Open ${escapeHtml(p.name)}">${icon('play')}</button></div><h3>${escapeHtml(p.name)}</h3><p>${p.id==='liked'?'Playlist':`${p.id==='viral-phonk'?viralPhonkTracks.length:(curatedPlaylists.find(c=>c.id===p.id)?.tracks.length??p.tracks.length)} songs`}</p></article>`).join('')}</div>${likedTracks.length?section('Liked tracks',`<div class="track-list">${likedTracks.slice(0,5).map((t,i)=>trackRow(t,i)).join('')}</div>`,''):`<div class="content-empty" style="margin-top:26px">${icon('heart')}<h3>Your next favorite is out there</h3><p>Tap the heart on any track to save it to your Liked Songs.</p><button data-view="search">Find something to love</button></div>`}`;
+    :`<div class="album-grid library-grid">${visible.map((p)=>`<article class="album-card" data-playlist="${p.id}"><div class="cover-wrap">${p.id==='liked'?'<div class="liked-cover-art library-liked-cover">'+icon('heart')+'</div>':`<img src="${imageUrl(p.cover||'playlist-'+p.name,420)}" alt="" loading="lazy">`}<button class="cover-play" data-playlist="${p.id}" aria-label="Open ${escapeHtml(p.name)}">${icon('play')}</button></div><h3>${escapeHtml(p.name)}</h3><p>${p.id==='liked'?'Playlist':`${p.id==='viral-phonk'?viralPhonkTracks.length:(curatedPlaylists.find(c=>c.id===p.id)?.tracks.length??p.tracks.length)} songs`}</p></article>`).join('')}</div>${likedTracks.length?section('Liked tracks',`<div class="track-list">${likedTracks.slice(0,5).map((t,i)=>trackRow(t,i)).join('')}</div>`,''):`<div class="content-empty" style="margin-top:26px">${icon('heart')}<h3>Your next favorite is out there</h3><p>Tap the heart on any track to save it to your Liked Songs.</p><button data-view="search">Find something to love</button></div>`}`;
   const localAndLinked=[...importedTracks];
   const importedSection=filter==='Artists'?'':section('Your uploaded music',localAndLinked.length?`<div class="track-list">${localAndLinked.map((track,index)=>trackRow(track,index)).join('')}</div>`:`<div class="content-empty"><h3>No uploaded tracks yet</h3><p>Use Add music to upload audio or MP4 files from this device.</p></div>`);
   return `<div class="page-head"><div><p class="eyebrow">YOUR COLLECTION</p><h1 class="page-title">Your Library</h1></div><button class="hero-cta" id="new-playlist-library">${icon('plus')} Create playlist</button></div><div class="filter-pills">${['All','Playlists','Artists','Downloads'].map(f=>`<button class="filter-pill ${filter===f?'active':''}" data-filter="${f}">${f}</button>`).join('')}</div>${contents}${importedSection}`;
@@ -375,7 +375,7 @@ function playlistView(id) {
   }
   const playlist=playlists.find(p=>p.id===id);if(!playlist)return homeView();
   const items=allTracks().filter(t=>playlist.tracks.includes(t.id));
-  return `<section class="playlist-hero">${id==='liked'?'<div class="playlist-cover liked-cover-art">'+icon('heart')+'</div>':`<img class="playlist-cover" src="${imageUrl(playlist.cover?.startsWith('cover-')?playlist.cover:'playlist-'+playlist.name,380)}" alt="">`}<div class="playlist-hero-copy"><p class="eyebrow">${id==='liked'?'YOUR COLLECTION':'PLAYLIST'}</p><h1>${escapeHtml(playlist.name)}</h1><p>${items.length} songs · Curated for you</p>${id==='liked'?'':`<button class="text-link" id="share-playlist">${playlist.isPublic?'Copy public link':'Make playlist public'}</button>`}<button class="playlist-play" id="play-playlist" aria-label="Play playlist">${icon('play')}</button></div></section>
+  return `<section class="playlist-hero">${id==='liked'?'<div class="playlist-cover liked-cover-art">'+icon('heart')+'</div>':`<img class="playlist-cover" src="${imageUrl(playlist.cover||'playlist-'+playlist.name,380)}" alt="">`}<div class="playlist-hero-copy"><p class="eyebrow">${id==='liked'?'YOUR COLLECTION':'PLAYLIST'}</p><h1>${escapeHtml(playlist.name)}</h1><p>${items.length} songs · Curated for you</p>${id==='liked'?'':`${playlist.ownerId&&playlist.ownerId===window.maviyoCurrentUser?.id?'<button class="text-link" id="edit-playlist-cover">Change cover</button>':''}<button class="text-link" id="share-playlist">${playlist.isPublic?'Copy public link':'Make playlist public'}</button>`}<button class="playlist-play" id="play-playlist" aria-label="Play playlist">${icon('play')}</button></div></section>
   <div class="section-heading"><h2>All tracks</h2><button class="text-link" id="add-tracks">+ Add tracks</button></div>${items.length?`<div class="track-list">${items.map((t,i)=>trackRow(t,i)).join('')}</div>`:`<div class="content-empty">${icon('music')}<h3>This playlist is ready for a soundtrack</h3><p>Add a few tracks to get started.</p><button id="add-tracks-empty">Explore tracks</button></div>`}`;
 }
 const maviyoSettings=(()=>{try{return {...{autoplay:true,reduceMotion:false,playbackSpeed:1},...JSON.parse(localStorage.getItem('maviyo-settings')||'{}')}}catch{return {autoplay:true,reduceMotion:false,playbackSpeed:1}}})();
@@ -387,7 +387,7 @@ function clearSleepTimer(showMessage=false){if(sleepTimerTimeout)clearTimeout(sl
 function startSleepTimer(value){clearSleepTimer(false);if(value==='end'){sleepTimerEndsAt=-1;try{localStorage.setItem('maviyo-sleep-timer','-1')}catch{}toast(currentTrack?'Timer set to stop after this track.':'Play a track first, then set the end-of-track timer.');return;}const minutes=Number(value);if(![15,30,45,60,90].includes(minutes)){toast('Choose a valid timer duration.');return;}sleepTimerEndsAt=Date.now()+minutes*60000;try{localStorage.setItem('maviyo-sleep-timer',String(sleepTimerEndsAt))}catch{}scheduleSleepTimer();toast('Sleep timer set for '+minutes+' minutes.');}
 function scheduleSleepTimer(){if(sleepTimerTimeout)clearTimeout(sleepTimerTimeout);if(!sleepTimerEndsAt||sleepTimerEndsAt<0)return;const remaining=sleepTimerEndsAt-Date.now();if(remaining<=0){clearSleepTimer(false);audio.pause();toast('Sleep timer finished. Playback paused.');return;}sleepTimerTimeout=setTimeout(()=>{clearSleepTimer(false);audio.pause();toast('Sleep timer finished. Playback paused.');},remaining);}
 if(sleepTimerEndsAt>0)scheduleSleepTimer();
-function settingsView(){const speeds=[0.75,0.9,1,1.1,1.25,1.5,1.75,2];return `<div class="page-head settings-page-head"><div><p class="eyebrow">MAKE IT YOURS</p><h1 class="page-title">Settings</h1><p>Fine-tune how Maviyo Music looks and plays.</p></div></div><section class="settings-section"><div class="settings-section-title"><span class="settings-icon">♫</span><div><h2>Playback</h2><p>Control your listening experience.</p></div></div><label class="setting-row"><span><strong>Autoplay</strong><small>Continue with the next track when your queue ends.</small></span><input type="checkbox" data-setting="autoplay" ${maviyoSettings.autoplay?'checked':''}></label><label class="setting-row"><span><strong>Playback speed</strong><small>Change the speed of audio and video playback.</small></span><select data-setting="playbackSpeed">${speeds.map(v=>'<option value="'+v+'" '+(Number(maviyoSettings.playbackSpeed)===v?'selected':'')+'>'+(v===1?'Normal (1×)':v+'×')+'</option>').join('')}</select></label><label class="setting-row"><span><strong>Volume memory</strong><small>Your player volume is saved automatically on this device.</small></span><span class="setting-status">Always on</span></label></section><section class="settings-section"><div class="settings-section-title"><span class="settings-icon">◐</span><div><h2>Display</h2><p>Adjust the interface to your device.</p></div></div><label class="setting-row"><span><strong>Reduce motion</strong><small>Minimize animations and transitions.</small></span><input type="checkbox" data-setting="reduceMotion" ${maviyoSettings.reduceMotion?'checked':''}></label></section><section class="settings-section"><div class="settings-section-title"><span class="settings-icon">☾</span><div><h2>Sleep timer</h2><p>Let your music wind down automatically.</p></div></div><div class="sleep-timer-controls"><label for="sleep-timer-choice">STOP PLAYBACK IN</label><div class="sleep-timer-actions"><select id="sleep-timer-choice"><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option><option value="90">1 hour 30 minutes</option><option value="end">At the end of this track</option></select><button type="button" id="sleep-timer-start">Start timer</button><button type="button" id="sleep-timer-cancel" class="sleep-timer-cancel">Cancel</button></div><p class="sleep-timer-note" id="sleep-timer-note">${sleepTimerEndsAt===-1?"Will stop after the current track.":sleepTimerEndsAt>0?"A sleep timer is active on this device.":"Timer runs on this device while Maviyo is open."}</p></div><section class="settings-section"><div class="settings-section-title"><span class="settings-icon">⌘</span><div><h2>Keyboard shortcuts</h2><p>Control playback without leaving your keyboard.</p></div></div><div class="shortcut-grid"><div><span>Play / pause</span><kbd>Space</kbd></div><div><span>Next track</span><kbd>N</kbd></div><div><span>Previous track</span><kbd>P</kbd></div><div><span>Seek 5 seconds</span><kbd>← / →</kbd></div><div><span>Like current track</span><kbd>L</kbd></div><div><span>Search</span><kbd>Ctrl / ⌘ K</kbd></div></div></section></section><section class="settings-section settings-about"><div><h2>About Maviyo Music</h2><p>Independent music, personal playlists, and a player that keeps your listening simple.</p><small>Some tracks use official third-party embedded players. Their playback and quality controls are managed by those services.</small></div><button class="settings-reset" type="button" data-reset-settings>Reset settings</button></section>`}
+function settingsView(){const speeds=[0.75,0.9,1,1.1,1.25,1.5,1.75,2];return `<div class="page-head settings-page-head"><div><p class="eyebrow">MAKE IT YOURS</p><h1 class="page-title">Settings</h1><p>Fine-tune how Maviyo Music looks and plays.</p></div></div><section class="settings-section"><div class="settings-section-title"><span class="settings-icon">♫</span><div><h2>Playback</h2><p>Control your listening experience.</p></div></div><label class="setting-row"><span><strong>Autoplay</strong><small>Continue with the next track when your queue ends.</small></span><input type="checkbox" data-setting="autoplay" ${maviyoSettings.autoplay?'checked':''}></label><label class="setting-row"><span><strong>Playback speed</strong><small>Change the speed of audio and video playback.</small></span><select data-setting="playbackSpeed">${speeds.map(v=>'<option value="'+v+'" '+(Number(maviyoSettings.playbackSpeed)===v?'selected':'')+'>'+(v===1?'Normal (1×)':v+'×')+'</option>').join('')}</select></label><label class="setting-row"><span><strong>Volume memory</strong><small>Your player volume is saved automatically on this device.</small></span><span class="setting-status">Always on</span></label></section><section class="settings-section"><div class="settings-section-title"><span class="settings-icon">◐</span><div><h2>Display</h2><p>Adjust the interface to your device.</p></div></div><label class="setting-row"><span><strong>Reduce motion</strong><small>Minimize animations and transitions.</small></span><input type="checkbox" data-setting="reduceMotion" ${maviyoSettings.reduceMotion?'checked':''}></label></section><section class="settings-section"><div class="settings-section-title"><span class="settings-icon">☾</span><div><h2>Sleep timer</h2><p>Let your music wind down automatically.</p></div></div><div class="sleep-timer-controls"><label for="sleep-timer-choice">STOP PLAYBACK IN</label><div class="sleep-timer-actions"><select id="sleep-timer-choice"><option value="15">15 minutes</option><option value="30">30 minutes</option><option value="45">45 minutes</option><option value="60">1 hour</option><option value="90">1 hour 30 minutes</option><option value="end">At the end of this track</option></select><button type="button" id="sleep-timer-start">Start timer</button><button type="button" id="sleep-timer-cancel" class="sleep-timer-cancel">Cancel</button></div><p class="sleep-timer-note" id="sleep-timer-note">${sleepTimerEndsAt===-1?"Will stop after the current track.":sleepTimerEndsAt>0?"A sleep timer is active on this device.":"Timer runs on this device while Maviyo is open."}</p></div><section class="settings-section"><div class="settings-section-title"><span class="settings-icon">⌘</span><div><h2>Keyboard shortcuts</h2><p>Control playback without leaving your keyboard.</p></div></div><div class="shortcut-grid"><div><span>Play / pause</span><kbd>Space</kbd></div><div><span>Next track</span><kbd>N</kbd></div><div><span>Previous track</span><kbd>P</kbd></div><div><span>Seek 5 seconds</span><kbd>← / →</kbd></div><div><span>Like current track</span><kbd>L</kbd></div><div><span>Search</span><kbd>Ctrl / ⌘ K</kbd></div></div></section></section><section class="settings-section"><div class="settings-section-title"><span class="settings-icon">☁</span><div><h2>Playlist sync</h2><p>Move playlists created while signed out into your cloud library.</p></div></div><div class="setting-row"><span><strong>Sync local playlists</strong><small>Only tracks already published to Maviyo are synced. Private audio files stay on this device.</small></span><button type="button" id="migrate-local-playlists" class="settings-reset">Review and sync</button></div></section><section class="settings-section settings-about"><div><h2>About Maviyo Music</h2><p>Independent music, personal playlists, and a player that keeps your listening simple.</p><small>Some tracks use official third-party embedded players. Their playback and quality controls are managed by those services.</small></div><button class="settings-reset" type="button" data-reset-settings>Reset settings</button></section>`}
 function renderView() {
   if(currentView==='home')viewContainer.innerHTML=homeView();
   else if(currentView==='search')viewContainer.innerHTML=searchView(document.getElementById('search-input').value);
@@ -548,17 +548,70 @@ function openAddTracks(id) {
   const form=document.getElementById('add-track-form');form.dataset.playlist=id;
   document.getElementById('add-track-dialog').showModal();
 }
-async function createPlaylist(name,isPublic=false) {
+async function createPlaylist(name,isPublic=false,coverFile=null) {
   const clean=name.trim();if(!clean)return;
   if(playlists.some(p=>p.name.toLowerCase()===clean.toLowerCase())){toast('A playlist with that name already exists.');return}
-  if(!maviyoSupabase){if(isPublic){toast('Connect to Maviyo and sign in to publish a public playlist.');return;}}
+  if(coverFile&&(!['image/jpeg','image/png','image/webp'].includes(coverFile.type)||coverFile.size>5*1024*1024)){toast('Playlist covers must be JPG, PNG or WebP and 5 MB or smaller.');return;}
+  if(!maviyoSupabase&&(isPublic||coverFile)){toast('Connect to Maviyo and sign in to use public sharing or cover uploads.');return;}
   let session=null;
-  if(maviyoSupabase){const result=await maviyoSupabase.auth.getSession();session=result.data.session;if(isPublic&&!session){toast('Sign in to create a public playlist.');openAuthDialog();return;}}
-  const id=crypto.randomUUID();const playlist={id,name:clean,tracks:[],cover:'photo-1493225457124-a3eb161ffa5f',isPublic}; 
+  if(maviyoSupabase){const result=await maviyoSupabase.auth.getSession();session=result.data.session;if((isPublic||coverFile)&&!session){toast('Sign in to create a playlist with cloud sharing or cover art.');openAuthDialog();return;}}
+  const id=crypto.randomUUID();
+  const playlist={id,name:clean,tracks:[],cover:'photo-1493225457124-a3eb161ffa5f',coverPath:null,isPublic,cloudSynced:!!session,ownerId:session?.user.id||null};
   if(session){const result=await maviyoSupabase.from('playlists').insert({id,owner_id:session.user.id,name:clean,is_public:isPublic});if(result.error){toast('Could not create playlist: '+result.error.message);return;}}
-  playlists.push(playlist);save();navigate(`playlist:${id}`);
+  playlists.push(playlist);
+  if(session&&coverFile){const uploaded=await uploadPlaylistCover(id,coverFile,{quiet:true});if(!uploaded)toast('Playlist created, but its cover could not be uploaded.');}
+  save();navigate(`playlist:${id}`);
   if(isPublic){const link=location.origin+location.pathname+'?playlist='+encodeURIComponent(id);try{await navigator.clipboard.writeText(link);toast('Public playlist created. Link copied!');}catch{toast('Public playlist created. Use Share playlist to copy its link.');}}
   else toast(`Created ${clean}`);
+}
+async function uploadPlaylistCover(playlistId,file,{quiet=false}={}){
+  const playlist=playlists.find(item=>item.id===playlistId);
+  if(!playlist||!maviyoSupabase){if(!quiet)toast('Connect to Maviyo to upload playlist artwork.');return false;}
+  if(!['image/jpeg','image/png','image/webp'].includes(file?.type)||file.size>5*1024*1024){if(!quiet)toast('Choose a JPG, PNG or WebP cover up to 5 MB.');return false;}
+  const {data:{session}}=await maviyoSupabase.auth.getSession();
+  if(!session){if(!quiet)toast('Sign in to upload playlist artwork.');return false;}
+  const safeName=file.name.replace(/[^a-zA-Z0-9._-]/g,'_');
+  const path=session.user.id+'/playlist-'+playlist.id+'-'+crypto.randomUUID()+'-'+safeName;
+  const upload=await maviyoSupabase.storage.from('maviyo-covers').upload(path,file,{contentType:file.type});
+  if(upload.error){if(!quiet)toast('Cover upload failed: '+upload.error.message);return false;}
+  const update=await maviyoSupabase.from('playlists').update({cover_path:path}).eq('id',playlist.id).eq('owner_id',session.user.id).select('id').maybeSingle();
+  if(update.error||!update.data){await maviyoSupabase.storage.from('maviyo-covers').remove([path]);if(!quiet)toast('Could not save playlist cover. Check playlist ownership and Supabase permissions.');return false;}
+  const oldPath=playlist.coverPath;
+  playlist.coverPath=path;playlist.cover=maviyoSupabase.storage.from('maviyo-covers').getPublicUrl(path).data.publicUrl;playlist.cloudSynced=true;
+  if(oldPath&&oldPath.startsWith(session.user.id+'/'))await maviyoSupabase.storage.from('maviyo-covers').remove([oldPath]);
+  save();if(!quiet){renderView();toast('Playlist cover updated.');}
+  return true;
+}
+async function migrateLocalPlaylistsToCloud(){
+  if(!maviyoSupabase){toast('Connect to Maviyo before syncing playlists.');return;}
+  const {data:{session}}=await maviyoSupabase.auth.getSession();
+  if(!session){toast('Sign in to sync your playlists.');openAuthDialog();return;}
+  const pending=playlists.filter(item=>item.id!=='liked'&&!item.cloudSynced&&!item.shared);
+  if(!pending.length){toast('All eligible playlists are already synced.');return;}
+  const confirmed=await confirmInApp('Sync local playlists?',pending.length+' playlists will be copied to your Maviyo cloud library. Only tracks already published to Maviyo are synced; private audio files stay on this device.','Sync playlists');
+  if(!confirmed)return;
+  const ids=pending.map(item=>item.id).filter(id=>/^[0-9a-f-]{36}$/i.test(id));
+  const existing=await maviyoSupabase.from('playlists').select('id').eq('owner_id',session.user.id).in('id',ids);
+  if(existing.error){toast('Could not check existing cloud playlists: '+existing.error.message);return;}
+  const existingIds=new Set((existing.data||[]).map(row=>row.id));
+  let synced=0,failed=0;
+  for(const playlist of pending){
+    try{
+      if(!existingIds.has(playlist.id)){
+        const created=await maviyoSupabase.from('playlists').insert({id:playlist.id,owner_id:session.user.id,name:playlist.name,is_public:false,cover_path:null});
+        if(created.error)throw created.error;
+      }
+      const cloudIds=playlist.tracks.filter(id=>cloudTracks.some(track=>track.id===id));
+      if(cloudIds.length){
+        const rows=cloudIds.map(song_id=>({playlist_id:playlist.id,song_id,position:playlist.tracks.indexOf(song_id)}));
+        const saved=await maviyoSupabase.from('playlist_songs').upsert(rows,{onConflict:'playlist_id,song_id'});
+        if(saved.error)throw saved.error;
+      }
+      playlist.cloudSynced=true;playlist.ownerId=session.user.id;playlist.isPublic=false;synced++;
+    }catch(error){failed++;console.warn('Playlist sync failed for '+playlist.name,error);}
+  }
+  save();await loadCloudPlaylists();renderView();
+  toast(failed?'Synced '+synced+' playlists; '+failed+' need another try.':'Synced '+synced+' playlists to your cloud library.');
 }
 function showQueue() {
   document.querySelector('.queue-popover')?.remove();
@@ -625,6 +678,8 @@ function bindViewEvents() {
   });
   viewContainer.querySelector('#add-tracks')?.addEventListener('click',()=>openAddTracks(currentView.split(':')[1]));
   viewContainer.querySelector('#add-tracks-empty')?.addEventListener('click',()=>navigate('search'));
+  viewContainer.querySelector('#edit-playlist-cover')?.addEventListener('click',()=>{const input=document.getElementById('playlist-cover-input');input.dataset.playlistId=currentView.split(':')[1];input.click();});
+  viewContainer.querySelector('#migrate-local-playlists')?.addEventListener('click',migrateLocalPlaylistsToCloud);
   viewContainer.querySelector('#new-playlist-library')?.addEventListener('click',()=>openPlaylistDialog());
   viewContainer.querySelector('#empty-upload')?.addEventListener('click',()=>uploadInput.click());
   viewContainer.querySelector('#empty-signin')?.addEventListener('click',()=>document.querySelector('.account-chip')?.click());
@@ -633,7 +688,7 @@ function openPlaylistDialog() {const dialog=document.getElementById('playlist-di
 document.querySelectorAll('.nav-link,.brand').forEach(el=>el.addEventListener('click',(event)=>{event.preventDefault();navigate(el.dataset.view)}));
 document.getElementById('playlist-nav').addEventListener('click',event=>{const button=event.target.closest('[data-playlist]');if(button)navigate(`playlist:${button.dataset.playlist}`)});
 // The old sidebar Create playlist control was removed; the Library button opens this dialog instead.
-document.getElementById('playlist-form').addEventListener('submit',async(event)=>{event.preventDefault();const input=document.getElementById('playlist-name'),isPublic=document.getElementById('playlist-public').checked;await createPlaylist(input.value,isPublic);if(playlists.some(p=>p.name===input.value.trim())){input.value='';document.getElementById('playlist-public').checked=false;document.getElementById('playlist-dialog').close();}});
+document.getElementById('playlist-form').addEventListener('submit',async(event)=>{event.preventDefault();const input=document.getElementById('playlist-name'),isPublic=document.getElementById('playlist-public').checked,cover=document.getElementById('playlist-cover-file').files?.[0]||null;const before=playlists.length;await createPlaylist(input.value,isPublic,cover);if(playlists.length>before){input.value='';document.getElementById('playlist-public').checked=false;document.getElementById('playlist-cover-file').value='';document.getElementById('playlist-cover-file-name').textContent='Optional · JPG, PNG or WebP · max 5 MB';document.getElementById('playlist-dialog').close();}});
 document.getElementById('add-track-form').addEventListener('submit',async(event)=>{
   event.preventDefault();
   const playlist=playlists.find(p=>p.id===event.currentTarget.dataset.playlist);
@@ -647,6 +702,8 @@ document.getElementById('add-track-form').addEventListener('submit',async(event)
   document.getElementById('add-track-dialog').close();renderView();
   toast(`Added ${selected.length} ${selected.length===1?'track':'tracks'} to ${playlist.name}`);
 });
+document.getElementById('playlist-cover-file')?.addEventListener('change',event=>{const file=event.target.files?.[0];document.getElementById('playlist-cover-file-name').textContent=file?file.name:'Optional · JPG, PNG or WebP · max 5 MB';});
+document.getElementById('playlist-cover-input')?.addEventListener('change',async event=>{const file=event.target.files?.[0],id=event.target.dataset.playlistId;if(file&&id)await uploadPlaylistCover(id,file);event.target.value='';});
 document.getElementById('search-input').addEventListener('input',()=>{if(currentView!=='search')navigate('search');else renderView()});
 document.getElementById('search-input').addEventListener('keydown',(event)=>{if(event.key==='Escape'){event.target.value='';navigate('home')}});
 document.addEventListener('keydown',(event)=>{const tag=document.activeElement?.tagName||'';const typing=['INPUT','TEXTAREA','SELECT'].includes(tag)||document.activeElement?.isContentEditable;if((event.metaKey||event.ctrlKey)&&event.key.toLowerCase()==='k'){event.preventDefault();navigate('search');return;}if(typing)return;if(event.code==='Space'&&tag!=='BUTTON'){event.preventDefault();togglePlay();return;}if(event.key==='ArrowRight'&&currentTrack&&audio.duration){audio.currentTime=Math.min(audio.duration,audio.currentTime+5);return;}if(event.key==='ArrowLeft'&&currentTrack){audio.currentTime=Math.max(0,audio.currentTime-5);return;}if(event.key.toLowerCase()==='n'){nextTrack();return;}if(event.key.toLowerCase()==='p'){previousTrack();return;}if(event.key.toLowerCase()==='l'&&currentTrack){toggleLike(currentTrack.id);return;}if(event.key==='?'){toast('Shortcuts: Space play/pause · N next · P previous · ←/→ seek 5s · L like · Ctrl/⌘ K search');}});
@@ -1044,15 +1101,16 @@ function updateAccountLabel(user){window.maviyoCurrentUser=user||null;const admi
 async function loadCloudPlaylists(){
   if(!maviyoSupabase)return;
   const {data:{session}}=await maviyoSupabase.auth.getSession();if(!session)return;
-  const {data,error}=await maviyoSupabase.from('playlists').select('id,name,is_public,playlist_songs(song_id,position)').eq('owner_id',session.user.id).order('created_at',{ascending:false});
+  const {data,error}=await maviyoSupabase.from('playlists').select('id,name,is_public,cover_path,owner_id,playlist_songs(song_id,position)').eq('owner_id',session.user.id).order('created_at',{ascending:false});
   if(error){console.warn('Could not load cloud playlists:',error.message);return;}
   const obsolete=(data||[]).filter(row=>['late night thoughts','soft morning','soft mornings','on repeat','repeat'].includes(row.name?.trim().toLowerCase()));
   if(obsolete.length){const removed=await maviyoSupabase.from('playlists').delete().eq('owner_id',session.user.id).in('id',obsolete.map(row=>row.id));if(removed.error)console.warn('Could not delete obsolete cloud playlist:',removed.error.message);}
   for(const row of (data||[]).filter(row=>!['late night thoughts','soft morning','soft mornings','on repeat','repeat'].includes(row.name?.trim().toLowerCase()))){
     const ids=(row.playlist_songs||[]).sort((a,b)=>a.position-b.position).map(item=>item.song_id);
+    const cover=row.cover_path?maviyoSupabase.storage.from('maviyo-covers').getPublicUrl(row.cover_path).data.publicUrl:'photo-1493225457124-a3eb161ffa5f';
     const existing=playlists.find(item=>item.id===row.id);
-    if(existing){existing.name=row.name;existing.tracks=ids;existing.isPublic=row.is_public;}
-    else playlists.push({id:row.id,name:row.name,tracks:ids,isPublic:row.is_public,cover:'photo-1493225457124-a3eb161ffa5f'});
+    if(existing){existing.name=row.name;existing.tracks=ids;existing.isPublic=row.is_public;existing.cover=cover;existing.coverPath=row.cover_path||null;existing.cloudSynced=true;existing.ownerId=row.owner_id;}
+    else playlists.push({id:row.id,name:row.name,tracks:ids,isPublic:row.is_public,cover,coverPath:row.cover_path||null,cloudSynced:true,ownerId:row.owner_id});
   }
   save();renderPlaylistNav();if(currentView==='library')renderView();
 }
@@ -1078,12 +1136,13 @@ async function removeLegacyPlaylist(){
 }
 async function loadSharedPlaylist(id){
   if(!maviyoSupabase||!id)return;
-  const {data,error}=await maviyoSupabase.from('playlists').select('id,name,is_public,playlist_songs(song_id,position)').eq('id',id).eq('is_public',true).maybeSingle();
+  const {data,error}=await maviyoSupabase.from('playlists').select('id,name,is_public,cover_path,playlist_songs(song_id,position)').eq('id',id).eq('is_public',true).maybeSingle();
   if(error||!data){toast('This shared playlist is unavailable or private.');return;}
   const ids=(data.playlist_songs||[]).sort((a,b)=>a.position-b.position).map(item=>item.song_id);
+  const cover=data.cover_path?maviyoSupabase.storage.from('maviyo-covers').getPublicUrl(data.cover_path).data.publicUrl:'photo-1493225457124-a3eb161ffa5f';
   let playlist=playlists.find(item=>item.id===data.id);
-  if(!playlist){playlist={id:data.id,name:data.name,tracks:ids,isPublic:true,cover:'photo-1493225457124-a3eb161ffa5f',shared:true};playlists.push(playlist);}
-  else{playlist.name=data.name;playlist.tracks=ids;playlist.isPublic=true;playlist.shared=true;}
+  if(!playlist){playlist={id:data.id,name:data.name,tracks:ids,isPublic:true,cover,coverPath:data.cover_path||null,cloudSynced:true,ownerId:data.owner_id,shared:true};playlists.push(playlist);}
+  else{playlist.name=data.name;playlist.tracks=ids;playlist.isPublic=true;playlist.cover=cover;playlist.coverPath=data.cover_path||null;playlist.cloudSynced=true;playlist.ownerId=data.owner_id;playlist.shared=true;}
   save();navigate('playlist:'+data.id);
 }
 async function refreshAccount(){if(!maviyoSupabase)return;const {data}=await maviyoSupabase.auth.getSession();updateAccountLabel(data.session?.user||null);}
