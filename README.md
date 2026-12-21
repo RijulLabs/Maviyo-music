@@ -85,3 +85,13 @@ The publishing form supports Singles (exactly one track), EPs (2–6 tracks) and
 ## Development checks
 
 Run `npm run check` before submitting changes. It uses Node.js built-ins to syntax-check the browser app, Electron entry point and Supabase config, then parses the package, Capacitor and web manifest JSON files. The same check runs in the Android and Windows CI jobs.
+
+
+## Moderation audit log
+
+Successful admin report status changes and release unpublishing are recorded in `public.moderation_actions`. The table is private to the configured admin through row-level security. Run the latest `supabase/admin-permissions.sql` migration to create the table and its policies before using the report history panel.
+
+
+## Artist follower privacy
+
+Public artist pages display follower counts through the aggregate `artist_follow_counts` view. Individual `artist_follows` rows are restricted to the authenticated follower. Re-run `supabase/artist-profiles.sql` after this update so the public read policy is replaced by the owner-only policy and aggregate view.
