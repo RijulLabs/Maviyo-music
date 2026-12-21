@@ -90,3 +90,8 @@ Run `npm run check` before submitting changes. It uses Node.js built-ins to synt
 ## Moderation audit log
 
 Successful admin report status changes and release unpublishing are recorded in `public.moderation_actions`. The table is private to the configured admin through row-level security. Run the latest `supabase/admin-permissions.sql` migration to create the table and its policies before using the report history panel.
+
+
+## Artist follower privacy
+
+Public artist pages display follower counts through the aggregate `artist_follow_counts` view. Individual `artist_follows` rows are restricted to the authenticated follower. Re-run `supabase/artist-profiles.sql` after this update so the public read policy is replaced by the owner-only policy and aggregate view.
