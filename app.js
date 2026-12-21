@@ -176,6 +176,8 @@ let liked = new Set(stored('maviyo-liked', []));
 let currentTrack = null, currentView = 'home', queue = allTracks(), queueIndex = 0, shuffled = false, repeatMode = 0, toastTimer, lastVolume = 1;
 let recentlyPlayed=(()=>{try{return JSON.parse(localStorage.getItem('maviyo-recently-played')||'[]').filter(id=>typeof id==='string').slice(0,20)}catch{return []}})();
 let searchType='All';
+let searchGenre='All';
+let searchReleaseType='All';
 const audio = document.getElementById('audio');
 const viewContainer = document.getElementById('view-container');
 const toastEl = document.getElementById('toast');
@@ -239,7 +241,7 @@ function homeView() {
 function searchView(query='') {
   const q=query.trim().toLowerCase();
   const catalog=allTracks();
-  const matches=catalog.filter(t=>!q||`${t.title} ${t.artist} ${t.album} ${t.genre||''} ${t.credits||''}`.toLowerCase().includes(q));
+  const matches=catalog.filter(t=>(!q||`${t.title} ${t.artist} ${t.album} ${t.genre||''} ${t.credits||''}`.toLowerCase().includes(q))&&(searchGenre==='All'||String(t.genre||'').toLowerCase()===searchGenre.toLowerCase())&&(searchReleaseType==='All'||(searchReleaseType==='Albums'?!!t.albumId:!t.albumId)));
   const artists=[...new Map(matches.map(track=>[track.artist.toLowerCase(),track])).values()];
   const albums=[...new Map(matches.map(track=>[`${track.artist.toLowerCase()}::${track.album.toLowerCase()}`,track])).values()];
   const filters=['All','Songs','Artists','Albums'];
@@ -259,6 +261,7 @@ function searchView(query='') {
   }
   return `<div class="page-head"><div><p class="eyebrow">${q?'SEARCH RESULTS':'EXPLORE'}</p><h1 class="page-title">${q?`Results for “${escapeHtml(query)}”`:'Find your sound'}</h1></div></div>
   <div class="filter-pills">${filters.map(f=>`<button class="filter-pill ${searchType===f?'active':''}" data-search-type="${f}">${f}</button>`).join('')}</div>
+  <div class="search-refiners" aria-label="Filter music"><label>GENRE<select data-search-genre aria-label="Filter by genre"><option value="All">All genres</option>${[...new Set(catalog.map(t=>String(t.genre||'').trim()).filter(Boolean))].sort((a,b)=>a.localeCompare(b)).map(genre=>`<option value="${escapeHtml(genre)}" ${searchGenre.toLowerCase()===genre.toLowerCase()?'selected':''}>${escapeHtml(genre)}</option>`).join('')}</select></label><label>RELEASE TYPE<select data-search-release-type aria-label="Filter by release type"><option value="All" ${searchReleaseType==='All'?'selected':''}>All releases</option><option value="Singles" ${searchReleaseType==='Singles'?'selected':''}>Singles</option><option value="Albums" ${searchReleaseType==='Albums'?'selected':''}>Album tracks</option></select></label><button type="button" class="search-filter-reset" data-search-filter-reset>Reset</button></div>
   ${!q&&searchType==='All'?`<div class="mix-grid browse-categories"><button class="mix-card" data-search="indie"><span class="mix-art purple">${icon('music')}</span><span class="mix-info"><strong>Indie & alternative</strong><span>Find a new favorite</span></span></button><button class="mix-card" data-search="folk"><span class="mix-art blue">${icon('radio')}</span><span class="mix-info"><strong>Folk & acoustic</strong><span>Explore independent sounds</span></span></button><button class="mix-card" data-search="ambient"><span class="mix-art">${icon('headphones')}</span><span class="mix-info"><strong>Chill & ambient</strong><span>Take it slow</span></span></button></div>`:''}
   <section class="section" style="margin-top:25px"><div class="section-heading"><h2>${count} ${searchType==='Artists'?(count===1?'artist':'artists'):searchType==='Albums'?(count===1?'album':'albums'):(count===1?'track':'tracks')}</h2></div>${results||`<div class="content-empty">${icon('search')}<h3>No ${searchType.toLowerCase()} found</h3><p>Try another name, artist, song, or album.</p></div>`}</section>`;
 }
@@ -524,6 +527,9 @@ function bindViewEvents() {
   viewContainer.querySelectorAll('[data-filter]').forEach(el=>el.addEventListener('click',()=>{viewContainer.innerHTML=libraryView(el.dataset.filter);bindViewEvents()}));
   viewContainer.querySelectorAll('[data-search]').forEach(el=>el.addEventListener('click',()=>{searchType='All';document.getElementById('search-input').value=el.dataset.search;navigate('search')}));
   viewContainer.querySelectorAll('[data-search-type]').forEach(el=>el.addEventListener('click',()=>{searchType=el.dataset.searchType;renderView()}));
+  viewContainer.querySelector('[data-search-genre]')?.addEventListener('change',el=>{searchGenre=el.target.value;renderView()});
+  viewContainer.querySelector('[data-search-release-type]')?.addEventListener('change',el=>{searchReleaseType=el.target.value;renderView()});
+  viewContainer.querySelector('[data-search-filter-reset]')?.addEventListener('click',()=>{searchGenre='All';searchReleaseType='All';renderView()});
   viewContainer.querySelectorAll('[data-artist]').forEach(el=>el.addEventListener('click',()=>navigate(`artist:${encodeURIComponent(el.dataset.artist)}`)));
   viewContainer.querySelectorAll('[data-action]').forEach(el=>el.addEventListener('click',()=>navigate(el.dataset.action==='library'?'library':'search')));
   viewContainer.querySelector('#play-playlist')?.addEventListener('click',()=>playPlaylist(currentView.split(':')[1]));
@@ -918,7 +924,7 @@ async function loadPublicCatalog(){
   const nextTracks=data.map(song=>{
     const album=cloudAlbums.find(item=>item.id===song.album_id);
     const saved=offlineTracks.find(item=>item.id===song.id);
-    return {id:song.id,title:song.title,artist:song.artist_name,album:album?.title||song.genre||'Single',albumId:song.album_id||null,duration:formatTime(song.duration_seconds||0),credits:song.credits||'',audio_path:song.audio_path,cover_path:song.cover_path,downloadAllowed:song.rights_confirmed===true,offlineAudio:saved?.offlineAudio||null,audio:maviyoSupabase.storage.from('maviyo-audio').getPublicUrl(song.audio_path).data.publicUrl,isVideo:/\.mp4$/i.test(song.audio_path||''),image:song.cover_path?maviyoSupabase.storage.from('maviyo-covers').getPublicUrl(song.cover_path).data.publicUrl:(album?.image||'cloud-art')};
+    return {id:song.id,title:song.title,artist:song.artist_name,album:album?.title||song.genre||'Single',genre:song.genre||'',albumId:song.album_id||null,duration:formatTime(song.duration_seconds||0),credits:song.credits||'',audio_path:song.audio_path,cover_path:song.cover_path,downloadAllowed:song.rights_confirmed===true,offlineAudio:saved?.offlineAudio||null,audio:maviyoSupabase.storage.from('maviyo-audio').getPublicUrl(song.audio_path).data.publicUrl,isVideo:/\.mp4$/i.test(song.audio_path||''),image:song.cover_path?maviyoSupabase.storage.from('maviyo-covers').getPublicUrl(song.cover_path).data.publicUrl:(album?.image||'cloud-art')};
   });
   const unique=new Map(nextTracks.filter(track=>track.id&&track.audio).map(track=>[track.id,track]));
   if(unique.size||!cloudTracks.length){cloudTracks.splice(0,cloudTracks.length,...unique.values());cachePublicCatalog();}
