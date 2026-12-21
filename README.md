@@ -80,3 +80,8 @@ The admin report panel supports reviewing, resolving and dismissing reports. The
 ## Release types
 
 The publishing form supports Singles (exactly one track), EPs (2–6 tracks) and Albums (2 or more tracks). EP and Album releases require an album title. Track order follows the order in which the files are selected. The selected type is stored in `albums.release_type`.
+
+
+## Development checks
+
+Run `npm run check` before submitting changes. It uses Node.js built-ins to syntax-check the browser app, Electron entry point and Supabase config, then parses the package, Capacitor and web manifest JSON files. The same check runs in the Android and Windows CI jobs.
