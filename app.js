@@ -1041,11 +1041,12 @@ let publicCatalogRequest=0;
 async function loadPublicCatalog(){
   if(!maviyoSupabase)return;
   const requestId=++publicCatalogRequest;
-  const [{data,error},{data:artistRows,error:artistError},{data:albumRows,error:albumError},{data:followRows,error:followError}]=await Promise.all([
+  const [{data,error},{data:artistRows,error:artistError},{data:albumRows,error:albumError},{data:followRows,error:followError},{data:followCountRows,error:followCountError}]=await Promise.all([
     maviyoSupabase.from('songs').select('id,title,artist_id,artist_name,description,genre,album_id,audio_path,cover_path,duration_seconds,credits,rights_confirmed,created_at').eq('published',true).order('created_at',{ascending:false}),
     maviyoSupabase.from('artists').select('id,owner_id,artist_name,bio,avatar_url').order('created_at',{ascending:false}),
     maviyoSupabase.from('albums').select('id,title,description,cover_path,artist_id,release_type,created_at').eq('published',true).order('created_at',{ascending:false}),
-    maviyoSupabase.from('artist_follows').select('artist_id,follower_id')
+    maviyoSupabase.from('artist_follows').select('artist_id,follower_id'),
+    maviyoSupabase.from('artist_follow_counts').select('artist_id,follower_count')
   ]);
   if(requestId!==publicCatalogRequest)return;
   if(error){console.warn('Public catalog unavailable; keeping the last successful catalog:',error.message);return;}
@@ -1053,8 +1054,10 @@ async function loadPublicCatalog(){
   if(data.length===0&&cloudTracks.length){console.warn('Public catalog returned zero songs; preserving the last known catalog instead of clearing it.');return;}
   if(!artistError&&Array.isArray(artistRows))cloudArtists.splice(0,cloudArtists.length,...artistRows);
   else if(artistError)console.warn('Artist profiles unavailable; keeping previous artist data:',artistError.message);
-  if(!followError&&Array.isArray(followRows)){artistFollows.clear();artistFollowerCounts.clear();for(const row of followRows){artistFollowerCounts.set(row.artist_id,(artistFollowerCounts.get(row.artist_id)||0)+1);artistFollows.add(row.artist_id+':'+row.follower_id);}}
-  else if(followError)console.warn('Artist follows unavailable; profile pages will show cached counts:',followError.message);
+  if(!followError&&Array.isArray(followRows)){artistFollows.clear();for(const row of followRows)artistFollows.add(row.artist_id+':'+row.follower_id);}
+  else if(followError)console.warn('Your artist follows could not be loaded:',followError.message);
+  if(!followCountError&&Array.isArray(followCountRows)){artistFollowerCounts.clear();for(const row of followCountRows)artistFollowerCounts.set(row.artist_id,Number(row.follower_count)||0);}
+  else if(followCountError)console.warn('Public artist follower counts unavailable:',followCountError.message);
   if(!albumError&&Array.isArray(albumRows))cloudAlbums.splice(0,cloudAlbums.length,...albumRows.map(album=>{
     const artist=cloudArtists.find(item=>item.id===album.artist_id);
     const cover=album.cover_path?maviyoSupabase.storage.from('maviyo-covers').getPublicUrl(album.cover_path).data.publicUrl:'cloud-art';
