@@ -128,3 +128,8 @@ Artist owners can replace album or EP cover art from the release page. New artwo
 ## Followed artists
 
 The Library → Artists view lists the artists followed by the signed-in listener, with profile artwork and follower counts. Open an artist card to visit the artist page. Follow rows are private to the signed-in follower; the public count is provided by the aggregate view.
+
+
+## Android lock-screen progress and seeking
+
+The Android media session receives the current playback position and duration from the shared web player. Supported Android media controls can seek back into the web audio element, and progress updates are throttled to avoid repeatedly refreshing the native service.
