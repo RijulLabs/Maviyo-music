@@ -1,5 +1,11 @@
 # Maviyo Music
 
+**Official website:** https://rijullabs.github.io/Maviyo-music/  
+**About the project:** https://rijullabs.github.io/Maviyo-music/about.html  
+**Source code:** https://github.com/RijulLabs/Maviyo-music
+
+Maviyo Music is a music streaming and discovery software project created by **Rijul Bimali** and published by **RijulLabs**. It combines music playback, search, playlists, a personal library and artist discovery in a responsive web app, with Android and Windows app builds.
+
 Maviyo Music is a responsive music web app with Android and Windows installers, powered by a plain HTML/CSS/JavaScript frontend and Supabase.
 
 ## First visit and app downloads
