@@ -300,7 +300,7 @@ function playlistView(id) {
   }
   const playlist=playlists.find(p=>p.id===id);if(!playlist)return homeView();
   const items=allTracks().filter(t=>playlist.tracks.includes(t.id));
-  return `<section class="playlist-hero">${id==='liked'?'<div class="playlist-cover liked-cover-art">'+icon('heart')+'</div>':`<img class="playlist-cover" src="${imageUrl(playlist.cover||'playlist-'+playlist.name,380)}" alt="">`}<div class="playlist-hero-copy"><p class="eyebrow">${id==='liked'?'YOUR COLLECTION':'PLAYLIST'}</p><h1>${escapeHtml(playlist.name)}</h1><p>${items.length} songs · Curated for you</p>${id==='liked'?'':`${playlist.cloudSynced?'<button class="text-link" id="edit-playlist-cover">Change cover</button>':''}<button class="text-link" id="share-playlist">${playlist.isPublic?'Copy public link':'Make playlist public'}</button>`}<button class="playlist-play" id="play-playlist" aria-label="Play playlist">${icon('play')}</button></div></section>
+  return `<section class="playlist-hero">${id==='liked'?'<div class="playlist-cover liked-cover-art">'+icon('heart')+'</div>':`<img class="playlist-cover" src="${imageUrl(playlist.cover||'playlist-'+playlist.name,380)}" alt="">`}<div class="playlist-hero-copy"><p class="eyebrow">${id==='liked'?'YOUR COLLECTION':'PLAYLIST'}</p><h1>${escapeHtml(playlist.name)}</h1><p>${items.length} songs · Curated for you</p>${id==='liked'?'':`${playlist.ownerId&&playlist.ownerId===window.maviyoCurrentUser?.id?'<button class="text-link" id="edit-playlist-cover">Change cover</button>':''}<button class="text-link" id="share-playlist">${playlist.isPublic?'Copy public link':'Make playlist public'}</button>`}<button class="playlist-play" id="play-playlist" aria-label="Play playlist">${icon('play')}</button></div></section>
   <div class="section-heading"><h2>All tracks</h2><button class="text-link" id="add-tracks">+ Add tracks</button></div>${items.length?`<div class="track-list">${items.map((t,i)=>trackRow(t,i)).join('')}</div>`:`<div class="content-empty">${icon('music')}<h3>This playlist is ready for a soundtrack</h3><p>Add a few tracks to get started.</p><button id="add-tracks-empty">Explore tracks</button></div>`}`;
 }
 const maviyoSettings=(()=>{try{return {...{autoplay:true,reduceMotion:false,playbackSpeed:1},...JSON.parse(localStorage.getItem('maviyo-settings')||'{}')}}catch{return {autoplay:true,reduceMotion:false,playbackSpeed:1}}})();
@@ -481,7 +481,7 @@ async function createPlaylist(name,isPublic=false,coverFile=null) {
   let session=null;
   if(maviyoSupabase){const result=await maviyoSupabase.auth.getSession();session=result.data.session;if((isPublic||coverFile)&&!session){toast('Sign in to create a playlist with cloud sharing or cover art.');openAuthDialog();return;}}
   const id=crypto.randomUUID();
-  const playlist={id,name:clean,tracks:[],cover:'photo-1493225457124-a3eb161ffa5f',coverPath:null,isPublic,cloudSynced:!!session};
+  const playlist={id,name:clean,tracks:[],cover:'photo-1493225457124-a3eb161ffa5f',coverPath:null,isPublic,cloudSynced:!!session,ownerId:session?.user.id||null};
   if(session){const result=await maviyoSupabase.from('playlists').insert({id,owner_id:session.user.id,name:clean,is_public:isPublic});if(result.error){toast('Could not create playlist: '+result.error.message);return;}}
   playlists.push(playlist);
   if(session&&coverFile){const uploaded=await uploadPlaylistCover(id,coverFile,{quiet:true});if(!uploaded)toast('Playlist created, but its cover could not be uploaded.');}
@@ -532,7 +532,7 @@ async function migrateLocalPlaylistsToCloud(){
         const saved=await maviyoSupabase.from('playlist_songs').upsert(rows,{onConflict:'playlist_id,song_id'});
         if(saved.error)throw saved.error;
       }
-      playlist.cloudSynced=true;playlist.isPublic=false;synced++;
+      playlist.cloudSynced=true;playlist.ownerId=session.user.id;playlist.isPublic=false;synced++;
     }catch(error){failed++;console.warn('Playlist sync failed for '+playlist.name,error);}
   }
   save();await loadCloudPlaylists();renderView();
@@ -1020,7 +1020,7 @@ function updateAccountLabel(user){window.maviyoCurrentUser=user||null;const admi
 async function loadCloudPlaylists(){
   if(!maviyoSupabase)return;
   const {data:{session}}=await maviyoSupabase.auth.getSession();if(!session)return;
-  const {data,error}=await maviyoSupabase.from('playlists').select('id,name,is_public,cover_path,playlist_songs(song_id,position)').eq('owner_id',session.user.id).order('created_at',{ascending:false});
+  const {data,error}=await maviyoSupabase.from('playlists').select('id,name,is_public,cover_path,owner_id,playlist_songs(song_id,position)').eq('owner_id',session.user.id).order('created_at',{ascending:false});
   if(error){console.warn('Could not load cloud playlists:',error.message);return;}
   const obsolete=(data||[]).filter(row=>['late night thoughts','soft morning','soft mornings','on repeat','repeat'].includes(row.name?.trim().toLowerCase()));
   if(obsolete.length){const removed=await maviyoSupabase.from('playlists').delete().eq('owner_id',session.user.id).in('id',obsolete.map(row=>row.id));if(removed.error)console.warn('Could not delete obsolete cloud playlist:',removed.error.message);}
@@ -1028,8 +1028,8 @@ async function loadCloudPlaylists(){
     const ids=(row.playlist_songs||[]).sort((a,b)=>a.position-b.position).map(item=>item.song_id);
     const cover=row.cover_path?maviyoSupabase.storage.from('maviyo-covers').getPublicUrl(row.cover_path).data.publicUrl:'photo-1493225457124-a3eb161ffa5f';
     const existing=playlists.find(item=>item.id===row.id);
-    if(existing){existing.name=row.name;existing.tracks=ids;existing.isPublic=row.is_public;existing.cover=cover;existing.coverPath=row.cover_path||null;existing.cloudSynced=true;}
-    else playlists.push({id:row.id,name:row.name,tracks:ids,isPublic:row.is_public,cover,coverPath:row.cover_path||null,cloudSynced:true});
+    if(existing){existing.name=row.name;existing.tracks=ids;existing.isPublic=row.is_public;existing.cover=cover;existing.coverPath=row.cover_path||null;existing.cloudSynced=true;existing.ownerId=row.owner_id;}
+    else playlists.push({id:row.id,name:row.name,tracks:ids,isPublic:row.is_public,cover,coverPath:row.cover_path||null,cloudSynced:true,ownerId:row.owner_id});
   }
   save();renderPlaylistNav();if(currentView==='library')renderView();
 }
@@ -1060,8 +1060,8 @@ async function loadSharedPlaylist(id){
   const ids=(data.playlist_songs||[]).sort((a,b)=>a.position-b.position).map(item=>item.song_id);
   const cover=data.cover_path?maviyoSupabase.storage.from('maviyo-covers').getPublicUrl(data.cover_path).data.publicUrl:'photo-1493225457124-a3eb161ffa5f';
   let playlist=playlists.find(item=>item.id===data.id);
-  if(!playlist){playlist={id:data.id,name:data.name,tracks:ids,isPublic:true,cover,coverPath:data.cover_path||null,cloudSynced:true,shared:true};playlists.push(playlist);}
-  else{playlist.name=data.name;playlist.tracks=ids;playlist.isPublic=true;playlist.cover=cover;playlist.coverPath=data.cover_path||null;playlist.cloudSynced=true;playlist.shared=true;}
+  if(!playlist){playlist={id:data.id,name:data.name,tracks:ids,isPublic:true,cover,coverPath:data.cover_path||null,cloudSynced:true,ownerId:data.owner_id,shared:true};playlists.push(playlist);}
+  else{playlist.name=data.name;playlist.tracks=ids;playlist.isPublic=true;playlist.cover=cover;playlist.coverPath=data.cover_path||null;playlist.cloudSynced=true;playlist.ownerId=data.owner_id;playlist.shared=true;}
   save();navigate('playlist:'+data.id);
 }
 async function refreshAccount(){if(!maviyoSupabase)return;const {data}=await maviyoSupabase.auth.getSession();updateAccountLabel(data.session?.user||null);}
