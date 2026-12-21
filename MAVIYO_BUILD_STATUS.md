@@ -24,6 +24,8 @@ The original supabase/schema.sql and supabase/next-setup.sql migrations should b
 
 ## Recent 2.0 additions in progress
 
+- Added an admin-only release unpublish action to moderation reports. Unpublishing hides the release without deleting its media or report; the updated `supabase/admin-permissions.sql` migration enables the required admin read/update policies.
+
 - Added genre and release-type search filters, with responsive styling and reset controls.
 - Added public artist profile editing for profile owners, including name, bio and profile image updates.
 - Added artist follow/unfollow controls and follower counts. Run `supabase/artist-profiles.sql` once before enabling this feature in production.
@@ -40,7 +42,7 @@ The original supabase/schema.sql and supabase/next-setup.sql migrations should b
 - Artist verification and verified-artist review workflows are not yet built.
 - Multi-track album publishing is supported; richer EP-specific metadata and track-level credits remain future improvements.
 - Brevo custom SMTP still needs to be configured in the Supabase dashboard; see supabase/BREVO_SETUP.md. No SMTP secret belongs in the repository.
-- The user report submission flow and reports table are added, but copyright takedown automation, moderation review dashboard, and admin tools are not yet implemented.
+- Moderation reports support review status changes and reversible unpublishing. Automated copyright/takedown handling and a full moderation audit log remain future work.
 - Search supports song, artist and album views, plus genre and release-type filters.
 - Local uploads are not public; only releases uploaded through Publish release are stored in Supabase for all visitors.
 - Maviyo does not include licensed commercial music from Spotify, YouTube Music, or other catalogs. Public releases must be uploaded by their rights holders or with permission.
