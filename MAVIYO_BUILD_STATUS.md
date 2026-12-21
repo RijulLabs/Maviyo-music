@@ -34,13 +34,18 @@ The original supabase/schema.sql and supabase/next-setup.sql migrations should b
 - Added optional cloud playlist cover uploads and replacement, with owner-only updates.
 - Added an explicit, user-confirmed local playlist migration flow. It syncs playlist metadata and already-published Maviyo tracks only; local audio files are never uploaded.
 
+## Recent 2.0 additions in progress
+
+- Added admin-only release unpublishing from moderation reports. Unpublishing hides the release without deleting its media or report; run the updated `supabase/admin-permissions.sql` migration.
+- Added an explicit Single / EP / Album selector with track-count validation and selected-file track ordering.
+
 ## Not finished yet
 
 - Playlist cover uploads and explicit local playlist migration are implemented; real-account testing is still required before calling them production-verified.
 - Artist verification and verified-artist review workflows are not yet built.
-- Multi-track album publishing is supported; richer EP-specific metadata and track-level credits remain future improvements.
+- Single, EP and album release types are supported with track-count validation; richer EP metadata and per-track credits remain future improvements.
 - Brevo custom SMTP still needs to be configured in the Supabase dashboard; see supabase/BREVO_SETUP.md. No SMTP secret belongs in the repository.
-- The user report submission flow and reports table are added, but copyright takedown automation, moderation review dashboard, and admin tools are not yet implemented.
+- Moderation reports support review status changes and reversible unpublishing. Automated copyright/takedown handling and a full moderation audit log remain future work.
 - Search supports song, artist and album views, plus genre and release-type filters.
 - Local uploads are not public; only releases uploaded through Publish release are stored in Supabase for all visitors.
 - Maviyo does not include licensed commercial music from Spotify, YouTube Music, or other catalogs. Public releases must be uploaded by their rights holders or with permission.
