@@ -22,6 +22,7 @@ For each feature changed in the release, verify the same behavior in a current d
 - [ ] Playback, pause, seek, next/previous, shuffle, and repeat.
 - [ ] Queue and now-playing information.
 - [ ] Likes and playlists.
+- [ ] Artist profile editing, avatar display, follow/unfollow, and follower counts.
 - [ ] Publishing and rights-confirmation flow.
 - [ ] Offline downloads and removal of saved copies.
 - [ ] Responsive layout, touch targets, and keyboard accessibility.
