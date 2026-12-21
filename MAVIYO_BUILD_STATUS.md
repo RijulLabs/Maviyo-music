@@ -1,6 +1,6 @@
 # Maviyo Music — build status
 
-Updated: 18 December 2026
+Updated: 21 December 2026
 
 ## Implemented in the repository
 
@@ -20,10 +20,11 @@ Updated: 18 December 2026
 
 ## One-time Supabase step still required
 
-The original supabase/schema.sql has already been run. Run supabase/next-setup.sql once in the Supabase SQL Editor. It applies publishing security rules, accepted audio MIME types, and the content-reporting table. You do not need to run the two component migration files separately.
+The original supabase/schema.sql and supabase/next-setup.sql migrations should be run in the Supabase SQL Editor. Run supabase/artist-profiles.sql once to enable artist follows. Keep migration execution documented and verify RLS policies before enabling new features in production.
 
 ## Recent 2.0 additions in progress
 
+- Added genre and release-type search filters, with responsive styling and reset controls.
 - Added public artist profile editing for profile owners, including name, bio and profile image updates.
 - Added artist follow/unfollow controls and follower counts. Run `supabase/artist-profiles.sql` once before enabling this feature in production.
 - Added a cross-platform release checklist and pull-request installer builds.
@@ -31,11 +32,11 @@ The original supabase/schema.sql has already been run. Run supabase/next-setup.s
 ## Not finished yet
 
 - Playlist cover uploads and reliable migration of older local-only playlists are not yet implemented. Local-only playlists still remain in browser localStorage.
-- Artist profile editing, artist verification, and public artist follow features are not yet built.
-- Multi-track album and EP publishing is not yet built. The current publish flow publishes one song at a time.
+- Artist verification and verified-artist review workflows are not yet built.
+- Multi-track album publishing is supported; richer EP-specific metadata and track-level credits remain future improvements.
 - Brevo custom SMTP still needs to be configured in the Supabase dashboard; see supabase/BREVO_SETUP.md. No SMTP secret belongs in the repository.
 - The user report submission flow and reports table are added, but copyright takedown automation, moderation review dashboard, and admin tools are not yet implemented.
-- Search now supports song, artist, and album views. Genre and release-type filters are still missing.
+- Search supports song, artist and album views, plus genre and release-type filters.
 - Local uploads are not public; only releases uploaded through Publish release are stored in Supabase for all visitors.
 - Maviyo does not include licensed commercial music from Spotify, YouTube Music, or other catalogs. Public releases must be uploaded by their rights holders or with permission.
 
