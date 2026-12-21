@@ -756,3 +756,5 @@ input,select,textarea{color-scheme:dark}
 .artist-profile-dialog{width:min(470px,calc(100vw - 24px))}
 .artist-profile-dialog textarea{width:100%;box-sizing:border-box;resize:vertical;border:1px solid rgba(255,255,255,.14);border-radius:9px;background:#11161a;color:#f4f6f2;padding:12px;font:inherit;font-size:13px;margin-bottom:14px}
 @media(max-width:760px){.artist-profile-avatar{width:100%;max-width:220px;height:auto;aspect-ratio:1}.artist-profile-actions{gap:10px}}
+
+.playlist-cover-drop{margin:12px 0 16px}.playlist-cover-drop .file-drop-action{white-space:nowrap}
