@@ -930,8 +930,7 @@ document.getElementById('publish-audio')?.addEventListener('change',event=>{
  const files=[...event.target.files||[]];
  renderPublishTrackList(files);
  document.getElementById('audio-file-name').textContent=files.length?files.map(file=>file.name).join(' · ')+` · ${files.length} ${files.length===1?'track':'tracks'} selected`:'Select one track or multiple tracks for an album · max 50 MB each';
- const title=document.getElementById('release-title'),album=document.getElementById('release-album-title');
- if(files.length===1&&!album.value&&!title.value)title.value=files[0].name.replace(/\.[^.]+$/,'').replace(/[_-]+/g,' ').trim();
+ const album=document.getElementById('release-album-title');
  if(files.length>1&&!album.value)album.focus();
 });
 document.getElementById('publish-cover')?.addEventListener('change',event=>{
@@ -955,7 +954,7 @@ document.getElementById('publish-form')?.addEventListener('submit',async event=>
  if(releaseType==='ep'&&(files.length<2||files.length>6)){toast('An EP must contain 2 to 6 tracks.');return;}
  if(releaseType==='album'&&files.length<2){toast('An album must contain at least 2 tracks.');return;}
  if(releaseType!=='single'&&!albumTitle){toast('Enter an album title for an EP or album.');return;}
- if(releaseType==='single'&&!singleTitle&&!albumTitle){toast('Enter a track title.');return;}
+ if(releaseType==='single'&&!singleTitle&&!publishTrackItems[0]?.title&&!albumTitle){toast('Enter a track title.');return;}
  for(const file of files){const video=file.type==='video/mp4'||/\.mp4$/i.test(file.name);if(!video&&!file.type.startsWith('audio/')){toast('One of the selected files is not a supported audio or MP4 file.');return;}if(file.size>50*1024*1024){toast('Each media file must be 50 MB or smaller.');return;}}
  if(coverFile&&(!coverFile.type.startsWith('image/')||coverFile.size>5*1024*1024)){toast('Cover images must be JPG, PNG or WebP and 5 MB or smaller.');return;}
  if(!document.getElementById('release-rights').checked){toast('Confirm you have permission to publish these recordings.');return;}
